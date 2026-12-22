@@ -2731,8 +2731,11 @@ function renderBuffsTab(){
       </div>
       <div class="note" style="margin:0">${b.desc||''}</div>
       <div class="row tight" style="margin:2px 0 0;align-items:center">
-        <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${b.id}" value="${b.val}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
-        ${(b.abilityStrengthScaled || b.helminth) ? `<div class="note" style="margin-top:12px">Effective: ${fx(Number(b.val)*state.abilityStrengthPct/100,1)}%</div>` : ''}
+        ${(b.abilityStrengthScaled || b.helminth) ? `
+          <div class="stat-box" style="flex:1"><div class="sl">Effective Value (auto from Strength)</div><div class="sv">${fx(Number(b.val)*state.abilityStrengthPct/100,1)}${b.bucket==='cdFlat'?'×':'%'}</div></div>
+        ` : `
+          <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${b.id}" value="${b.val}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
+        `}
         ${b.type==='ability' ? `<label class="inline-check" style="padding-top:14px" title="Treat as helminth-subsumed ability (scales with Ability Strength)"><input type="checkbox" data-bhel="${b.id}" ${b.helminth?'checked':''}> 🧬 Helminth</label>` : ''}
         ${b.bucket.startsWith('elem_') ? `<label class="inline-check" style="padding-top:14px"><input type="checkbox" data-bcomb="${b.id}" ${b.combine?'checked':''}> Combines</label>` : ''}
         ${b.type==='custom' ? `<button class="ib" data-bdel="${b.id}" title="Delete custom buff" style="margin-top:14px">✕</button>` : ''}
@@ -3282,7 +3285,7 @@ $('selArcane').onchange = e => {
 $('selExilus').onchange = e => { state.exilusId = e.target.value; recalculate(); };
 $('chkWeakpoint').onchange = e => { state.weakpoint = e.target.checked; recalculate(); };
 $('btnApplyResearchPreset').onclick = () => applyPythonResearchPreset($('selResearchPreset').value);
-$('inpAbilityStrength').oninput = e => { state.abilityStrengthPct = clamp(Number(e.target.value)||0,0,1000); saveState(); recalculate(); };
+$('inpAbilityStrength').oninput = e => { state.abilityStrengthPct = clamp(Number(e.target.value)||0,0,1000); saveState(); renderBuffsTab(); recalculate(); };
 
 $('btnBestOrder').onclick = () => { state.slots = optimizeOrder(state); renderModSlots(); recalculate(); toast('Optimized elemental slot order'); };
 $('btnAutoBuild').onclick = () => { state.slots = autoBuild(state); renderModSlots(); recalculate(); toast('Auto-built ceiling loadout'); };
