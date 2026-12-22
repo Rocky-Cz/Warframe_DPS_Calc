@@ -3310,10 +3310,24 @@ function consumeMatch(text, normName){
   return text.slice(0, idx) + '#'.repeat(normName.length) + text.slice(idx + normName.length);
 }
 
-function matchNameCandidates(name){
+// Try to match a name against OCR text. Returns updated text if matched, false otherwise.
+// Strategy: full normalized name first; if that fails, require ALL significant words
+// to appear (handles OCR errors like "CRYRO" for "Cryo") without false positives
+// from single common words like "primed".
+function tryMatchName(text, name){
   const norm = normalizeModName(name);
+  const full = consumeMatch(text, norm);
+  if (full !== false) return full;
   const words = name.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2).map(normalizeModName);
-  return [norm, ...words.sort((a,b) => b.length - a.length)];
+  if (words.length < 2) return false;
+  // All words must appear in the text.
+  let result = text;
+  for (const word of words) {
+    const next = consumeMatch(result, word);
+    if (next === false) return false;
+    result = next;
+  }
+  return result;
 }
 
 async function getOCRWorker(){
@@ -3349,29 +3363,23 @@ async function processScreenshotForMods(imageFile){
     const modsByLength = [...compatibleMods].sort((a,b) => 
       normalizeModName(b.n).length - normalizeModName(a.n).length);
     for (const mod of modsByLength) {
-      for (const cand of matchNameCandidates(mod.n)) {
-        const next = consumeMatch(remaining, cand);
-        if (next !== false) { remaining = next; foundMods.push(mod); break; }
-      }
+      const next = tryMatchName(remaining, mod.n);
+      if (next !== false) { remaining = next; foundMods.push(mod); }
     }
     
     // Match arcane (base name before the stats parenthetical).
     for (const a of eligibleArcanes) {
       const base = a.n.split(' (')[0];
-      for (const cand of matchNameCandidates(base)) {
-        const next = consumeMatch(remaining, cand);
-        if (next !== false) { remaining = next; foundArcanes.push(a); break; }
-      }
+      const next = tryMatchName(remaining, base);
+      if (next !== false) { remaining = next; foundArcanes.push(a); }
     }
     
     // Match exilus.
     for (const e of EXILUS) {
       if (e.id === 'none') continue;
       const base = e.n.split(' (')[0];
-      for (const cand of matchNameCandidates(base)) {
-        const next = consumeMatch(remaining, cand);
-        if (next !== false) { remaining = next; foundExilus.push(e); break; }
-      }
+      const next = tryMatchName(remaining, base);
+      if (next !== false) { remaining = next; foundExilus.push(e); }
     }
     
     if (foundMods.length === 0 && foundArcanes.length === 0 && foundExilus.length === 0) {
