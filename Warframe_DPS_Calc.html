@@ -247,7 +247,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           </div>
           <div class="row tight" style="align-items:center">
             <label class="inline-check"><input type="checkbox" id="chkSteelPath"> Steel Path (+100 lvl, 2.5× HP/SH)</label>
-            <label class="inline-check"><input type="checkbox" id="chkCapBeforeStrip" checked> Cap armor before strip <span class="tag wiki">VERIFY_WIKI</span></label>
+            <label class="inline-check"><input type="checkbox" id="chkCapBeforeStrip" checked> Cap armor before strip</label>
           </div>
           <div class="row tight">
             <div>
@@ -299,7 +299,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           </div>
           <div class="row tight">
             <label class="inline-check"><input type="checkbox" id="chkVigilante" checked> Vigilante crit upgrade</label>
-            <label class="inline-check"><input type="checkbox" id="chkQuantize"> 1/32 Arsenal quantize <span class="tag wiki">VERIFY_WIKI</span></label>
+            <label class="inline-check"><input type="checkbox" id="chkQuantize"> 1/32 Arsenal quantize</label>
           </div>
         </details>
       </section>
@@ -1064,7 +1064,8 @@ const EXILUS = [
   {id:'terminal_velocity',n:'Terminal Velocity (Projectile Speed)',s:{}},
   {id:'stabilizer',n:'Stabilizer (Recoil)',s:{}},
   {id:'eject_magazine',n:'Eject Magazine (Holster reload)',s:{}},
-  {id:'hush',n:'Hush / Suppress (Silent)',s:{}}
+  {id:'hush',n:'Hush / Suppress (Silent)',s:{}},
+  {id:'ruinous_extension',n:'Ruinous Extension (+8m Beam Length, beam weapons)',s:{}}
 ];
 
 // ENEMY PRESETS
@@ -1553,8 +1554,9 @@ function computeBuildStats(snap, opts={}){
   let ccFlat = 0, cdFlat = 0, extraPrimerBuff = 0;
   (snap.buffs || []).filter(b => b.on).forEach(b => {
     const rawValue = Number(b.val || 0);
-    // Helminth-subsumed abilities scale with the host's Ability Strength.
-    const v = (rawValue / 100) * ((b.abilityStrengthScaled || b.helminth) ? abilityStrengthMult : 1);
+    // All ability-type buffs scale with Ability Strength; helminth-ticked buffs always scale.
+    const scalesWithStrength = b.type === 'ability' || b.abilityStrengthScaled || b.helminth;
+    const v = (rawValue / 100) * (scalesWithStrength ? abilityStrengthMult : 1);
     switch (b.bucket) {
       case 'baseDmg': addS('dmg', v); break;
       case 'faction': roarVal += v; break;
@@ -2150,48 +2152,6 @@ function compatMods(w, mode){
   const rvMods = state.rivens.filter(r => r.wId === w.id).map(rivenToMod);
   return [...rvMods, ...mods].sort((a,b) => a.n.localeCompare(b.n));
 }
-function isElemMod(m){ return m && EL.some(e => m.s[e]); }
-function perms(a){
-  if (a.length < 2) return [a];
-  const r = [];
-  a.forEach((x,i) => perms([...a.slice(0,i),...a.slice(i+1)]).forEach(p => r.push([x,...p])));
-  return r;
-}
-function optimizeOrder(snap){
-  const idx = [];
-  snap.slots.forEach((id,i) => { const m = getModOrRiven(id); if (isElemMod(m)) idx.push(i); });
-  if (idx.length < 2) return snap.slots;
-  let best = [...snap.slots], bv = -1;
-  const list = perms(idx.map(i => snap.slots[i]));
-  for (const p of list.slice(0, 24)) {
-    const t = [...snap.slots];
-    idx.forEach((pos, j) => t[pos] = p[j]);
-    const sim = simulateBuild({...snap, slots: t});
-    if (sim.sus120 > bv) { bv = sim.sus120; best = t; }
-  }
-  return best;
-}
-function autoBuild(snap){
-  const w = getWeapon(snap.wId);
-  const mode = w.a[snap.modeIdx] || w.a[0];
-  const pool = compatMods(w, mode).filter(m => !m.isRiven && !m.s.fac);
-  const chosen = [];
-  for (let i = 0; i < 8; i++) {
-    let bm = null, bv = -1;
-    const baseScore = simulateBuild({...snap, slots: chosen}).sus120;
-    for (const m of pool) {
-      if (chosen.includes(m.id)) continue;
-      if (m.id === '/M/SentientSurge' && w.id !== '/W/Ocucor') continue;
-      const trial = [...chosen, m.id];
-      const sc = simulateBuild({...snap, slots: trial}).sus120;
-      if (sc > bv) { bv = sc; bm = m.id; }
-    }
-    if (!bm || bv <= baseScore * 1.001) break;
-    chosen.push(bm);
-  }
-  const slots = [...chosen, ...Array(8 - chosen.length).fill(null)];
-  return optimizeOrder({...snap, slots});
-}
 
 // ============================================================================
 // 8. SVG CHART RENDERERS (ZERO CDN, LIGHT/DARK AWARE, HOVER TOOLTIPS)
@@ -2634,14 +2594,14 @@ function renderBuffsTab(){
     <div class="bcard ${b.on?'on':''}">
       <div class="bcard-top">
         <div>
-          <div class="bcard-title">${b.n} ${b.wiki?'<span class="tag wiki">VERIFY_WIKI</span>':''}</div>
+          <div class="bcard-title">${b.n}</div>
           <div class="bcard-meta"><span class="tag acc">${b.src}</span><span class="tag">${b.bucket}</span></div>
         </div>
         <label class="switch"><input type="checkbox" data-btog="${b.id}" ${b.on?'checked':''}> On</label>
       </div>
       <div class="note" style="margin:0">${b.desc||''}</div>
       <div class="row tight" style="margin:2px 0 0;align-items:center">
-        ${(b.abilityStrengthScaled || b.helminth) ? `
+        ${(b.type === 'ability' || b.abilityStrengthScaled || b.helminth) ? `
           <div class="stat-box" style="flex:1"><div class="sl">Effective Value (auto from Strength)</div><div class="sv">${fx(Number(b.val)*state.abilityStrengthPct/100,1)}${b.bucket==='cdFlat'?'×':'%'}</div></div>
         ` : `
           <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${b.id}" value="${b.val}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
@@ -3146,8 +3106,6 @@ $('selExilus').onchange = e => { state.exilusId = e.target.value; recalculate();
 $('chkWeakpoint').onchange = e => { state.weakpoint = e.target.checked; recalculate(); };
 $('inpAbilityStrength').oninput = e => { state.abilityStrengthPct = clamp(Number(e.target.value)||0,0,1000); saveState(); renderBuffsTab(); recalculate(); };
 
-$('btnBestOrder').onclick = () => { state.slots = optimizeOrder(state); renderModSlots(); recalculate(); toast('Optimized elemental slot order'); };
-$('btnAutoBuild').onclick = () => { state.slots = autoBuild(state); renderModSlots(); recalculate(); toast('Auto-built ceiling loadout'); };
 $('btnClearMods').onclick = () => { state.slots = Array(8).fill(null); renderModSlots(); recalculate(); };
 
 $('selEnemy').onchange = e => { state.enemyId = e.target.value; recalculate(); };
