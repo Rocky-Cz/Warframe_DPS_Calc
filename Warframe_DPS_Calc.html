@@ -426,38 +426,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <div class="row tight" style="margin:8px 0;align-items:end">
       <div style="max-width:230px">
-        <label class="lbl" for="selBuffWarframe">Filter by Warframe</label>
-        <select id="selBuffWarframe"><option value="">All Warframes</option></select>
-      </div>
-      <div style="max-width:230px">
         <label class="lbl" for="inpAbilityStrength">Warframe Ability Strength (%)</label>
         <input type="number" id="inpAbilityStrength" min="0" max="1000" step="1" value="100">
       </div>
-      <p class="note" style="flex:2 1 320px">Strength-scaled abilities use their base values multiplied by this setting. For example, 298% Strength turns base 30% Roar/Toxic Lash into 89.4%, and base 100% Venom Dose into 298%. Thermodynamic Heat and Cold are independent pickup stacks and are not affected by Ability Strength.</p>
+      <p class="note" style="flex:2 1 320px">Strength-scaled abilities use their base values multiplied by this setting. Tick the 🧬 Helminth checkbox on an ability card to treat it as a helminth-subsumed ability (also strength-scaled). Thermodynamic Heat and Cold are independent pickup stacks and are not affected by Ability Strength.</p>
     </div>
-
-    <!-- Helminth Section -->
-    <details class="box" id="helminthBox" style="margin-top:10px">
-      <summary>🧬 Helminth (Ability Replacement)</summary>
-      <div class="row tight" style="margin-top:8px">
-        <div>
-          <label class="lbl">Replace Ability Slot</label>
-          <select id="selHelminthSlot">
-            <option value="">No Helminth</option>
-            <option value="1">Ability 1</option>
-            <option value="2">Ability 2</option>
-            <option value="3">Ability 3</option>
-            <option value="4">Ability 4</option>
-          </select>
-        </div>
-        <div>
-          <label class="lbl">Subsumed Ability</label>
-          <select id="selHelminthAbility"></select>
-        </div>
-      </div>
-      <p class="note" id="helminthRemovedNote"></p>
-      <label class="inline-check" style="margin-top:6px"><input type="checkbox" id="chkHelminthActive"> Helminth ability active (scales with Ability Strength)</label>
-    </details>
 
     <!-- Save/Load Sets -->
     <div class="row no-grow" style="margin:10px 0;gap:6px">
@@ -1289,10 +1262,6 @@ const state = {
   chartMode: 'dps', // 'dps' | 'cum'
   buffSubTab: 'ability',
   buffSearch: '',
-  buffWarframe: '',
-  helminthSlot: '',
-  helminthAbilityId: '',
-  helminthActive: false,
   savedSets: [],
   buffs: deepClone(DEFAULT_BUFFS),
   rivens: [],
@@ -1309,15 +1278,11 @@ function loadState(){
     if (Array.isArray(saved.rivens)) state.rivens = saved.rivens;
     if (Array.isArray(saved.compare)) state.compare = saved.compare;
     if (Number.isFinite(Number(saved.abilityStrengthPct))) state.abilityStrengthPct = clamp(Number(saved.abilityStrengthPct), 0, 1000);
-    if (typeof saved.buffWarframe === 'string') state.buffWarframe = saved.buffWarframe;
-    if (typeof saved.helminthSlot === 'string') state.helminthSlot = saved.helminthSlot;
-    if (typeof saved.helminthAbilityId === 'string') state.helminthAbilityId = saved.helminthAbilityId;
-    if (typeof saved.helminthActive === 'boolean') state.helminthActive = saved.helminthActive;
     if (Array.isArray(saved.savedSets)) state.savedSets = saved.savedSets;
     if (Array.isArray(saved.buffs)) {
       saved.buffs.forEach(sb => {
         const existing = state.buffs.find(b => b.id === sb.id);
-        if (existing) { existing.on = !!sb.on; if (Number.isFinite(Number(sb.val))) existing.val = Number(sb.val); if (typeof sb.combine === 'boolean') existing.combine = sb.combine; }
+        if (existing) { existing.on = !!sb.on; if (Number.isFinite(Number(sb.val))) existing.val = Number(sb.val); if (typeof sb.combine === 'boolean') existing.combine = sb.combine; if (typeof sb.helminth === 'boolean') existing.helminth = sb.helminth; }
         else if (sb.type === 'custom') state.buffs.push(sb);
       });
     }
@@ -1336,10 +1301,6 @@ function saveState(){
       buffs: state.buffs,
       abilityStrengthPct: state.abilityStrengthPct,
       customBuffs,
-      buffWarframe: state.buffWarframe,
-      helminthSlot: state.helminthSlot,
-      helminthAbilityId: state.helminthAbilityId,
-      helminthActive: state.helminthActive,
       savedSets: state.savedSets,
       theme: document.documentElement.getAttribute('data-theme') || ''
     }));
@@ -1678,12 +1639,10 @@ function computeBuildStats(snap, opts={}){
   let roarVal = 0, eclipseVal = 0, vulnVal = 0, toxicLashPct = 0, xataPct = 0;
   let permStrip = Number(snap.extraStrip || 0) / 100;
   let ccFlat = 0, cdFlat = 0, extraPrimerBuff = 0;
-  const helminthActive = !!(snap.helminthActive && snap.helminthSlot && snap.helminthAbilityId);
   (snap.buffs || []).filter(b => b.on).forEach(b => {
     const rawValue = Number(b.val || 0);
     // Helminth-subsumed abilities scale with the host's Ability Strength.
-    const isHelminthAbility = helminthActive && b.id === snap.helminthAbilityId;
-    const v = (rawValue / 100) * ((b.abilityStrengthScaled || isHelminthAbility) ? abilityStrengthMult : 1);
+    const v = (rawValue / 100) * ((b.abilityStrengthScaled || b.helminth) ? abilityStrengthMult : 1);
     switch (b.bucket) {
       case 'baseDmg': addS('dmg', v); break;
       case 'faction': roarVal += v; break;
@@ -2752,41 +2711,12 @@ function recalculate(){
 // ============================================================================
 function renderBuffsTab(){
   const q = state.buffSearch.toLowerCase();
-  // Populate warframe filter dropdown (once).
-  const wfSelect = $('selBuffWarframe');
-  const warframes = [...new Set(state.buffs.filter(b => b.type === 'ability' || b.type === 'augment').map(b => b.src))].sort();
-  if (wfSelect.options.length <= 1) {
-    wfSelect.innerHTML = '<option value="">All Warframes</option>' + warframes.map(wf => `<option value="${wf}">${wf}</option>`).join('');
-  }
-  wfSelect.value = state.buffWarframe || '';
-  
-  // Populate helminth ability dropdown from ability-type buffs.
-  const helSelect = $('selHelminthAbility');
-  const abilityBuffs = state.buffs.filter(b => b.type === 'ability' && b.id !== 'vigorous_swap');
-  if (helSelect.options.length <= 1) {
-    helSelect.innerHTML = '<option value="">Choose subsumed ability…</option>' + abilityBuffs.map(b => `<option value="${b.id}">${b.src}: ${b.n}</option>`).join('');
-  }
-  helSelect.value = state.helminthAbilityId || '';
-  $('selHelminthSlot').value = state.helminthSlot || '';
-  $('chkHelminthActive').checked = state.helminthActive;
-  
-  // Show which ability is being replaced.
-  const removedNote = $('helminthRemovedNote');
-  if (state.helminthSlot && state.helminthAbilityId) {
-    const sub = abilityBuffs.find(b => b.id === state.helminthAbilityId);
-    removedNote.innerHTML = `Replaces Ability ${state.helminthSlot} with <b>${sub ? sub.n : '?'}</b> (${sub ? sub.src : ''}). The helminth ability scales with Ability Strength.`;
-  } else if (state.helminthSlot) {
-    removedNote.textContent = `Ability ${state.helminthSlot} will be replaced. Select a subsumed ability.`;
-  } else {
-    removedNote.textContent = '';
-  }
   
   // Populate saved sets dropdown.
   const setSelect = $('selSavedSets');
   setSelect.innerHTML = '<option value="">Load a set…</option>' + state.savedSets.map((s,i) => `<option value="${i}">${s.name}</option>`).join('');
   
   const list = state.buffs.filter(b => b.type === state.buffSubTab &&
-    (!state.buffWarframe || b.src === state.buffWarframe) &&
     (!q || b.n.toLowerCase().includes(q) || b.src.toLowerCase().includes(q) || b.bucket.toLowerCase().includes(q)));
   $('customBuffFormWrap').hidden = state.buffSubTab !== 'custom';
   if ($('inpAbilityStrength')) $('inpAbilityStrength').value = state.abilityStrengthPct;
@@ -2802,7 +2732,8 @@ function renderBuffsTab(){
       <div class="note" style="margin:0">${b.desc||''}</div>
       <div class="row tight" style="margin:2px 0 0;align-items:center">
         <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${b.id}" value="${b.val}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
-        ${b.abilityStrengthScaled ? `<div class="note" style="margin-top:12px">Effective: ${fx(Number(b.val)*state.abilityStrengthPct/100,1)}%</div>` : ''}
+        ${(b.abilityStrengthScaled || b.helminth) ? `<div class="note" style="margin-top:12px">Effective: ${fx(Number(b.val)*state.abilityStrengthPct/100,1)}%</div>` : ''}
+        ${b.type==='ability' ? `<label class="inline-check" style="padding-top:14px" title="Treat as helminth-subsumed ability (scales with Ability Strength)"><input type="checkbox" data-bhel="${b.id}" ${b.helminth?'checked':''}> 🧬 Helminth</label>` : ''}
         ${b.bucket.startsWith('elem_') ? `<label class="inline-check" style="padding-top:14px"><input type="checkbox" data-bcomb="${b.id}" ${b.combine?'checked':''}> Combines</label>` : ''}
         ${b.type==='custom' ? `<button class="ib" data-bdel="${b.id}" title="Delete custom buff" style="margin-top:14px">✕</button>` : ''}
       </div>
@@ -2817,6 +2748,9 @@ function renderBuffsTab(){
   });
   $('buffGrid').querySelectorAll('[data-bcomb]').forEach(el => el.onchange = () => {
     const b = state.buffs.find(x => x.id === el.dataset.bcomb); if (b) { b.combine = el.checked; saveState(); recalculate(); }
+  });
+  $('buffGrid').querySelectorAll('[data-bhel]').forEach(el => el.onchange = () => {
+    const b = state.buffs.find(x => x.id === el.dataset.bhel); if (b) { b.helminth = el.checked; saveState(); renderBuffsTab(); recalculate(); }
   });
   $('buffGrid').querySelectorAll('[data-bdel]').forEach(el => el.onclick = () => {
     state.buffs = state.buffs.filter(x => x.id !== el.dataset.bdel); saveState(); renderBuffsTab(); recalculate();
@@ -2912,8 +2846,7 @@ function addCompareSnapshot(){
       steelPath:state.steelPath, capBeforeStrip:state.capBeforeStrip, emeraldBonus:state.emeraldBonus,
       extraStrip:state.extraStrip, primerTypes:state.primerTypes, startStacksPct:state.startStacksPct, fullBuffs:state.fullBuffs,
       killRate:state.killRate, ammoReserve:state.ammoReserve, ammoEffExtra:state.ammoEffExtra, prePrimed:state.prePrimed, vigilante:state.vigilante, quantize:state.quantize,
-      buffs:state.buffs, rivens:state.rivens, abilityStrengthPct:state.abilityStrengthPct,
-      helminthSlot:state.helminthSlot, helminthAbilityId:state.helminthAbilityId, helminthActive:state.helminthActive
+      buffs:state.buffs, rivens:state.rivens, abilityStrengthPct:state.abilityStrengthPct
     }),
     sim: {bur2: sim.bur2, sus120: sim.sus120, series: sim.series},
     summary: {
@@ -3383,34 +3316,19 @@ $('buffSubTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
 $('buffSearch').oninput = e => { state.buffSearch = e.target.value; renderBuffsTab(); };
 $('btnDisableAllBuffs').onclick = () => { state.buffs.forEach(b => b.on = false); renderBuffsTab(); recalculate(); };
 
-// Warframe filter
-$('selBuffWarframe').onchange = e => { state.buffWarframe = e.target.value; saveState(); renderBuffsTab(); };
-
-// Helminth controls
-$('selHelminthSlot').onchange = e => { state.helminthSlot = e.target.value; saveState(); renderBuffsTab(); recalculate(); };
-$('selHelminthAbility').onchange = e => { state.helminthAbilityId = e.target.value; saveState(); renderBuffsTab(); recalculate(); };
-$('chkHelminthActive').onchange = e => {
-  state.helminthActive = e.target.checked;
-  // Toggle the subsumed ability buff on/off to match.
-  const sub = state.buffs.find(b => b.id === state.helminthAbilityId);
-  if (sub) sub.on = state.helminthActive && !!state.helminthSlot;
-  saveState(); renderBuffsTab(); recalculate();
-};
-
 // Save / load WF + arcane sets
 $('btnSaveSet').onclick = () => {
   const name = $('inpSetName').value.trim();
   if (!name) { toast('Enter a set name'); return; }
   const activeBuffIds = state.buffs.filter(b => b.on).map(b => b.id);
+  const helminthBuffIds = state.buffs.filter(b => b.helminth).map(b => b.id);
   state.savedSets.push({
     name,
     arcaneId: state.arcaneId,
     exilusId: state.exilusId,
     abilityStrengthPct: state.abilityStrengthPct,
     activeBuffIds,
-    helminthSlot: state.helminthSlot,
-    helminthAbilityId: state.helminthAbilityId,
-    helminthActive: state.helminthActive
+    helminthBuffIds
   });
   $('inpSetName').value = '';
   saveState(); renderBuffsTab();
@@ -3423,10 +3341,10 @@ $('selSavedSets').onchange = e => {
   state.arcaneId = s.arcaneId || 'none';
   state.exilusId = s.exilusId || 'none';
   state.abilityStrengthPct = s.abilityStrengthPct ?? 100;
-  state.helminthSlot = s.helminthSlot || '';
-  state.helminthAbilityId = s.helminthAbilityId || '';
-  state.helminthActive = !!s.helminthActive;
-  state.buffs.forEach(b => { b.on = (s.activeBuffIds || []).includes(b.id); });
+  state.buffs.forEach(b => {
+    b.on = (s.activeBuffIds || []).includes(b.id);
+    b.helminth = (s.helminthBuffIds || []).includes(b.id);
+  });
   saveState(); renderWeaponControls(); renderBuffsTab(); recalculate();
   toast(`Loaded set "${s.name}"`);
   e.target.value = '';
