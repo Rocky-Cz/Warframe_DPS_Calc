@@ -508,6 +508,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="row no-grow" style="margin-top:10px;gap:6px">
         <button class="act" id="btnSaveRiven">Save Riven</button>
         <button class="act alt" id="btnSaveEquipRiven">Save & Equip in Slot 8</button>
+        <button class="act alt" id="btnImportRivenScreenshot" title="Upload a screenshot of a Riven's stats to auto-fill this form">📷 Import Stats</button>
+        <input type="file" id="fileRivenScreenshot" accept="image/*" hidden>
       </div>
     </section>
 
@@ -3235,33 +3237,26 @@ $('fileImportAll').onchange = e => handleImportFile(e.target, data => {
 // ============================================================================
 // SCREENSHOT MOD IMPORT (Offline OCR via Tesseract.js)
 // ============================================================================
+// SCREENSHOT MOD IMPORT (Offline OCR via Tesseract.js)
+// ============================================================================
 let ocrWorker = null;
 
 function normalizeModName(name){
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-function levenshtein(a, b){
-  const m = a.length, n = b.length;
-  if (!m) return n;
-  if (!n) return m;
-  const dp = Array(n+1).fill(0).map((_,i)=>i);
-  for (let i = 1; i <= m; i++) {
-    let prev = dp[0];
-    dp[0] = i;
-    for (let j = 1; j <= n; j++) {
-      const tmp = dp[j];
-      dp[j] = Math.min(dp[j]+1, dp[j-1]+1, prev + (a[i-1]===b[j-1] ? 0 : 1));
-      prev = tmp;
-    }
-  }
-  return dp[n];
+// Consume a matched substring so shorter mod names cannot also match inside
+// a longer one (e.g. "Point Blank" inside "Primed Point Blank").
+function consumeMatch(text, normName){
+  const idx = text.indexOf(normName);
+  if (idx === -1) return false;
+  return text.slice(0, idx) + '#'.repeat(normName.length) + text.slice(idx + normName.length);
 }
 
-function similarity(a, b){
-  const maxLen = Math.max(a.length, b.length);
-  if (maxLen === 0) return 1;
-  return 1 - levenshtein(a, b) / maxLen;
+function matchNameCandidates(name){
+  const norm = normalizeModName(name);
+  const words = name.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2).map(normalizeModName);
+  return [norm, ...words.sort((a,b) => b.length - a.length)];
 }
 
 async function getOCRWorker(){
@@ -3281,57 +3276,69 @@ async function processScreenshotForMods(imageFile){
   const w = getWeapon(state.wId);
   const mode = w.a[state.modeIdx] || w.a[0];
   const compatibleMods = compatMods(w, mode).filter(m => !m.isRiven);
+  const eligibleArcanes = eligibleWeaponArcanes(w).filter(a => a.id !== 'none');
   
   try {
     $('apiStatus').textContent = 'OCR: Reading image...';
     const worker = await getOCRWorker();
     const { data: { text } } = await worker.recognize(imageFile);
     
-    // Normalize OCR text
-    const normalizedOCR = normalizeModName(text);
+    let remaining = normalizeModName(text);
+    const foundMods = [];
+    const foundArcanes = [];
+    const foundExilus = [];
     
-    // Match each compatible mod against OCR text
-    const matched = [];
-    for (const mod of compatibleMods) {
-      const normName = normalizeModName(mod.n);
-      
-      // Exact substring match
-      if (normalizedOCR.includes(normName)) {
-        matched.push(mod);
-        continue;
-      }
-      
-      // Fuzzy match: check if mod name words appear in OCR text
-      const words = mod.n.toLowerCase().split(/\s+/).filter(w => w.length > 2);
-      let matchCount = 0;
-      for (const word of words) {
-        const normWord = normalizeModName(word);
-        if (normalizedOCR.includes(normWord)) matchCount++;
-      }
-      if (words.length > 0 && matchCount / words.length >= 0.7) {
-        matched.push(mod);
+    // Match mods longest-name-first so "Primed X" wins over "X".
+    const modsByLength = [...compatibleMods].sort((a,b) => 
+      normalizeModName(b.n).length - normalizeModName(a.n).length);
+    for (const mod of modsByLength) {
+      for (const cand of matchNameCandidates(mod.n)) {
+        const next = consumeMatch(remaining, cand);
+        if (next !== false) { remaining = next; foundMods.push(mod); break; }
       }
     }
     
-    // Remove duplicates while preserving order
-    const uniqueMatched = [...new Map(matched.map(m => [m.id, m])).values()];
+    // Match arcane (base name before the stats parenthetical).
+    for (const a of eligibleArcanes) {
+      const base = a.n.split(' (')[0];
+      for (const cand of matchNameCandidates(base)) {
+        const next = consumeMatch(remaining, cand);
+        if (next !== false) { remaining = next; foundArcanes.push(a); break; }
+      }
+    }
     
-    if (uniqueMatched.length === 0) {
+    // Match exilus.
+    for (const e of EXILUS) {
+      if (e.id === 'none') continue;
+      const base = e.n.split(' (')[0];
+      for (const cand of matchNameCandidates(base)) {
+        const next = consumeMatch(remaining, cand);
+        if (next !== false) { remaining = next; foundExilus.push(e); break; }
+      }
+    }
+    
+    if (foundMods.length === 0 && foundArcanes.length === 0 && foundExilus.length === 0) {
       toast('No mods detected. Try a clearer screenshot of the mod selection screen.');
       $('apiStatus').textContent = 'Public Export: offline catalogue';
       return;
     }
     
-    // Equip matched mods into slots (up to 8)
     const newSlots = Array(8).fill(null);
-    uniqueMatched.slice(0, 8).forEach((mod, i) => { newSlots[i] = mod.id; });
+    foundMods.slice(0, 8).forEach((mod, i) => { newSlots[i] = mod.id; });
     state.slots = newSlots;
+    if (foundArcanes.length > 0) state.arcaneId = foundArcanes[0].id;
+    if (foundExilus.length > 0) state.exilusId = foundExilus[0].id;
     
+    renderWeaponControls();
     renderModSlots();
     recalculate();
     
-    toast(`Detected ${uniqueMatched.length} mod(s): ${uniqueMatched.map(m => m.n).join(', ')}`);
-    $('apiStatus').textContent = `OCR: Found ${uniqueMatched.length} mod(s)`;
+    const parts = [];
+    if (foundMods.length) parts.push(`${foundMods.length} mod(s)`);
+    if (foundArcanes.length) parts.push(`arcane: ${foundArcanes[0].n.split(' (')[0]}`);
+    if (foundExilus.length) parts.push(`exilus: ${foundExilus[0].n.split(' (')[0]}`);
+    toast(`Detected ${parts.join(' · ')}`);
+    $('apiStatus').textContent = `OCR: ${parts.join(' · ')}`;
     
   } catch (err) {
     console.error('OCR error:', err);
@@ -3345,7 +3352,101 @@ $('btnImportFromScreenshot').onclick = () => $('fileScreenshotImport').click();
 $('fileScreenshotImport').onchange = e => {
   const file = e.target.files[0];
   if (file) processScreenshotForMods(file);
-  e.target.value = ''; // Reset so same file can be selected again
+  e.target.value = '';
+};
+
+// ============================================================================
+// RIVEN STATS IMPORT (Offline OCR)
+// ============================================================================
+const RIVEN_STAT_MAP = {
+  'damage':'dmg','dmg':'dmg','multishot':'ms','criticalchance':'cc','critchance':'cc',
+  'criticaldamage':'cd','critdamage':'cd','statuschance':'sc','statusduration':'sd',
+  'statusdamage':'stdmg','weakpointdamage':'wpd','weakpointcritchance':'wpcc',
+  'firerate':'fr','reloadspeed':'rel','reload':'rel','magazine':'mag',
+  'magazinecapacity':'mag','mag':'mag','heat':'heat','heatdamage':'heat','cold':'cold',
+  'colddamage':'cold','electricity':'electricity','electricitydamage':'electricity',
+  'toxin':'toxin','toxindamage':'toxin','impact':'impact','impactdamage':'impact',
+  'puncture':'puncture','puncturedamage':'puncture','slash':'slash','slashdamage':'slash',
+  'blast':'blast','blastdamage':'blast','corrosive':'corrosive','corrosivedamage':'corrosive',
+  'gas':'gas','gasdamage':'gas','magnetic':'magnetic','magneticdamage':'magnetic',
+  'radiation':'radiation','radiationdamage':'radiation','viral':'viral','viraldamage':'viral',
+  'ammoefficiency':'ammoEfficiency','punchthrough':'pt','punchthroughdamage':'pt',
+  'heavyattackdamage':'heavyAttackDmg','heavyattackwindupspeed':'heavyAttackWindup',
+  'parryangle':'parryAngle','slamdamage':'slamDmg',
+  'damagevsgrineer':'fac_Grineer','grienerdamage':'fac_Grineer','dmgvsgrineer':'fac_Grineer',
+  'damagevscorpus':'fac_Corpus','corpusdamage':'fac_Corpus','dmgvscorpus':'fac_Corpus',
+  'damagevsinfested':'fac_Infested','infesteddamage':'fac_Infested','dmgvsinfested':'fac_Infested',
+  'damagevsorokin':'fac_Orokin','orokindamage':'fac_Orokin','dmgvsorokin':'fac_Orokin',
+  'damagevssentient':'fac_Sentient','sentientdamage':'fac_Sentient','dmgvssentient':'fac_Sentient',
+  'damagetotechrot':'fac_Techrot','techrotdamage':'fac_Techrot',
+  'damagetoscaldra':'fac_Scaldra','scaldradamage':'fac_Scaldra'
+};
+
+function lookupRivenStat(statName){
+  const norm = statName.toLowerCase().replace(/[^a-z]/g, '');
+  if (RIVEN_STAT_MAP[norm]) return RIVEN_STAT_MAP[norm];
+  for (const [k, label] of ALL_STATS) {
+    if (normalizeModName(label) === norm) return k;
+  }
+  return null;
+}
+
+function parseRivenStatsFromText(text){
+  const pos = [];
+  let neg = null;
+  const lines = text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 3);
+  for (const line of lines) {
+    let m = line.match(/^([+-]?\d+(?:\.\d+)?)\s*%\s*(.+)$/);
+    if (!m) m = line.match(/^(.+?)\s*([+-]?\d+(?:\.\d+)?)\s*%\s*$/);
+    if (!m) continue;
+    let valStr, statName;
+    if (/^[+-]?\d/.test(m[1])) { valStr = m[1]; statName = m[2]; }
+    else { statName = m[1]; valStr = m[2]; }
+    const val = parseFloat(valStr);
+    if (isNaN(val)) continue;
+    const statKey = lookupRivenStat(statName);
+    if (!statKey) continue;
+    if (val < 0 || valStr.startsWith('-')) {
+      if (!neg) neg = {stat: statKey, val: Math.abs(val)};
+    } else if (pos.length < 3 && !pos.some(p => p.stat === statKey)) {
+      pos.push({stat: statKey, val});
+    }
+  }
+  return {pos, neg};
+}
+
+async function processRivenScreenshot(imageFile){
+  try {
+    $('apiStatus').textContent = 'OCR: Reading riven screenshot...';
+    const worker = await getOCRWorker();
+    const { data: { text } } = await worker.recognize(imageFile);
+    const { pos, neg } = parseRivenStatsFromText(text);
+    if (pos.length === 0 && !neg) {
+      toast('No riven stats detected. Try a clearer screenshot of the riven stats panel.');
+      $('apiStatus').textContent = 'Public Export: offline catalogue';
+      return;
+    }
+    for (let i = 0; i < 3; i++) {
+      const p = pos[i];
+      $('rvPosStat'+i).value = p ? p.stat : '';
+      $('rvPosVal'+i).value = p ? p.val : '';
+    }
+    $('rvNegStat').value = neg ? neg.stat : '';
+    $('rvNegVal').value = neg ? (-neg.val) : '';
+    $('apiStatus').textContent = `OCR: Riven stats filled (${pos.length} positive${neg ? ', 1 negative' : ''})`;
+    toast(`Riven stats imported: ${pos.length} positive${neg ? ' + 1 negative' : ''}. Review and save.`);
+  } catch (err) {
+    console.error('OCR error:', err);
+    toast('OCR failed: ' + err.message);
+    $('apiStatus').textContent = 'Public Export: offline catalogue';
+  }
+}
+
+$('btnImportRivenScreenshot').onclick = () => $('fileRivenScreenshot').click();
+$('fileRivenScreenshot').onchange = e => {
+  const file = e.target.files[0];
+  if (file) processRivenScreenshot(file);
+  e.target.value = '';
 };
 
 // Boot
