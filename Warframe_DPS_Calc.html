@@ -1107,7 +1107,7 @@ const DEFAULT_BUFFS = [
   {id:'sonar',type:'ability',src:'Banshee',n:'Sonar Weakspot',bucket:'vuln',val:500,on:false,desc:'Massive weakspot vulnerability multiplier (editable %).',wiki:false},
   {id:'mol_prime',type:'ability',src:'Nova',n:'Molecular Prime',bucket:'vuln',val:100,on:false,desc:'Enemy takes double damage (+100% vulnerability).',wiki:false},
   {id:'wrathful',type:'ability',src:'Kullervo',n:'Wrathful Advance',bucket:'ccFlat',val:200,on:false,desc:'Flat final Melee Critical Chance.',wiki:false},
-  {id:'deathbringer',type:'ability',src:'Jade',n:'Deathbringer',bucket:'baseDmg',val:150,on:false,desc:'Additive Base Weapon Damage aura.',wiki:true},
+  {id:'deathbringer',type:'ability',src:'Jade',n:'Deathbringer',bucket:'baseDmg',val:100,on:false,desc:'Adds 100% Damage to weapons (max rank), additive to mods like Serration.',wiki:false},
   {id:'pillage',type:'ability',src:'Hildryn',n:'Pillage (Strip)',bucket:'strip',val:50,on:false,desc:'Additive permanent/ability armor strip.',wiki:false},
   {id:'tharros',type:'ability',src:'Styanax',n:'Tharros Strike (Strip)',bucket:'strip',val:100,on:false,desc:'Additive permanent armor strip.',wiki:false},
   {id:'terrify',type:'ability',src:'Nekros',n:'Terrify (Strip)',bucket:'strip',val:60,on:false,desc:'Additive ability armor strip.',wiki:false},
@@ -1116,31 +1116,31 @@ const DEFAULT_BUFFS = [
   {id:'vigorous_swap',type:'ability',src:'Synth Mod',n:'Vigorous Swap (+165% Dmg on swap)',bucket:'baseDmg',val:165,on:false,desc:'Max rank: +165% Damage for 3s upon holstering a weapon. Stacks additively with Serration/Hornet Strike. Assumes full uptime.',wiki:false},
 
   // Warframe Augments
-  {id:'aug_shock_trooper',type:'augment',src:'Volt',n:'Shock Trooper',bucket:'elem_electricity',val:100,on:false,combine:true,desc:'Adds Electricity damage. Toggle combine mode.',wiki:true},
+  {id:'aug_shock_trooper',type:'augment',src:'Volt',n:'Shock Trooper',bucket:'elem_electricity',val:100,on:false,combine:false,abilityStrengthScaled:true,desc:'Adds 100% Electricity damage (max). Does NOT combine with other elements; additive with elemental mods. Scales with Ability Strength.',wiki:false},
   {id:'aug_venom_dose',type:'augment',src:'Saryn',n:'Venom Dose',bucket:'elem_corrosive',val:100,on:false,combine:false,abilityStrengthScaled:true,desc:'Base +100% standalone Corrosive damage, scaled by Ability Strength. Its Corrosive proc share builds expiring stacks and strips enemy armor.',wiki:false},
-  {id:'aug_freeze_force',type:'augment',src:'Frost',n:'Freeze Force',bucket:'elem_cold',val:100,on:false,combine:true,desc:'Adds Cold damage. Toggle combine mode.',wiki:true},
-  {id:'aug_smite_infusion',type:'augment',src:'Oberon',n:'Smite Infusion',bucket:'elem_radiation',val:100,on:false,combine:false,desc:'Adds Radiation damage.',wiki:true},
-  {id:'aug_fireball_frenzy',type:'augment',src:'Ember',n:'Fireball Frenzy',bucket:'elem_heat',val:100,on:false,combine:true,desc:'Adds Heat damage. Toggle combine mode.',wiki:true},
-  {id:'aug_thermal_transfer',type:'augment',src:'Gauss',n:'Thermal Transfer',bucket:'elem_heat',val:75,on:false,combine:true,desc:'Adds Heat/Cold/Blast bonus (default Heat).',wiki:true},
-  {id:'aug_valence_formation',type:'augment',src:'Lavos',n:'Valence Formation',bucket:'elem_heat',val:200,on:false,combine:false,desc:'Adds +200% elemental bonus with forced procs.',wiki:true},
-  {id:'aug_shadow_haze',type:'augment',src:'Sevagoth',n:'Shadow Haze',bucket:'ccFlat',val:50,on:false,desc:'Final flat Critical Chance debuff on targets.',wiki:true},
-  {id:'aug_biting_frost',type:'augment',src:'Frost',n:'Biting Frost',bucket:'bitingFrost',val:200,on:false,desc:'+200% mod CC & +200% mod CD vs frozen enemies.',wiki:true},
+  {id:'aug_freeze_force',type:'augment',src:'Frost',n:'Freeze Force',bucket:'elem_cold',val:100,on:false,combine:false,abilityStrengthScaled:true,desc:'Adds 100% Cold damage (max). Does NOT combine with other elements; additive with elemental mods. Scales with Ability Strength.',wiki:false},
+  {id:'aug_smite_infusion',type:'augment',src:'Oberon',n:'Smite Infusion',bucket:'elem_radiation',val:100,on:false,combine:false,abilityStrengthScaled:true,desc:'Adds 100% Radiation damage (max). Additive to IPS and elemental mods; does not merge with Heat/Electricity. Scales with Ability Strength.',wiki:false},
+  {id:'aug_fireball_frenzy',type:'augment',src:'Ember',n:'Fireball Frenzy',bucket:'elem_heat',val:100,on:false,combine:false,abilityStrengthScaled:true,desc:'Adds 100% Heat damage (max). Does NOT combine with other elements; additive with elemental mods. Scales with Ability Strength.',wiki:false},
+  {id:'aug_thermal_transfer',type:'augment',src:'Gauss',n:'Thermal Transfer',bucket:'elem_heat',val:75,on:false,combine:false,abilityStrengthScaled:true,desc:'+75% Elemental damage (max). Tap cast = Cold, hold = Heat; both combine into Blast. Does not combine with mods. Scales with Ability Strength. App models Heat only.',wiki:false},
+  {id:'aug_valence_formation',type:'augment',src:'Lavos',n:'Valence Formation',bucket:'elem_heat',val:200,on:false,combine:false,abilityStrengthScaled:true,desc:'+200% Elemental damage of imbued element (max), 20s. App models Heat only.',wiki:false},
+  {id:'aug_shadow_haze',type:'augment',src:'Sevagoth',n:'Shadow Haze',bucket:'ccFlat',val:50,on:false,abilityStrengthScaled:true,desc:'+50% flat Critical Chance (max), applied additively after mods. Scales with Ability Strength.',wiki:false},
+  {id:'aug_biting_frost',type:'augment',src:'Frost',n:'Biting Frost',bucket:'bitingFrost',val:200,on:false,unsupported:true,desc:'+200% CC & +200% CD vs frozen enemies (max). NOT supported by calculator — conditional effect not modelled.',wiki:false},
   {id:'aug_total_eclipse',type:'augment',src:'Mirage',n:'Total Eclipse',bucket:'totalDmg',val:200,on:false,desc:'Team share of Eclipse Total Damage buff.',wiki:false},
   {id:'aug_lasting_covenant',type:'augment',src:'Harrow',n:'Lasting Covenant',bucket:'ccFlat',val:50,on:false,desc:'Sustained Covenant flat final CC.',wiki:false},
-  {id:'aug_critical_surge',type:'augment',src:'Wisp',n:'Critical Surge',bucket:'ccMod',val:250,on:false,desc:'Critical Chance bonus from Breach Surge teleport.',wiki:true},
-  {id:'aug_cathode_current',type:'augment',src:'Gyre',n:'Cathode Current',bucket:'ccMod',val:60,on:false,desc:'Sustained Cathode Grace crit chance synergy.',wiki:true},
-  {id:'aug_ballistic_bullseye',type:'augment',src:'Mesa',n:'Ballistic Bullseye',bucket:'scMod',val:50,on:false,desc:'Status chance bonus on buffed shot.',wiki:true},
+  {id:'aug_critical_surge',type:'augment',src:'Wisp',n:'Critical Surge',bucket:'ccMod',val:250,on:false,unsupported:true,desc:'+CC per meter traveled (max ~25% at 10m). NOT supported — distance-based scaling not modelled.',wiki:false},
+  {id:'aug_cathode_current',type:'augment',src:'Gyre',n:'Cathode Current',bucket:'ccMod',val:60,on:false,unsupported:true,desc:'Cathode Grace synergy (+200% effect max). NOT supported — Gyre mechanics not modelled.',wiki:false},
+  {id:'aug_ballistic_bullseye',type:'augment',src:'Mesa',n:'Ballistic Bullseye',bucket:'ccFlat',val:50,on:false,desc:'+50% flat Critical Chance (max), applied after mods like Arcane Avenger.',wiki:false},
   {id:'aug_resonance',type:'augment',src:'Banshee',n:'Resonance',bucket:'vuln',val:500,on:false,desc:'Sustained Sonar weakspot uptime.',wiki:false},
-  {id:'aug_razorwing_blitz',type:'augment',src:'Titania',n:'Razorwing Blitz',bucket:'fr',val:100,on:false,desc:'Stacking fire rate / attack speed.',wiki:true},
-  {id:'aug_furious_javelin',type:'augment',src:'Excalibur',n:'Furious Javelin',bucket:'baseDmg',val:150,on:false,desc:'Additive melee base damage bonus.',wiki:true},
-  {id:'aug_contagion_cloud',type:'augment',src:'Saryn',n:'Contagion Cloud',bucket:'elem_toxin',val:50,on:false,combine:false,desc:'Extra Toxin cloud damage proxy.',wiki:true},
-  {id:'aug_spectral_spirit',type:'augment',src:'Dagath',n:'Spectral Spirit',bucket:'cdMod',val:100,on:false,desc:'Crit/status hook against doomed targets.',wiki:true},
-  {id:'aug_seeking_shuriken',type:'augment',src:'Ash',n:'Seeking Shuriken',bucket:'strip',val:70,on:false,desc:'Additive ability armor strip.',wiki:true},
-  {id:'aug_abating_link',type:'augment',src:'Trinity',n:'Abating Link',bucket:'strip',val:45,on:false,desc:'Additive ability armor strip.',wiki:true},
-  {id:'aug_fracturing_crush',type:'augment',src:'Mag',n:'Fracturing Crush',bucket:'strip',val:50,on:false,desc:'Additive ability armor strip.',wiki:true},
-  {id:'aug_creeping_terrify',type:'augment',src:'Nekros',n:'Creeping Terrify',bucket:'strip',val:60,on:false,desc:'Additive ability armor strip + slow.',wiki:true},
-  {id:'aug_corroding_barrage',type:'augment',src:'Hydroid',n:'Corroding Barrage',bucket:'primer',val:2,on:false,desc:'Corrosive primer status helper.',wiki:true},
-  {id:'aug_viral_tempest',type:'augment',src:'Hydroid',n:'Viral Tempest',bucket:'primer',val:2,on:false,desc:'Viral primer status helper.',wiki:true},
+  {id:'aug_razorwing_blitz',type:'augment',src:'Titania',n:'Razorwing Blitz',bucket:'fr',val:100,on:false,desc:'+25% Fire Rate per ability cast, stacks to +100% max (8s). App assumes max stacks.',wiki:false},
+  {id:'aug_furious_javelin',type:'augment',src:'Excalibur',n:'Furious Javelin',bucket:'meleeDmg',val:15,on:false,abilityStrengthScaled:true,desc:'+15% melee damage per hit (max rank), stacks per cast. Scales with Ability Strength. App assumes max stacks.',wiki:false},
+  {id:'aug_contagion_cloud',type:'augment',src:'Saryn',n:'Contagion Cloud',bucket:'elem_toxin',val:50,on:false,combine:false,unsupported:true,desc:'Flat Toxin DoT cloud (not a % bonus, unaffected by mods). NOT supported by calculator.',wiki:false},
+  {id:'aug_spectral_spirit',type:'augment',src:'Dagath',n:'Spectral Spirit',bucket:'cdMod',val:100,on:false,unsupported:true,desc:'Doom Chance augment (100% max). NOT supported — DoT/Doom mechanics not modelled.',wiki:false},
+  {id:'aug_seeking_shuriken',type:'augment',src:'Ash',n:'Seeking Shuriken',bucket:'strip',val:70,on:false,abilityStrengthScaled:true,desc:'70% armor reduction (max), 8s. Scales with Ability Strength (full strip at 143%).',wiki:false},
+  {id:'aug_abating_link',type:'augment',src:'Trinity',n:'Abating Link',bucket:'strip',val:60,on:false,abilityStrengthScaled:true,desc:'60% armor reduction (max), temporary. Scales with Ability Strength (full strip at 167%).',wiki:false},
+  {id:'aug_fracturing_crush',type:'augment',src:'Mag',n:'Fracturing Crush',bucket:'strip',val:75,on:false,abilityStrengthScaled:true,desc:'75% permanent armor reduction (max) + root. App models armor strip only.',wiki:false},
+  {id:'aug_creeping_terrify',type:'augment',src:'Nekros',n:'Creeping Terrify',bucket:'strip',val:60,on:false,unsupported:true,desc:'60% Movement Speed Reduction (max), NOT armor strip. NOT supported by calculator.',wiki:false},
+  {id:'aug_corroding_barrage',type:'augment',src:'Hydroid',n:'Corroding Barrage',bucket:'primer',val:2,on:false,unsupported:true,desc:'100% Corrosive SC + 100% Ability Strength (max). NOT supported — SC/strength bonus model not implemented.',wiki:false},
+  {id:'aug_viral_tempest',type:'augment',src:'Hydroid',n:'Viral Tempest',bucket:'primer',val:2,on:false,unsupported:true,desc:'100% Viral Status Chance (max). NOT supported by calculator.',wiki:false},
   {id:'aug_piercing_roar',type:'augment',src:'Rhino',n:'Piercing Roar',bucket:'faction',val:50,on:false,desc:'Roar link utility.',wiki:false},
 
   // Companion Bond mods (separate from weapon Arcanes)
@@ -1552,7 +1552,7 @@ function computeBuildStats(snap, opts={}){
   let roarVal = 0, eclipseVal = 0, vulnVal = 0, toxicLashPct = 0, xataPct = 0;
   let permStrip = Number(snap.extraStrip || 0) / 100;
   let ccFlat = 0, cdFlat = 0, extraPrimerBuff = 0;
-  (snap.buffs || []).filter(b => b.on).forEach(b => {
+  (snap.buffs || []).filter(b => b.on && !b.unsupported).forEach(b => {
     const rawValue = Number(b.val || 0);
     // All ability-type buffs scale with Ability Strength; helminth-ticked buffs always scale.
     const scalesWithStrength = b.type === 'ability' || b.abilityStrengthScaled || b.helminth;
@@ -2594,7 +2594,7 @@ function renderBuffsTab(){
     <div class="bcard ${b.on?'on':''}">
       <div class="bcard-top">
         <div>
-          <div class="bcard-title">${b.n} ${b.wiki?'<span class="tag wiki">VERIFY_WIKI</span>':''}</div>
+          <div class="bcard-title">${b.n} ${b.unsupported?'<span class="tag" style="border-color:var(--bad);color:var(--bad)">NOT SUPPORTED</span>':''} ${b.wiki?'<span class="tag wiki">VERIFY_WIKI</span>':''}</div>
           <div class="bcard-meta"><span class="tag acc">${b.src}</span><span class="tag">${b.bucket}</span></div>
         </div>
         <label class="switch"><input type="checkbox" data-btog="${b.id}" ${b.on?'checked':''}> On</label>
