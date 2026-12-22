@@ -153,9 +153,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <button class="act alt sm" id="btnExportAll" title="Export saved Rivens, Custom Buffs, and Compare Snapshots as JSON">Export Data</button>
     <button class="act alt sm" id="btnImportAll" title="Import JSON data">Import Data</button>
     <input type="file" id="fileImportAll" accept=".json" hidden>
-    <button class="act alt sm" id="btnSyncPublicExport" title="Fetch the latest Public Export index and refresh matched weapon profiles and supported upgrade mods">Sync Public Export (Mods + Weapons)</button>
     <button class="act alt sm" id="btnTheme" title="Toggle light/dark theme">Theme</button>
-    <span id="apiStatus" class="api-status">Public Export: offline catalogue</span>
+    <span id="apiStatus" class="api-status">Offline catalogue</span>
   </div>
 </header>
 
@@ -2891,7 +2890,7 @@ async function loadLzmaDecoder(){
   if (window.LZMA && typeof window.LZMA.decompress === 'function') return;
   await new Promise((resolve,reject) => {
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/lzma@2.3.2/src/lzma_worker.js';
+    script.src = 'https://cdn.jsdelivr.net/npm/lzma@2.3.2/src/lzma.js';
     script.onload = () => window.LZMA && typeof window.LZMA.decompress === 'function' ? resolve() : reject(new Error('LZMA decoder did not initialise.'));
     script.onerror = () => reject(new Error('Could not load the LZMA decoder from jsDelivr.'));
     document.head.appendChild(script);
@@ -3147,7 +3146,6 @@ $('tabBuffs').onclick = () => switchTab('buffs');
 $('tabRivens').onclick = () => switchTab('rivens');
 $('tabCompare').onclick = () => switchTab('compare');
 
-$('btnSyncPublicExport').onclick = syncPublicExport;
 $('btnTheme').onclick = () => {
   const cur = document.documentElement.getAttribute('data-theme');
   const dark = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme:dark)').matches);
