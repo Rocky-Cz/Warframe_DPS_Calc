@@ -247,7 +247,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           </div>
           <div class="row tight" style="align-items:center">
             <label class="inline-check"><input type="checkbox" id="chkSteelPath"> Steel Path (+100 lvl, 2.5× HP/SH)</label>
-            <label class="inline-check"><input type="checkbox" id="chkCapBeforeStrip" checked> Cap armor before strip</label>
+            <label class="inline-check"><input type="checkbox" id="chkCapBeforeStrip" checked> Cap armor before strip <span class="tag wiki">VERIFY_WIKI</span></label>
           </div>
           <div class="row tight">
             <div>
@@ -299,7 +299,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           </div>
           <div class="row tight">
             <label class="inline-check"><input type="checkbox" id="chkVigilante" checked> Vigilante crit upgrade</label>
-            <label class="inline-check"><input type="checkbox" id="chkQuantize"> 1/32 Arsenal quantize</label>
+            <label class="inline-check"><input type="checkbox" id="chkQuantize"> 1/32 Arsenal quantize <span class="tag wiki">VERIFY_WIKI</span></label>
           </div>
         </details>
       </section>
@@ -2594,7 +2594,7 @@ function renderBuffsTab(){
     <div class="bcard ${b.on?'on':''}">
       <div class="bcard-top">
         <div>
-          <div class="bcard-title">${b.n}</div>
+          <div class="bcard-title">${b.n} ${b.wiki?'<span class="tag wiki">VERIFY_WIKI</span>':''}</div>
           <div class="bcard-meta"><span class="tag acc">${b.src}</span><span class="tag">${b.bucket}</span></div>
         </div>
         <label class="switch"><input type="checkbox" data-btog="${b.id}" ${b.on?'checked':''}> On</label>
