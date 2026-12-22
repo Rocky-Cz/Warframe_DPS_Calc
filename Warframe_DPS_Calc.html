@@ -164,7 +164,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <button class="tab" id="tabBuffs" aria-pressed="false">Buffs & Augments <span class="badge" id="navBuffCount">0</span></button>
   <button class="tab" id="tabRivens" aria-pressed="false">Rivens <span class="badge" id="navRivenCount">0</span></button>
   <button class="tab" id="tabCompare" aria-pressed="false">Compare <span class="badge" id="navCompareCount">0</span></button>
-  <button class="tab" id="tabRankings" aria-pressed="false">Rankings</button>
 </nav>
 
 <div class="strip">
@@ -188,19 +187,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
             <label class="inline-check"><input type="checkbox" id="chkWeakpoint"> Headshot / Weakpoint</label>
           </div>
         </div>
-        <div class="row tight" style="margin:2px 0 8px;align-items:end">
-          <div>
-            <label class="lbl" for="selResearchPreset">Research loadout preset</label>
-            <select id="selResearchPreset">
-              <option value="">Choose a Python reference loadout…</option>
-              <option value="old_nourish">Old Riven + Nourish (PHC + Magnetic Might)</option>
-              <option value="parci_nourish">Parci-acrican + Nourish (PHC + Kinbound Gunslinger)</option>
-              <option value="viral_roar">Viral Riven + Roar (PHC + Magnetic Might)</option>
-            </select>
-          </div>
-          <button class="act sm" id="btnApplyResearchPreset" type="button">Apply preset</button>
-        </div>
-        <p class="note">Presets reproduce the supplied Ocucor + Saryn research inputs. They use 298% Ability Strength, five Heat and five Cold Thermodynamic stacks, four Sentient Surge tendrils, companion buffs and the selected Helminth. Saryn’s +25% passive is left off to preserve parity with the Python reference; enable it separately to include it.</p>
         <input type="search" id="wSearch" placeholder="Search weapons (e.g. Ocucor, Torid, Burston, Laetum...)" aria-label="Search weapons">
         <div class="row" id="catChips" style="margin:6px 0"></div>
         <div class="list" id="weaponList"></div>
@@ -221,7 +207,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <div>
             <label class="lbl" for="selArcane">Weapon Arcane <span class="tag acc" id="arcaneSlotBadge">Secondary adapter</span></label>
             <select id="selArcane"></select>
-            <div class="note" id="arcaneHint">Only Arcanes compatible with the selected weapon adapter are shown.</div>
+            <div class="note" id="arcaneHint"></div>
           </div>
           <div>
             <label class="lbl" for="selExilus">Exilus Mod</label>
@@ -244,7 +230,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         </div>
         <input type="search" id="modSearch" placeholder="Filter compatible mods (e.g. Caustic, Sensate, Corrosive, Tau...)" aria-label="Filter mods" style="margin:2px 0 7px">
         <div id="modSlots"></div>
-        <p class="note">One copy of each mod/Riven can be equipped. Only primary Heat/Cold/Electricity/Toxin mods participate in FIFO combination. Riven combined elements, Tau, Saryn Venom Dose Corrosive, Nourish Viral and Thermodynamic Heat/Cold remain separate damage types and still contribute to status procs. Corrosive and Tau stacks expire individually. Bind/Marrow/Rend utility effects are not included in DPS.</p>
       </section>
 
       <section class="p">
@@ -390,7 +375,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Ocucor beam ticks consume 0.5 ammo per tick and ramp from 20% to 100% damage over 0.6 seconds of firing; the ramp resets on reload.</li>
           <li>Sentient Surge no longer grants an infinite magazine. When enabled, it refills 20% of the magazine per simulated kill at the configured kill rate, capped at magazine capacity and paused during reloads. Ocucor beam ramp and half-ammo-per-tick handling are simulated separately from magazine refills.</li>
           <li>Added global Ability Strength scaling, separate Tenacious Bond and Reinforced Bond companion inputs, and the Kinbound Gunslinger pistol mod.</li>
-          <li>Added the three supplied Python research loadouts as one-click Ocucor + Saryn presets. They reproduce the Python ability values and leave Saryn’s passive off by default so the comparison remains like-for-like.</li>
           <li>Added 15-second average DPS and DPS at 15 seconds alongside the existing 2-second burst, 120-second average and last-10-second steady DPS.</li>
         </ul>
         <h3>Data and compatibility</h3>
@@ -418,8 +402,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <div class="row no-grow" id="buffSubTabs" style="margin:6px 0 12px;gap:6px">
       <button class="chip" data-bt="passive" aria-pressed="false">Passives</button>
-      <button class="chip" data-bt="ability" aria-pressed="true">Abilities</button>
-      <button class="chip" data-bt="augment" aria-pressed="false">Warframe Augments</button>
+      <button class="chip" data-bt="ability" aria-pressed="true">Abilities & Augments</button>
       <button class="chip" data-bt="arcane" aria-pressed="false">Arcanes, Shards & Auras</button>
       <button class="chip" data-bt="companion" aria-pressed="false">Companion Mods</button>
       <button class="chip" data-bt="custom" aria-pressed="false">Custom</button>
@@ -568,29 +551,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="chart-wrap" id="cmpBarChartWrap"></div>
     </section>
   </div>
-</main>
-
-<!-- ==================== RANKINGS TAB ==================== -->
-<main id="viewRankings" hidden>
-  <section class="p">
-    <div class="p-h">
-      <h2>Rankings: Auto-Built Ceiling DPS</h2>
-      <button class="act sm" id="btnRunRankings">Recompute Rankings</button>
-    </div>
-    <div class="row tight">
-      <div><label class="lbl">Filter by name</label><input type="search" id="rkSearch" placeholder="Search weapons..."></div>
-      <div><label class="lbl">Category</label><select id="rkCat"><option value="">All categories</option><option>Primary</option><option>Secondary</option><option>Melee</option><option>Arch-Gun</option><option>Arch-Melee</option></select></div>
-      <div><label class="lbl">Metric</label><select id="rkMetric"><option value="sus120">120s Sim DPS</option><option value="bur2">2s Sim Burst DPS</option><option value="sheetSus">Raw Sheet Sustained</option><option value="sheetBur">Raw Sheet Burst</option></select></div>
-      <div><label class="lbl">Setup</label><select id="rkSetup"><option value="current">Current Enemy & Buffs</option><option value="clean">Clean Baseline (No Buffs/Unarmored)</option></select></div>
-    </div>
-    <p class="note" id="rkStatus">Click "Recompute Rankings" or switch to this tab to score weapons using Best Order + Auto-build.</p>
-    <div class="wrap">
-      <table>
-        <thead><tr><th>#</th><th>Weapon</th><th>Mode</th><th class="n">Score DPS</th><th class="n">2s Sim</th><th class="n">120s Sim</th><th>Mods (Slot Order)</th></tr></thead>
-        <tbody id="rkBody"></tbody>
-      </table>
-    </div>
-  </section>
 </main>
 
 <div class="tooltip" id="tooltip"></div>
@@ -1318,54 +1278,6 @@ function seedDefaultBuild(){
   ];
 }
 
-function applyPythonResearchPreset(presetKey){
-  const presets = {
-    old_nourish: {
-      label:'Old Riven + Nourish (PHC + Magnetic Might)',
-      helminth:'nourish', extraMod:'/M/MagneticMight',
-      riven:{id:'preset_python_old_nourish',name:'Python — Old Riven',pos:[{stat:'cd',val:107.8},{stat:'sd',val:111},{stat:'ms',val:138.3}]}
-    },
-    parci_nourish: {
-      label:'Parci-acrican + Nourish (PHC + Kinbound Gunslinger)',
-      helminth:'nourish', extraMod:'/M/KinboundGunslinger',
-      riven:{id:'preset_python_parci_nourish',name:'Python — Parci-acrican',pos:[{stat:'cd',val:107.1},{stat:'ms',val:140.8},{stat:'ammoEfficiency',val:54.3}]}
-    },
-    viral_roar: {
-      label:'Viral Riven + Roar (PHC + Magnetic Might)',
-      helminth:'roar', extraMod:'/M/MagneticMight',
-      riven:{id:'preset_python_viral_roar',name:'Python — Viral Riven',pos:[{stat:'cd',val:107.5},{stat:'ms',val:139.5},{stat:'viral',val:110}]}
-    }
-  };
-  const cfg = presets[presetKey];
-  if (!cfg) return false;
-  state.rivens = state.rivens.filter(r => !String(r.id).startsWith('preset_python_'));
-  const rv = {...deepClone(cfg.riven),wId:'/W/Ocucor',dispo:1.20,neg:null};
-  state.rivens.push(rv);
-  state.wId = '/W/Ocucor'; state.modeIdx = 0;
-  state.arcaneId = 'none'; state.exilusId = 'none'; state.guncoMode = 'additive';
-  state.weakpoint = false; state.ocucorTendrils = 4; state.ocucorRefill = true;
-  state.evo2Idx = 0; state.evo4Idx = 0;
-  state.enemyId = 'grineer_hg'; state.enemyLvl = 9999; state.steelPath = true; state.capBeforeStrip = true;
-  state.emeraldBonus = 6; state.extraStrip = 0; state.primerTypes = 0; state.startStacksPct = 100;
-  state.killRate = 1 / 0.60; state.abilityStrengthPct = 298;
-  state.ammoReserve = 0; state.ammoEffExtra = 0; state.prePrimed = false;
-  state.vigilante = false; state.quantize = false; state.fullBuffs = true;
-  state.buffs.forEach(b => b.on = false);
-  const enable = id => { const b=state.buffs.find(x=>x.id===id); if (b) b.on=true; };
-  ['passive_saryn_toxicity'].forEach(id => { const b=state.buffs.find(x=>x.id===id); if (b) b.on=false; });
-  ['toxic_lash','aug_venom_dose','arcane_avenger','tenacious_bond','reinforced_bond',
-   'arcane_thermodynamic_cold','arcane_thermodynamic_heat',cfg.helminth].forEach(enable);
-  const thermCold=state.buffs.find(b=>b.id==='arcane_thermodynamic_cold'); if (thermCold) thermCold.val=120;
-  const thermHeat=state.buffs.find(b=>b.id==='arcane_thermodynamic_heat'); if (thermHeat) thermHeat.val=120;
-  state.slots = ['/M/SensateShot','/M/GalvanizedShot','/M/SentientSurge','/M/PrimedTargetCracker',
-    '/M/GalvanizedDiffusion','/M/PrimedHeatedCharge',cfg.extraMod,'rv:'+rv.id];
-  saveState();
-  renderWeaponList(); renderWeaponControls(); renderModSlots(); renderEnemyControls();
-  renderBuffsTab(); renderSavedRivens(); renderNavBadges(); recalculate();
-  toast('Applied '+cfg.label);
-  return true;
-}
-
 // ============================================================================
 // 5. CORE DAMAGE, ARMOR & ELEMENTAL ENGINE
 // ============================================================================
@@ -2005,7 +1917,6 @@ function simulateBuild(snap){
         const timeToEmpty=magLeft/ammoUsePerSecond;
         const surgeReady=canSurgeRefill&&killInterval<Infinity;
         const timeToKill=surgeReady?Math.max(0,killInterval-killTimer):Infinity;
-        // A kill event occurs while not reloading, exactly like the Python loop; it restores 20% of a full magazine.
         if (surgeReady && timeToKill<=1e-9) {
           magLeft=Math.min(c.magFinal,magLeft+0.20*c.magFinal);
           killTimer=0;
@@ -2464,7 +2375,7 @@ function renderWeaponControls(){
   const chosenArcane = eligibleArcanes.find(a => a.id === state.arcaneId) || ARCANES[0];
   const adapterLabel = w.c === 'Primary' ? 'Primary adapter' : w.c === 'Secondary' ? 'Secondary adapter' : w.c === 'Melee' ? 'Melee adapter' : 'no supported weapon-Arcane adapter';
   $('arcaneSlotBadge').textContent = adapterLabel;
-  $('arcaneHint').textContent = `${chosenArcane.hint || ''} ${eligibleArcanes.length - 1} compatible weapon Arcanes are available. The selector is locked to the ${adapterLabel}; Primary choices never appear on Secondary weapons and Secondary choices never appear on Primary weapons.${w.t === 'Bow' ? ' Bow-only Arcanes are included.' : ''}${w.t === 'Shotgun' ? ' Shotgun-only Arcanes are included.' : ''}`;
+  $('arcaneHint').textContent = chosenArcane.hint || '';
   $('selExilus').innerHTML = EXILUS.map(e => `<option value="${e.id}" ${e.id===state.exilusId?'selected':''}>${e.n}</option>`).join('');
   $('selGunCO').value = state.guncoMode;
   $('chkWeakpoint').checked = state.weakpoint;
@@ -2628,7 +2539,6 @@ function recalculate(){
 
   $('resKPIs').innerHTML = `
     <div class="kpi k2"><div class="big">${fxShort(sim.bur2)}</div><div class="sub">2s Sim Burst DPS</div></div>
-    <div class="kpi"><div class="big">${fxShort(sim.sus15)}</div><div class="sub">15s Average DPS (Python reference window)</div></div>
     <div class="kpi"><div class="big">${fxShort(sim.dpsAt15s)}</div><div class="sub">Instantaneous DPS at 15s</div></div>
     <div class="kpi"><div class="big">${fxShort(sim.sus120)}</div><div class="sub">120s Average DPS</div></div>
     <div class="kpi k3"><div class="big">${fxShort(sim.steadyDps)}</div><div class="sub">Steady-state DPS (last ${sim.steadyWindowSeconds}s)</div></div>
@@ -2716,7 +2626,7 @@ function renderBuffsTab(){
   const setSelect = $('selSavedSets');
   setSelect.innerHTML = '<option value="">Load a set…</option>' + state.savedSets.map((s,i) => `<option value="${i}">${s.name}</option>`).join('');
   
-  const list = state.buffs.filter(b => b.type === state.buffSubTab &&
+  const list = state.buffs.filter(b => (state.buffSubTab === 'ability' ? (b.type === 'ability' || b.type === 'augment') : b.type === state.buffSubTab) &&
     (!q || b.n.toLowerCase().includes(q) || b.src.toLowerCase().includes(q) || b.bucket.toLowerCase().includes(q)));
   $('customBuffFormWrap').hidden = state.buffSubTab !== 'custom';
   if ($('inpAbilityStrength')) $('inpAbilityStrength').value = state.abilityStrengthPct;
@@ -2911,54 +2821,6 @@ function renderCompareCharts(){
     name: c.name, color: c.color, points: c.sim.series.map(p => ({t:p.t, y:p.dps}))
   })));
   renderGroupedBarChart($('cmpBarChartWrap'), vis);
-}
-
-// ============================================================================
-// 13. RANKINGS TAB
-// ============================================================================
-let rankRows = [];
-function computeRankings(){
-  const metric = $('rkMetric').value;
-  const setup = $('rkSetup').value;
-  $('rkStatus').textContent = 'Computing auto-built DPS across weapons…';
-  rankRows = [];
-  let i = 0;
-  function step(){
-    const t0 = performance.now();
-    while (i < W.length && performance.now() - t0 < 40) {
-      const w = W[i++];
-      const baseSnap = setup === 'clean'
-        ? {...deepClone(state), wId:w.id, modeIdx:0, slots:Array(8).fill(null), buffs:[], enemyId:'dummy', steelPath:false, enemyLvl:1}
-        : {...deepClone(state), wId:w.id, modeIdx:0, slots:Array(8).fill(null)};
-      const slots = autoBuild(baseSnap);
-      const sim = simulateBuild({...baseSnap, slots});
-      const score = metric==='sus120'?sim.sus120:metric==='bur2'?sim.bur2:metric==='sheetSus'?sim.finalCalc.sheetSus:sim.finalCalc.sheetBurst;
-      rankRows.push({
-        w, mode:(w.a[0]||{}).n||'—', score, bur2:sim.bur2, sus120:sim.sus120,
-        mods: slots.map(id => (getModOrRiven(id)||{}).n).filter(Boolean).join(', ')
-      });
-    }
-    if (i < W.length) {
-      $('rkStatus').textContent = `Computing… ${i}/${W.length}`;
-      setTimeout(step, 0);
-    } else {
-      rankRows.sort((a,b) => b.score - a.score);
-      renderRankingsTable();
-    }
-  }
-  step();
-}
-function renderRankingsTable(){
-  const q = $('rkSearch').value.toLowerCase();
-  const c = $('rkCat').value;
-  const list = rankRows.filter(r => (!c || r.w.c === c) && r.w.n.toLowerCase().includes(q));
-  $('rkStatus').textContent = `Showing ${list.length} weapons ranked by ${$('rkMetric').selectedOptions[0].text} (${$('rkSetup').selectedOptions[0].text}).`;
-  $('rkBody').innerHTML = list.map((r,i) => `<tr>
-    <td>${i+1}</td><td><b>${r.w.n}</b> <span style="color:var(--mute)">${r.w.t}</span></td>
-    <td>${r.mode}</td><td class="n"><b>${fxShort(r.score)}</b></td>
-    <td class="n">${fxShort(r.bur2)}</td><td class="n">${fxShort(r.sus120)}</td>
-    <td style="font-size:11.5px;color:var(--mute)">${r.mods}</td>
-  </tr>`).join('');
 }
 
 // ============================================================================
@@ -3233,8 +3095,8 @@ async function syncPublicExport(){
 // 15. TABS & EXPORT/IMPORT
 // ============================================================================
 function switchTab(name){
-  const map = {builder:'viewBuilder', buffs:'viewBuffs', rivens:'viewRivens', compare:'viewCompare', rankings:'viewRankings'};
-  const btn = {builder:'tabBuilder', buffs:'tabBuffs', rivens:'tabRivens', compare:'tabCompare', rankings:'tabRankings'};
+  const map = {builder:'viewBuilder', buffs:'viewBuffs', rivens:'viewRivens', compare:'viewCompare'};
+  const btn = {builder:'tabBuilder', buffs:'tabBuffs', rivens:'tabRivens', compare:'tabCompare'};
   for (const k in map) {
     $(map[k]).hidden = k !== name;
     $(btn[k]).setAttribute('aria-pressed', k === name);
@@ -3242,7 +3104,6 @@ function switchTab(name){
   if (name === 'buffs') renderBuffsTab();
   if (name === 'rivens') renderRivenBuilder();
   if (name === 'compare') renderCompareTab();
-  if (name === 'rankings' && rankRows.length === 0) computeRankings();
 }
 
 function downloadJSON(obj, filename){
@@ -3265,7 +3126,6 @@ $('tabBuilder').onclick = () => switchTab('builder');
 $('tabBuffs').onclick = () => switchTab('buffs');
 $('tabRivens').onclick = () => switchTab('rivens');
 $('tabCompare').onclick = () => switchTab('compare');
-$('tabRankings').onclick = () => switchTab('rankings');
 
 $('btnSyncPublicExport').onclick = syncPublicExport;
 $('btnTheme').onclick = () => {
@@ -3284,7 +3144,6 @@ $('selArcane').onchange = e => {
 };
 $('selExilus').onchange = e => { state.exilusId = e.target.value; recalculate(); };
 $('chkWeakpoint').onchange = e => { state.weakpoint = e.target.checked; recalculate(); };
-$('btnApplyResearchPreset').onclick = () => applyPythonResearchPreset($('selResearchPreset').value);
 $('inpAbilityStrength').oninput = e => { state.abilityStrengthPct = clamp(Number(e.target.value)||0,0,1000); saveState(); renderBuffsTab(); recalculate(); };
 
 $('btnBestOrder').onclick = () => { state.slots = optimizeOrder(state); renderModSlots(); recalculate(); toast('Optimized elemental slot order'); };
@@ -3399,11 +3258,6 @@ $('fileImportCompare').onchange = e => handleImportFile(e.target, data => {
   if (Array.isArray(data)) { state.compare = data; saveState(); renderNavBadges(); renderCompareTab(); toast('Imported Compare snapshots'); }
 });
 
-$('btnRunRankings').onclick = computeRankings;
-$('rkSearch').oninput = renderRankingsTable;
-$('rkCat').onchange = renderRankingsTable;
-$('rkMetric').onchange = computeRankings;
-$('rkSetup').onchange = computeRankings;
 
 $('btnExportAll').onclick = () => downloadJSON({
   rivens: state.rivens,
