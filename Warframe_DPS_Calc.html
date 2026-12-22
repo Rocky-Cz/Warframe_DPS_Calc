@@ -222,8 +222,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <h2>Mods (Slot Order 1 → 8)</h2>
           <div class="row no-grow" style="margin:0;gap:5px">
             <button class="act sm" id="btnImportFromScreenshot" title="Upload a screenshot of your in-game mod selection to auto-detect mods">📷 Import from Screenshot</button>
-            <button class="act sm" id="btnBestOrder" title="Optimize elemental slot order for highest 120s DPS">Best Order</button>
-            <button class="act sm" id="btnAutoBuild" title="Auto-fill strongest ceiling build">Auto-build</button>
             <button class="act alt sm" id="btnClearMods">Clear</button>
           </div>
           <input type="file" id="fileScreenshotImport" accept="image/*" hidden>
@@ -274,9 +272,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
               <label class="lbl" for="inpStartStacks">Arcane/Galv Start Stacks: <span id="lblStartStacks">100</span>%</label>
               <input type="range" id="inpStartStacks" min="0" max="100" step="10" value="100">
             </div>
-          </div>
-          <div class="row tight">
-            <label class="inline-check"><input type="checkbox" id="chkFullBuffs" checked> Assume selected buffs and stack-based arcanes are maxed with 100% uptime</label>
           </div>
           <div class="row tight">
             <div>
@@ -1063,11 +1058,11 @@ const ARCANES = [
 const EXILUS = [
   {id:'none',n:'None',s:{}},
   {id:'vigilante_supplies',n:'Vigilante Supplies (+5% crit tier)',s:{vig:1}},
-  {id:'terminal_velocity',n:'Terminal Velocity (Projectile Speed)',s:{}},
+  {id:'terminal_velocity',n:'Terminal Velocity (Projectile Speed)',s:{},types:['Primary','Secondary']},
   {id:'stabilizer',n:'Stabilizer (Recoil)',s:{}},
   {id:'eject_magazine',n:'Eject Magazine (Holster reload)',s:{}},
   {id:'hush',n:'Hush / Suppress (Silent)',s:{}},
-  {id:'ruinous_extension',n:'Ruinous Extension (+8m Beam Length, beam weapons)',s:{}}
+  {id:'ruinous_extension',n:'Ruinous Extension (+8m Beam Length, beam weapons)',s:{},types:['Secondary']}
 ];
 
 // ENEMY PRESETS
@@ -2338,7 +2333,9 @@ function renderWeaponControls(){
   const adapterLabel = w.c === 'Primary' ? 'Primary adapter' : w.c === 'Secondary' ? 'Secondary adapter' : w.c === 'Melee' ? 'Melee adapter' : 'no supported weapon-Arcane adapter';
   $('arcaneSlotBadge').textContent = adapterLabel;
   $('arcaneHint').textContent = chosenArcane.hint || '';
-  $('selExilus').innerHTML = EXILUS.map(e => `<option value="${e.id}" ${e.id===state.exilusId?'selected':''}>${e.n}</option>`).join('');
+  const eligibleExilus = EXILUS.filter(e => !e.types || e.types.includes(w.c));
+  if (!eligibleExilus.some(e => e.id === state.exilusId)) state.exilusId = 'none';
+  $('selExilus').innerHTML = eligibleExilus.map(e => `<option value="${e.id}" ${e.id===state.exilusId?'selected':''}>${e.n}</option>`).join('');
   $('selGunCO').value = state.guncoMode;
   $('chkWeakpoint').checked = state.weakpoint;
 
@@ -2478,7 +2475,6 @@ function renderEnemyControls(){
   $('chkPrePrimed').checked = state.prePrimed;
   $('chkVigilante').checked = state.vigilante;
   $('chkQuantize').checked = state.quantize;
-  $('chkFullBuffs').checked = state.fullBuffs !== false;
   $('modSearch').value = state.modSearch || '';
 }
 
@@ -3124,7 +3120,6 @@ $('inpKillRate').oninput = e => { state.killRate = +e.target.value; $('lblKillRa
 $('chkPrePrimed').onchange = e => { state.prePrimed = e.target.checked; recalculate(); };
 $('chkVigilante').onchange = e => { state.vigilante = e.target.checked; recalculate(); };
 $('chkQuantize').onchange = e => { state.quantize = e.target.checked; recalculate(); };
-$('chkFullBuffs').onchange = e => { state.fullBuffs = e.target.checked; recalculate(); };
 $('modSearch').oninput = e => { state.modSearch = e.target.value; renderModSlots(); };
 
 $('btnChartDPS').onclick = () => { state.chartMode = 'dps'; $('btnChartDPS').setAttribute('aria-pressed',true); $('btnChartCum').setAttribute('aria-pressed',false); recalculate(); };
