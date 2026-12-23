@@ -150,7 +150,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <span>Modding Simulator · Public Export sync · Full-uptime buffs · DoT-aware 2s/120s Sim · Compare</span>
   </div>
   <div class="hdr-right">
-    <button class="act alt sm" id="btnExportAll" title="Export saved Rivens, Custom Buffs, and Compare Snapshots as JSON">Export Data</button>
+    <button class="act alt sm" id="btnExportAll" title="Export saved weapons, Rivens, Custom Buffs, and Compare Snapshots as JSON">Export Data</button>
     <button class="act alt sm" id="btnImportAll" title="Import JSON data">Import Data</button>
     <input type="file" id="fileImportAll" accept=".json" hidden>
     <button class="act alt sm" id="btnTheme" title="Toggle light/dark theme">Theme</button>
@@ -189,6 +189,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         <input type="search" id="wSearch" placeholder="Search weapons (e.g. Ocucor, Torid, Burston, Laetum...)" aria-label="Search weapons">
         <div class="row" id="catChips" style="margin:6px 0"></div>
         <div class="list" id="weaponList"></div>
+        <div class="row tight" style="margin-top:8px">
+          <input type="text" id="inpWeaponSaveName" placeholder="Saved weapon name" style="max-width:180px">
+          <button class="act sm" id="btnSaveWeapon">💾 Save Weapon</button>
+          <select id="selSavedWeapons" style="max-width:220px"><option value="">Load saved weapon…</option></select>
+          <button class="act alt sm" id="btnDeleteSavedWeapon">Delete</button>
+        </div>
+        <p class="note">Saves the weapon, attack mode, mods, Rivens, arcane/exilus, active buffs, Helminth flags, enemy and simulation settings.</p>
         <div class="row tight" style="margin-top:8px">
           <div>
             <label class="lbl" for="selMode">Attack Mode</label>
@@ -407,7 +414,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         <label class="lbl" for="inpAbilityStrength">Warframe Ability Strength (%)</label>
         <input type="number" id="inpAbilityStrength" min="0" max="1000" step="1" value="100">
       </div>
-      <p class="note" style="flex:2 1 320px">Strength-scaled abilities use their base values multiplied by this setting. Tick the 🧬 Helminth checkbox on an ability card to treat it as a helminth-subsumed ability (also strength-scaled). Thermodynamic Heat and Cold are independent pickup stacks and are not affected by Ability Strength.</p>
+      <p class="note" style="flex:2 1 320px">Strength-scaled abilities use their base values multiplied by this setting. Tick the 🧬 Helminth checkbox to use the subsumed value; Roar and Nourish have distinct native/subsumed base values. Other native abilities use manual input unless Helminth is enabled. Thermodynamic Heat and Cold are independent pickup stacks and are not affected by Ability Strength.</p>
     </div>
 
     <!-- Save/Load Sets -->
@@ -1154,9 +1161,9 @@ const DEFAULT_BUFFS = [
   {id:'passive_saryn_toxicity',type:'passive',src:'Saryn',n:'Toxicity (Passive)',bucket:'statusDuration',val:25,on:false,desc:'Saryn extends the duration of status effects applied to enemies by 25%. This is status-effect duration, not ally ability-buff duration.',wiki:false},
 
   // Abilities
-  {id:'roar',type:'ability',src:'Rhino',n:'Roar',bucket:'faction',val:30,on:false,abilityStrengthScaled:true,desc:'Base +30% Faction damage, scaled by Ability Strength; double-dips applicable DoTs and extra hits.',wiki:false},
+  {id:'roar',type:'ability',src:'Rhino',n:'Roar',bucket:'faction',val:30,nativeVal:50,on:false,abilityStrengthScaled:true,desc:'Native +50% / subsumed +30% Faction damage (max-rank base), scaled by Ability Strength; double-dips applicable DoTs and extra hits.',wiki:false},
   {id:'toxic_lash',type:'ability',src:'Saryn',n:'Toxic Lash',bucket:'toxicLash',val:30,on:false,abilityStrengthScaled:true,desc:'Base +30% separate Toxin hit, scaled by Ability Strength, plus a guaranteed Toxin proc per hit (doubled on melee). Separate from the weapon element recipe.',wiki:false},
-  {id:'nourish',type:'ability',src:'Grendel',n:'Nourish',bucket:'noncomb_viral',val:45,on:false,abilityStrengthScaled:true,desc:'Base +45% non-combining bonus Viral damage, scaled by Ability Strength; never merges with mod elements.',wiki:false},
+  {id:'nourish',type:'ability',src:'Grendel',n:'Nourish',bucket:'noncomb_viral',val:45,nativeVal:75,on:false,abilityStrengthScaled:true,desc:'Native +75% / subsumed +45% non-combining bonus Viral damage (max-rank base), scaled by Ability Strength; never merges with mod elements.',wiki:false},
   {id:'eclipse',type:'ability',src:'Mirage',n:'Eclipse',bucket:'totalDmg',val:200,on:false,desc:'Separate Total Damage multiplier bucket.',wiki:false},
   {id:'xata',type:'ability',src:'Xaku',n:'Xata\'s Whisper',bucket:'xata',val:26,on:false,desc:'Separate Void hit instance (% of hit dmg, double-dips Faction/WP).',wiki:false},
   {id:'vex_armor',type:'ability',src:'Chroma',n:'Vex Armor (Fury)',bucket:'baseDmg',val:275,on:false,desc:'Additive to Base Damage bucket (Serration/Arcanes).',wiki:false},
@@ -1264,6 +1271,7 @@ const state = {
   buffSubTab: 'ability',
   buffSearch: '',
   savedSets: [],
+  savedWeapons: [],
   buffs: deepClone(DEFAULT_BUFFS),
   rivens: [],
   compare: [],
@@ -1280,10 +1288,17 @@ function loadState(){
     if (Array.isArray(saved.compare)) state.compare = saved.compare;
     if (Number.isFinite(Number(saved.abilityStrengthPct))) state.abilityStrengthPct = clamp(Number(saved.abilityStrengthPct), 0, 1000);
     if (Array.isArray(saved.savedSets)) state.savedSets = saved.savedSets;
+    if (Array.isArray(saved.savedWeapons)) state.savedWeapons = saved.savedWeapons;
     if (Array.isArray(saved.buffs)) {
       saved.buffs.forEach(sb => {
         const existing = state.buffs.find(b => b.id === sb.id);
-        if (existing) { existing.on = !!sb.on; if (Number.isFinite(Number(sb.val))) existing.val = Number(sb.val); if (typeof sb.combine === 'boolean') existing.combine = sb.combine; if (typeof sb.helminth === 'boolean') existing.helminth = sb.helminth; }
+        if (existing) {
+          existing.on = !!sb.on;
+          if (Number.isFinite(Number(sb.val))) existing.val = Number(sb.val);
+          if (sb.nativeVal !== undefined && Number.isFinite(Number(sb.nativeVal))) existing.nativeVal = Number(sb.nativeVal);
+          if (typeof sb.combine === 'boolean') existing.combine = sb.combine;
+          if (typeof sb.helminth === 'boolean') existing.helminth = sb.helminth;
+        }
         else if (sb.type === 'custom') state.buffs.push(sb);
       });
     }
@@ -1303,6 +1318,7 @@ function saveState(){
       abilityStrengthPct: state.abilityStrengthPct,
       customBuffs,
       savedSets: state.savedSets,
+      savedWeapons: state.savedWeapons,
       theme: document.documentElement.getAttribute('data-theme') || ''
     }));
   } catch (e) {}
@@ -1317,6 +1333,59 @@ function seedDefaultBuild(){
     '/M/GalvanizedDiffusion','/M/LethalTorrent','/M/PrimedPistolGambit','/M/PrimedTargetCracker',
     '/M/PistolPestilence','/M/Jolt','/M/PrimedHeatedCharge','/M/SentientSurge'
   ];
+}
+
+const WEAPON_BUILD_FIELDS = [
+  'wId','modeIdx','slots','arcaneId','exilusId','guncoMode','weakpoint',
+  'ocucorTendrils','ocucorRefill','evo2Idx','evo4Idx','enemyId','enemyLvl',
+  'steelPath','capBeforeStrip','emeraldBonus','extraStrip','primerTypes',
+  'startStacksPct','fullBuffs','killRate','ammoReserve','ammoEffExtra',
+  'prePrimed','vigilante','quantize','abilityStrengthPct','buffs','rivens'
+];
+
+function captureWeaponBuild(){
+  const build = {};
+  WEAPON_BUILD_FIELDS.forEach(k => { build[k] = deepClone(state[k]); });
+  return build;
+}
+
+function restoreWeaponBuild(build){
+  if (!build || typeof build !== 'object') return;
+  WEAPON_BUILD_FIELDS.forEach(k => {
+    if (k === 'slots' || k === 'buffs' || k === 'rivens') return;
+    if (build[k] !== undefined) state[k] = deepClone(build[k]);
+  });
+  if (Array.isArray(build.slots)) {
+    state.slots = Array(8).fill(null).map((_, i) => build.slots[i] || null);
+  }
+  if (Array.isArray(build.rivens)) {
+    build.rivens.forEach(rv => {
+      if (!rv || !rv.id) return;
+      const idx = state.rivens.findIndex(r => r.id === rv.id);
+      if (idx >= 0) state.rivens[idx] = deepClone(rv);
+      else state.rivens.push(deepClone(rv));
+    });
+  }
+  if (Array.isArray(build.buffs)) {
+    state.buffs.forEach(b => { b.on = false; b.helminth = false; });
+    build.buffs.forEach(sb => {
+      if (!sb || !sb.id) return;
+      const existing = state.buffs.find(b => b.id === sb.id);
+      if (existing) Object.assign(existing, deepClone(sb));
+      else state.buffs.push(deepClone(sb));
+    });
+  }
+}
+
+function renderSavedWeapons(){
+  const select = $('selSavedWeapons');
+  if (!select) return;
+  select.innerHTML = '<option value="">Load saved weapon…</option>' + state.savedWeapons.map((s, i) => {
+    const build = s && s.build ? s.build : {};
+    const name = s && s.name ? s.name : 'Saved weapon';
+    const weapon = getWeapon(build.wId || state.wId);
+    return `<option value="${i}">${escapeApiText(name)} · ${escapeApiText(weapon.n)}</option>`;
+  }).join('');
 }
 
 // ============================================================================
@@ -1507,6 +1576,14 @@ function quantize16(val, base){
   return Math.round(val / step) * step;
 }
 
+function buffScalesWithStrength(b){
+  return !!b.abilityStrengthScaled || !!b.helminth;
+}
+
+function buffBaseValue(b){
+  return !b.helminth && b.nativeVal !== undefined ? Number(b.nativeVal) : Number(b.val || 0);
+}
+
 function computeBuildStats(snap, opts={}){
   const w = getWeapon(snap.wId);
   const mode = w.a[snap.modeIdx] || w.a[0];
@@ -1599,9 +1676,8 @@ function computeBuildStats(snap, opts={}){
   let permStrip = Number(snap.extraStrip || 0) / 100;
   let ccFlat = 0, cdFlat = 0, extraPrimerBuff = 0;
   (snap.buffs || []).filter(b => b.on && !b.unsupported).forEach(b => {
-    const rawValue = Number(b.val || 0);
-    // All ability-type buffs scale with Ability Strength; helminth-ticked buffs always scale.
-    const scalesWithStrength = b.type === 'ability' || b.abilityStrengthScaled || b.helminth;
+    const rawValue = buffBaseValue(b);
+    const scalesWithStrength = buffScalesWithStrength(b);
     const v = (rawValue / 100) * (scalesWithStrength ? abilityStrengthMult : 1);
     switch (b.bucket) {
       case 'baseDmg': addS('dmg', v); break;
@@ -2680,10 +2756,10 @@ function renderBuffsTab(){
       </div>
       <div class="note" style="margin:0">${b.desc||''}</div>
       <div class="row tight" style="margin:2px 0 0;align-items:center">
-        ${(b.type === 'ability' || b.abilityStrengthScaled || b.helminth) ? `
-          <div class="stat-box" style="flex:1"><div class="sl">Effective Value (auto from Strength)</div><div class="sv">${fx(Number(b.val)*state.abilityStrengthPct/100,1)}${b.bucket==='cdFlat'?'×':'%'}</div></div>
+        ${buffScalesWithStrength(b) ? `
+          <div class="stat-box" style="flex:1"><div class="sl">Effective Value (auto from Strength)</div><div class="sv">${fx(buffBaseValue(b)*state.abilityStrengthPct/100,1)}${b.bucket==='cdFlat'?'×':'%'}</div></div>
         ` : `
-          <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${b.id}" value="${b.val}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
+          <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${b.id}" value="${buffBaseValue(b)}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
         `}
         ${b.type==='ability' ? `<label class="inline-check" style="padding-top:14px" title="Treat as helminth-subsumed ability (scales with Ability Strength)"><input type="checkbox" data-bhel="${b.id}" ${b.helminth?'checked':''}> 🧬 Helminth</label>` : ''}
         ${b.bucket.startsWith('elem_') ? `<label class="inline-check" style="padding-top:14px"><input type="checkbox" data-bcomb="${b.id}" ${b.combine?'checked':''}> Combines</label>` : ''}
@@ -2696,7 +2772,7 @@ function renderBuffsTab(){
     const b = state.buffs.find(x => x.id === el.dataset.btog); if (b) { b.on = el.checked; saveState(); renderBuffsTab(); recalculate(); }
   });
   $('buffGrid').querySelectorAll('[data-bval]').forEach(el => el.oninput = () => {
-    const b = state.buffs.find(x => x.id === el.dataset.bval); if (b) { b.val = +el.value; saveState(); recalculate(); }
+    const b = state.buffs.find(x => x.id === el.dataset.bval); if (b) { const key = !b.helminth && b.nativeVal !== undefined ? 'nativeVal' : 'val'; b[key] = +el.value; saveState(); recalculate(); }
   });
   $('buffGrid').querySelectorAll('[data-bcomb]').forEach(el => el.onchange = () => {
     const b = state.buffs.find(x => x.id === el.dataset.bcomb); if (b) { b.combine = el.checked; saveState(); recalculate(); }
@@ -3213,6 +3289,41 @@ $('buffSubTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
 $('buffSearch').oninput = e => { state.buffSearch = e.target.value; renderBuffsTab(); };
 $('btnDisableAllBuffs').onclick = () => { state.buffs.forEach(b => b.on = false); renderBuffsTab(); recalculate(); };
 
+$('btnSaveWeapon').onclick = () => {
+  const w = getWeapon(state.wId);
+  const mode = w.a[state.modeIdx] || w.a[0];
+  const name = $('inpWeaponSaveName').value.trim() || `${w.n} — ${mode.n}`;
+  state.savedWeapons.push({id: uid('wpn'), name, build: captureWeaponBuild()});
+  $('inpWeaponSaveName').value = '';
+  saveState(); renderSavedWeapons();
+  toast(`Saved weapon "${name}"`);
+};
+$('selSavedWeapons').onchange = e => {
+  const raw = e.target.value;
+  if (raw === '') return;
+  const idx = +raw;
+  if (isNaN(idx) || !state.savedWeapons[idx]) return;
+  const saved = state.savedWeapons[idx];
+  restoreWeaponBuild(saved.build);
+  state.cat = ''; state.q = '';
+  $('wSearch').value = '';
+  saveState();
+  renderCatChips(); renderWeaponList(); renderWeaponControls(); renderModSlots();
+  renderEnemyControls(); renderBuffsTab(); renderSavedRivens(); renderNavBadges();
+  renderSavedWeapons(); recalculate(); switchTab('builder');
+  toast(`Loaded weapon "${saved.name}"`);
+  e.target.value = '';
+};
+$('btnDeleteSavedWeapon').onclick = () => {
+  const raw = $('selSavedWeapons').value;
+  if (raw === '') { toast('Select a saved weapon to delete'); return; }
+  const idx = +raw;
+  if (isNaN(idx) || !state.savedWeapons[idx]) { toast('Select a saved weapon to delete'); return; }
+  const [removed] = state.savedWeapons.splice(idx, 1);
+  saveState(); renderSavedWeapons();
+  toast(`Deleted weapon "${removed.name}"`);
+};
+
 // Save / load WF + arcane sets
 $('btnSaveSet').onclick = () => {
   const name = $('inpSetName').value.trim();
@@ -3297,16 +3408,18 @@ $('fileImportCompare').onchange = e => handleImportFile(e.target, data => {
 $('btnExportAll').onclick = () => downloadJSON({
   rivens: state.rivens,
   customBuffs: state.buffs.filter(b => b.type === 'custom'),
-  compare: state.compare
+  compare: state.compare,
+  savedWeapons: state.savedWeapons
 }, 'warframe_dps_lab_backup.json');
 $('btnImportAll').onclick = () => $('fileImportAll').click();
 $('fileImportAll').onchange = e => handleImportFile(e.target, data => {
   if (Array.isArray(data.rivens)) state.rivens = data.rivens;
   if (Array.isArray(data.compare)) state.compare = data.compare;
+  if (Array.isArray(data.savedWeapons)) state.savedWeapons = data.savedWeapons;
   if (Array.isArray(data.customBuffs)) data.customBuffs.forEach(cb => {
     if (!state.buffs.find(b => b.id === cb.id)) state.buffs.push(cb);
   });
-  saveState(); renderNavBadges(); renderSavedRivens(); renderCompareTab(); recalculate(); toast('Backup imported');
+  saveState(); renderNavBadges(); renderSavedRivens(); renderSavedWeapons(); renderCompareTab(); recalculate(); toast('Backup imported');
 });
 
 // ============================================================================
@@ -3539,6 +3652,7 @@ seedDefaultBuild();
 renderCatChips();
 renderWeaponList();
 renderWeaponControls();
+renderSavedWeapons();
 renderModSlots();
 renderEnemyControls();
 recalculate();

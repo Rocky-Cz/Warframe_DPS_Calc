@@ -10,8 +10,9 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 - **Incarnon evolutions** — select every available Evo II–V perk; conditional or variant-dependent effects are identified as unmodeled
 - **📷 Screenshot import** — upload an in-game screenshot and OCR auto-detects equipped mods, arcane, and exilus (client-side via Tesseract.js, works offline after first load)
 - **📷 Riven import** — upload a screenshot of a Riven's stats to auto-fill the riven builder
-- **Buffs & augments** — tick Warframe abilities and augments; all ability values scale with Ability Strength
-- **🧬 Helminth** — tick the helminth checkbox on any ability to treat it as helminth-subsumed (strength-scaled)
+- **Buffs & augments** — tick Warframe abilities and augments; strength-scaled values use Ability Strength
+- **🧬 Helminth** — tick the helminth checkbox on an ability to use its subsumed value and Ability Strength scaling; native and subsumed base values are supported where modeled
+- **💾 Saved weapons** — save and load complete weapon setups, including mods, Rivens, arcane/exilus, active buffs, Helminth flags, enemy settings, and simulation settings
 - **💾 Save sets** — save/load Warframe buff + arcane + exilus + helminth configurations
 - **Rivens** — build custom Rivens with positive/negative stats
 - **Compare** — snapshot and compare multiple builds side by side
@@ -21,10 +22,12 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 
 1. Open `Warframe_DPS_Calc.html` in any modern browser
 2. Select a weapon, equip mods, tick buffs
-3. View DPS graphs and KPIs
+3. Use **Save Weapon** in the Builder to save or reload a complete setup
+4. View DPS graphs and KPIs
 
 ## Notes
 
 - Buffs tagged **NOT SUPPORTED** are not modelled by the calculator (conditional or non-DPS effects)
 - Buffs tagged **VERIFY_WIKI** have values that haven't been verified against the wiki
+- Native and Helminth values can differ where separate values are modeled; otherwise 100% Ability Strength makes manual and scaled values identical
 - First-time OCR use downloads ~15MB (cached by the browser afterward)
