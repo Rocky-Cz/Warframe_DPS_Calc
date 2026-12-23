@@ -9,7 +9,7 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 - **📷 Screenshot import** — upload an in-game screenshot and OCR auto-detects equipped mods, arcane, and exilus (client-side via Tesseract.js, works offline after first load)
 - **📷 Riven import** — upload a screenshot of a Riven's stats to auto-fill the riven builder
 - **Buffs & augments** — tick Warframe abilities and augments; strength-scaled values use Ability Strength
-- **🧬 Helminth** — tick the helminth checkbox on an ability to use its subsumed value and Ability Strength scaling; native and subsumed base values are supported where modeled
+- **🧬 Helminth** — tick the helminth checkbox only on subsumable abilities to use their subsumed value and Ability Strength scaling; non-subsumable abilities and passives do not show the checkbox
 - **💾 Saved weapons** — save and load complete weapon setups, including mods, Rivens, arcane/exilus, active buffs, Helminth flags, enemy settings, and simulation settings
 - **💾 Save sets** — save/load Warframe buff + arcane + exilus + helminth configurations
 - **Rivens** — build custom Rivens with positive/negative stats
