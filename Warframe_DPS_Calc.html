@@ -414,7 +414,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         <label class="lbl" for="inpAbilityStrength">Warframe Ability Strength (%)</label>
         <input type="number" id="inpAbilityStrength" min="0" max="1000" step="1" value="100">
       </div>
-      <p class="note" style="flex:2 1 320px">Strength-scaled abilities use their base values multiplied by this setting. Tick the 🧬 Helminth checkbox to use the subsumed value; Roar and Nourish have distinct native/subsumed base values. Other native abilities use manual input unless Helminth is enabled. Thermodynamic Heat and Cold are independent pickup stacks and are not affected by Ability Strength.</p>
+      <p class="note" style="flex:2 1 320px">Strength-scaled abilities use their base values multiplied by this setting. Tick the 🧬 Helminth checkbox on subsumable abilities to use the subsumed value; Roar and Nourish have distinct native/subsumed base values. Non-subsumable abilities do not show the checkbox. Thermodynamic Heat and Cold are independent pickup stacks and are not affected by Ability Strength.</p>
     </div>
 
     <!-- Save/Load Sets -->
@@ -1161,22 +1161,22 @@ const DEFAULT_BUFFS = [
   {id:'passive_saryn_toxicity',type:'passive',src:'Saryn',n:'Toxicity (Passive)',bucket:'statusDuration',val:25,on:false,desc:'Saryn extends the duration of status effects applied to enemies by 25%. This is status-effect duration, not ally ability-buff duration.',wiki:false},
 
   // Abilities
-  {id:'roar',type:'ability',src:'Rhino',n:'Roar',bucket:'faction',val:30,nativeVal:50,on:false,abilityStrengthScaled:true,desc:'Native +50% / subsumed +30% Faction damage (max-rank base), scaled by Ability Strength; double-dips applicable DoTs and extra hits.',wiki:false},
+  {id:'roar',type:'ability',subsumable:true,src:'Rhino',n:'Roar',bucket:'faction',val:30,nativeVal:50,on:false,abilityStrengthScaled:true,desc:'Native +50% / subsumed +30% Faction damage (max-rank base), scaled by Ability Strength; double-dips applicable DoTs and extra hits.',wiki:false},
   {id:'toxic_lash',type:'ability',src:'Saryn',n:'Toxic Lash',bucket:'toxicLash',val:30,on:false,abilityStrengthScaled:true,desc:'Base +30% separate Toxin hit, scaled by Ability Strength, plus a guaranteed Toxin proc per hit (doubled on melee). Separate from the weapon element recipe.',wiki:false},
-  {id:'nourish',type:'ability',src:'Grendel',n:'Nourish',bucket:'noncomb_viral',val:45,nativeVal:75,on:false,abilityStrengthScaled:true,desc:'Native +75% / subsumed +45% non-combining bonus Viral damage (max-rank base), scaled by Ability Strength; never merges with mod elements.',wiki:false},
-  {id:'eclipse',type:'ability',src:'Mirage',n:'Eclipse',bucket:'totalDmg',val:200,on:false,desc:'Separate Total Damage multiplier bucket.',wiki:false},
-  {id:'xata',type:'ability',src:'Xaku',n:'Xata\'s Whisper',bucket:'xata',val:26,on:false,desc:'Separate Void hit instance (% of hit dmg, double-dips Faction/WP).',wiki:false},
+  {id:'nourish',type:'ability',subsumable:true,src:'Grendel',n:'Nourish',bucket:'noncomb_viral',val:45,nativeVal:75,on:false,abilityStrengthScaled:true,desc:'Native +75% / subsumed +45% non-combining bonus Viral damage (max-rank base), scaled by Ability Strength; never merges with mod elements.',wiki:false},
+  {id:'eclipse',type:'ability',subsumable:true,src:'Mirage',n:'Eclipse',bucket:'totalDmg',val:200,on:false,desc:'Separate Total Damage multiplier bucket.',wiki:false},
+  {id:'xata',type:'ability',subsumable:true,src:'Xaku',n:'Xata\'s Whisper',bucket:'xata',val:26,on:false,desc:'Separate Void hit instance (% of hit dmg, double-dips Faction/WP).',wiki:false},
   {id:'vex_armor',type:'ability',src:'Chroma',n:'Vex Armor (Fury)',bucket:'baseDmg',val:275,on:false,desc:'Additive to Base Damage bucket (Serration/Arcanes).',wiki:false},
   {id:'haste_mote',type:'ability',src:'Wisp',n:'Haste Mote',bucket:'fr',val:30,on:false,desc:'Additive Fire Rate / Attack Speed bonus.',wiki:false},
   {id:'covenant',type:'ability',src:'Harrow',n:'Covenant',bucket:'ccFlat',val:50,on:false,desc:'Flat final Critical Chance (x4 on headshots).',wiki:false},
   {id:'volt_shield',type:'ability',src:'Volt',n:'Electric Shield',bucket:'voltShield',val:100,on:false,desc:'+100% Crit Damage (flat mult) +50% non-combining Electricity hit.',wiki:true},
   {id:'sonar',type:'ability',src:'Banshee',n:'Sonar Weakspot',bucket:'vuln',val:500,on:false,desc:'Massive weakspot vulnerability multiplier (editable %).',wiki:false},
   {id:'mol_prime',type:'ability',src:'Nova',n:'Molecular Prime',bucket:'vuln',val:100,on:false,desc:'Enemy takes double damage (+100% vulnerability).',wiki:false},
-  {id:'wrathful',type:'ability',src:'Kullervo',n:'Wrathful Advance',bucket:'ccFlat',val:200,on:false,desc:'Flat final Melee Critical Chance.',wiki:false},
+  {id:'wrathful',type:'ability',subsumable:true,src:'Kullervo',n:'Wrathful Advance',bucket:'ccFlat',val:200,on:false,desc:'Flat final Melee Critical Chance.',wiki:false},
   {id:'deathbringer',type:'ability',src:'Jade',n:'Deathbringer',bucket:'baseDmg',val:100,on:false,desc:'Adds 100% Damage to weapons (max rank), additive to mods like Serration.',wiki:false},
-  {id:'pillage',type:'ability',src:'Hildryn',n:'Pillage (Strip)',bucket:'strip',val:50,on:false,desc:'Additive permanent/ability armor strip.',wiki:false},
-  {id:'tharros',type:'ability',src:'Styanax',n:'Tharros Strike (Strip)',bucket:'strip',val:100,on:false,desc:'Additive permanent armor strip.',wiki:false},
-  {id:'terrify',type:'ability',src:'Nekros',n:'Terrify (Strip)',bucket:'strip',val:60,on:false,desc:'Additive ability armor strip.',wiki:false},
+  {id:'pillage',type:'ability',subsumable:true,src:'Hildryn',n:'Pillage (Strip)',bucket:'strip',val:50,on:false,desc:'Additive permanent/ability armor strip.',wiki:false},
+  {id:'tharros',type:'ability',subsumable:true,src:'Styanax',n:'Tharros Strike (Strip)',bucket:'strip',val:100,on:false,desc:'Additive permanent armor strip.',wiki:false},
+  {id:'terrify',type:'ability',subsumable:true,src:'Nekros',n:'Terrify (Strip)',bucket:'strip',val:60,on:false,desc:'Additive ability armor strip.',wiki:false},
 
   // Synth Mods
   {id:'vigorous_swap',type:'ability',src:'Synth Mod',n:'Vigorous Swap (+165% Dmg on swap)',bucket:'baseDmg',val:165,on:false,desc:'Max rank: +165% Damage for 3s upon holstering a weapon. Stacks additively with Serration/Hornet Strike. Assumes full uptime.',wiki:false},
@@ -1305,6 +1305,7 @@ function loadState(){
     if (Array.isArray(saved.customBuffs)) {
       saved.customBuffs.forEach(cb => { if (!state.buffs.find(b => b.id === cb.id)) state.buffs.push(cb); });
     }
+    normalizeHelminthFlags();
     if (saved.theme) document.documentElement.setAttribute('data-theme', saved.theme);
   } catch (e) {}
 }
@@ -1375,6 +1376,7 @@ function restoreWeaponBuild(build){
       else state.buffs.push(deepClone(sb));
     });
   }
+  normalizeHelminthFlags();
 }
 
 function renderSavedWeapons(){
@@ -1576,12 +1578,21 @@ function quantize16(val, base){
   return Math.round(val / step) * step;
 }
 
+function isSubsumableAbility(b){
+  return b.type === 'ability' && !!b.subsumable;
+}
+
 function buffScalesWithStrength(b){
-  return !!b.abilityStrengthScaled || !!b.helminth;
+  return !!b.abilityStrengthScaled || (isSubsumableAbility(b) && !!b.helminth);
 }
 
 function buffBaseValue(b){
-  return !b.helminth && b.nativeVal !== undefined ? Number(b.nativeVal) : Number(b.val || 0);
+  const helminth = isSubsumableAbility(b) && !!b.helminth;
+  return !helminth && b.nativeVal !== undefined ? Number(b.nativeVal) : Number(b.val || 0);
+}
+
+function normalizeHelminthFlags(){
+  state.buffs.forEach(b => { if (!isSubsumableAbility(b)) b.helminth = false; });
 }
 
 function computeBuildStats(snap, opts={}){
@@ -2735,6 +2746,7 @@ function recalculate(){
 // 10. BUFFS & AUGMENTS TAB
 // ============================================================================
 function renderBuffsTab(){
+  normalizeHelminthFlags();
   const q = state.buffSearch.toLowerCase();
   
   // Populate saved sets dropdown.
@@ -2761,7 +2773,7 @@ function renderBuffsTab(){
         ` : `
           <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${b.id}" value="${buffBaseValue(b)}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
         `}
-        ${b.type==='ability' ? `<label class="inline-check" style="padding-top:14px" title="Treat as helminth-subsumed ability (scales with Ability Strength)"><input type="checkbox" data-bhel="${b.id}" ${b.helminth?'checked':''}> 🧬 Helminth</label>` : ''}
+        ${isSubsumableAbility(b) ? `<label class="inline-check" style="padding-top:14px" title="Use the Helminth-subsumed value (scales with Ability Strength)"><input type="checkbox" data-bhel="${b.id}" ${b.helminth?'checked':''}> 🧬 Helminth</label>` : ''}
         ${b.bucket.startsWith('elem_') ? `<label class="inline-check" style="padding-top:14px"><input type="checkbox" data-bcomb="${b.id}" ${b.combine?'checked':''}> Combines</label>` : ''}
         ${b.type==='custom' ? `<button class="ib" data-bdel="${b.id}" title="Delete custom buff" style="margin-top:14px">✕</button>` : ''}
       </div>
