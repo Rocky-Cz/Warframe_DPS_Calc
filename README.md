@@ -5,8 +5,9 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 ## Features
 
 - **Weapon DPS simulation** — 2s burst and 120s sustained DPS with DoT-aware status simulation
-- **Mod builder** — equip up to 8 mods, arcane, and exilus for any weapon
+- **Mod builder** — equip up to 8 mods, arcane, and exilus for any weapon; incompatible mods and Rivens are ignored
 - **Mod search** — type full names, categories, or stats to list every compatible mod and equip it directly
+- **Ammo efficiency** — included in magazine/reload timing and raw sheet sustained DPS
 - **Incarnon evolutions** — select every available Evo II–V perk; conditional or variant-dependent effects are identified as unmodeled
 - **📷 Screenshot import** — upload an in-game screenshot and OCR auto-detects equipped mods, arcane, and exilus (client-side via Tesseract.js, works offline after first load)
 - **📷 Riven import** — upload a screenshot of a Riven's stats to auto-fill the riven builder
