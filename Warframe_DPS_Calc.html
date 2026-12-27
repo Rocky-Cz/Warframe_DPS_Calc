@@ -616,7 +616,8 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const fx = (n, d=0) => isFinite(n) ? Number(n).toLocaleString('en', {maximumFractionDigits:d, minimumFractionDigits:d>0 && Math.abs(n)<100 ? d : 0}) : '—';
 const critTierLabel = ccFinal => {
-  const cc = Math.max(0, Number(ccFinal) || 0);
+  const cc = Number(ccFinal) || 0;
+  if (cc <= 0) return 'no critical hits';
   if (cc < 1) return `${(cc * 100).toFixed(1)}% chance of a tier 1 crit`;
   const tier = Math.floor(cc);
   return `tier ${tier} guaranteed, +${Math.round((cc % 1) * 100)}% chance of tier ${tier + 1}`;
@@ -815,7 +816,7 @@ const W = [
 const M = [
   // RIFLE
   {id:'/M/Serration',n:'Serration',g:'Rifle',s:{dmg:1.65}},
-  {id:'/M/AmalgamSerration',n:'Amalgam Serration',g:'Rifle',s:{dmg:1.55}},
+  {id:'/M/AmalgamSerration',n:'Amalgam Serration',g:'Rifle',s:{dmg:1.55},note:'+25% Sprint Speed (utility; not modeled).'},
   {id:'/M/HeavyCaliber',n:'Heavy Caliber',g:'Rifle',s:{dmg:1.65}},
   {id:'/M/SemiRifleCannonade',n:'Semi-Rifle Cannonade',g:'Rifle',reqTr:'Semi',s:{dmg:2.40,lockFr:true}},
   {id:'/M/SplitChamber',n:'Split Chamber',g:'Rifle',s:{ms:0.90}},
@@ -884,6 +885,7 @@ const M = [
   {id:'/M/ShellShock',n:'Shell Shock',g:'Shotgun',s:{electricity:0.60,sc:0.60}},
   {id:'/M/ToxicBarrage',n:'Toxic Barrage',g:'Shotgun',s:{toxin:0.60,sc:0.60}},
   {id:'/M/ShotgunBarrage',n:'Shotgun Barrage',g:'Shotgun',s:{fr:0.90}},
+  {id:'/M/AmalgamShotgunBarrage',n:'Amalgam Shotgun Barrage',g:'Shotgun',s:{fr:0.85},note:'+45% Revive Speed (utility; not modeled).'},
   {id:'/M/FrailMomentum',n:'Frail Momentum',g:'Shotgun',s:{fr:0.90,dmg:-0.15}},
   {id:'/M/ChillingReload',n:'Chilling Reload',g:'Shotgun',s:{cold:0.60,rel:0.40}},
   {id:'/M/TacticalPump',n:'Tactical Pump',g:'Shotgun',s:{rel:0.30}},
@@ -898,6 +900,7 @@ const M = [
   {id:'/M/MagnumForce',n:'Magnum Force',g:'Pistol',s:{dmg:1.65}},
   {id:'/M/SemiPistolCannonade',n:'Semi-Pistol Cannonade',g:'Pistol',reqTr:'Semi',s:{dmg:3.00,lockFr:true}},
   {id:'/M/BarrelDiffusion',n:'Barrel Diffusion',g:'Pistol',s:{ms:1.20}},
+  {id:'/M/AmalgamBarrelDiffusion',n:'Amalgam Barrel Diffusion',g:'Pistol',s:{ms:1.095},note:'+60% Dodge Speed and +60% Acrobatic Speed (utility; not modeled).'},
   {id:'/M/GalvanizedDiffusion',n:'Galvanized Diffusion',g:'Pistol',s:{ms:1.10,msRamp:0.30,msStacks:4}},
   {id:'/M/LethalTorrent',n:'Lethal Torrent',g:'Pistol',s:{fr:0.60,ms:0.60}},
   {id:'/M/PistolGambit',n:'Pistol Gambit',g:'Pistol',s:{cc:1.20}},
@@ -941,7 +944,7 @@ const M = [
   {id:'/M/SacrificialSteel',n:'Sacrificial Steel',g:'Melee',s:{cc:2.20,fac:{Sentients:0.33}}},
   {id:'/M/GalvanizedSteel',n:'Galvanized Steel',g:'Melee',s:{cc:1.10,cdRamp:0.30,cdStacks:4}},
   {id:'/M/OrganShatter',n:'Organ Shatter',g:'Melee',s:{cd:0.90}},
-  {id:'/M/AmalgamOrganShatter',n:'Amalgam Organ Shatter',g:'Melee',s:{cd:0.85}},
+  {id:'/M/AmalgamOrganShatter',n:'Amalgam Organ Shatter',g:'Melee',s:{cd:0.85},note:'+60% Heavy Attack Wind Up Speed (utility; not modeled).'},
   {id:'/M/GladiatorMight',n:'Gladiator Might',g:'Melee',s:{cd:0.60}},
   {id:'/M/Fury',n:'Fury',g:'Melee',s:{fr:0.30}},
   {id:'/M/PrimedFury',n:'Primed Fury',g:'Melee',s:{fr:0.55}},
@@ -1007,7 +1010,7 @@ const ARCANES = [
   {id:'dexterity',group:'Primary',n:'Primary Dexterity (+360% Damage)',s:{dmgRamp:0.60,dmgStacks:6},hint:'Ceiling: 6 melee-kill stacks.'},
   {id:'frostbite',group:'Primary',n:'Primary Frostbite (max: +120% CD, +90% MS)',s:{cdRamp:0.03,cdStacks:40,msRamp:0.0225,msStacks:40},hint:'Assumes 40 Cold-status stacks.'},
   {id:'blight',group:'Primary',n:'Primary Blight (max: +144% CD, +72% MS)',s:{cdRamp:0.036,cdStacks:40,msRamp:0.018,msStacks:40},hint:'Corrected to +1.8% Multishot per Toxin stack; assumes 40 stacks.'},
-  {id:'primary_crux',group:'Primary',n:'Primary Crux (+300% Status Chance, +60% Ammo Efficiency)',s:{},hint:'Assumes 10 weakpoint-hit stacks: +300% Status Chance and +60% Ammo Efficiency. Requires Weakpoint mode.'},
+  {id:'primary_crux',group:'Primary',n:'Primary Crux (+300% Status Chance, +60% Ammo Efficiency)',s:{},hint:'Assumes 10 weakpoint-hit stacks: +300% Status Chance and +60% Ammo Efficiency. A weak-point hit triggers the buff for later body shots; Full Buffs assumes it is active.'},
   {id:'primary_darkshot',group:'Primary',n:'Primary Darkshot (+300% Crit Chance)',s:{},hint:'Assumes invisibility and the Overguard-damage trigger are active.'},
   {id:'primary_bulwark',group:'Primary',n:'Primary Bulwark (+500% Damage cap)',s:{},hint:'Full-rank ceiling assumes at least 1,500 player Armor: +1% damage per Armor point above 1,000, capped at +500%.'},
   {id:'primary_overcharge',group:'Primary',n:'Primary Overcharge (+350% Multishot cap)',s:{},hint:'Ceiling assumes 1,000 Max Energy and the required Energy threshold.'},
@@ -1057,7 +1060,7 @@ const ARCANES = [
   {id:'melee_exposure',group:'Melee',n:'Melee Exposure (+240% Corrosive)',s:{corrosive:2.40},hint:'Full-stack ceiling: +240% standalone Corrosive damage. This contributes to weapon Corrosive procs and the expiring armor-strip stack model.'},
   {id:'melee_fortification',group:'Melee',n:'Melee Fortification (+210 Armor)',s:{},hint:'Defensive Armor on Melee Kill; does not increase enemy damage in this model.'},
   {id:'melee_influence',group:'Melee',n:'Melee Influence (elemental status spread)',s:{},hint:'Requires Melee Electricity Status; nearby enemy spread is not included in single-target DPS.'},
-  {id:'melee_retaliation',group:'Melee',n:'Melee Retaliation (shield-based damage)',s:{},hint:'Up to +420% Melee Damage from current Shields; add a player-shield input in a future version to calculate this precisely.'},
+  {id:'melee_retaliation',group:'Melee',n:'Melee Retaliation (shield-based damage)',s:{},hint:'Up to +420% Melee Damage from current Shields; not modeled until a player-shield input is available.'},
   {id:'melee_scourge',group:'Melee',n:'Melee Scourge (random status application)',s:{},hint:'15% chance to apply 7 random Status Effects on hit below 5× Combo; random proc selection is not modelled.'},
   {id:'melee_vortex',group:'Melee',n:'Melee Vortex (Magnetic pull)',s:{},hint:'Crowd-control pull on Magnetic-status kills; no direct single-target DPS bonus.'}
 ];
@@ -1603,9 +1606,10 @@ function computeBuildStats(snap, opts={}){
     if (!id) return null;
     if (id.startsWith('rv:')) {
       const rv = (snap.rivens || state.rivens).find(r => 'rv:'+r.id === id);
-      return rv ? rivenToMod(rv) : null;
+      return rv && rv.wId === w.id ? rivenToMod(rv) : null;
     }
-    return findMod(id);
+    const mod = findMod(id);
+    return modMatchesWeapon(mod, w, mode) ? mod : null;
   }).filter(Boolean);
 
   const eligibleArcaneIds = new Set(eligibleWeaponArcanes(w).map(a => a.id));
@@ -1633,9 +1637,9 @@ function computeBuildStats(snap, opts={}){
   // Arcane & Exilus. Weapon Arcane eligibility is restricted to the selected weapon adapter.
   for (const k in arcane.s) addS(k, arcane.s[k]);
   const assumeArcaneCeiling = snap.fullBuffs !== false;
-  if (assumeArcaneCeiling) {
+  if (assumeArcaneCeiling || arcane.id === 'primary_crux') {
     switch (arcane.id) {
-      case 'primary_crux': if (snap.weakpoint) { addS('sc', 3.0); addS('ammoEfficiency', 0.60); } break; // 10 × (+30% SC, +6% Ammo Efficiency)
+      case 'primary_crux': if (snap.weakpoint || assumeArcaneCeiling) { addS('sc', 3.0); addS('ammoEfficiency', 0.60); } break; // 10 × (+30% SC, +6% Ammo Efficiency)
       case 'primary_darkshot': addS('cc', 3.0); break;
       case 'primary_bulwark': addS('dmg', 5.0); break; // +500% at 6,000 player Armor
       case 'primary_overcharge': addS('ms', 3.5); break; // +350% cap
@@ -1797,7 +1801,7 @@ function computeBuildStats(snap, opts={}){
   const punctCC = Math.min(5, punctStacks) * 0.05;
 
   const wpCCAdd = snap.weakpoint ? (S.wpcc || 0) : 0;
-  const ccFinal = Math.max(0, (mode.cc + (S.flatCC || 0)) * (1 + (S.cc || 0) + wpCCAdd) + (S.flatCCAfter || 0) + ccFlat + punctCC);
+  const ccFinal = (mode.cc + (S.flatCC || 0)) * (1 + (S.cc || 0) + wpCCAdd) + (S.flatCCAfter || 0) + ccFlat + punctCC;
   const critChance = clamp(ccFinal, 0, 1);
   const cdFinal = Math.max(1, (mode.cm + (S.flatCd || 0)) * (1 + (S.cd || 0) + cdRampBonus) + cdFlat + coldCD);
   const vigBonus = (snap.vigilante && vigCount > 0) ? (0.05 * vigCount) : 0;
@@ -1839,10 +1843,14 @@ function computeBuildStats(snap, opts={}){
   const hitDamagePerShot = hitDamagePerPellet * msFinal;
 
   // Sheet DPS (clean/direct)
+  const ammoEff = clamp(S.ammoEfficiency || 0, 0, 0.75);
+  const ammoPerShot = Math.max(0, Number(mode.ammoPerShot ?? w.ammoPerShot ?? (mode.isBeam ? 0.5 : 1)));
   const sheetBurst = hitDamagePerShot * frFinal;
   let sheetSus = sheetBurst;
   if (w.c !== 'Melee' && magFinal > 0 && relFinal > 0) {
-    const tMag = magFinal / frFinal;
+    const tMag = ammoPerShot > 0
+      ? magFinal / (frFinal * ammoPerShot * Math.max(0.0001, 1 - ammoEff))
+      : magFinal / frFinal;
     sheetSus = sheetBurst * (tMag / (tMag + relFinal));
   }
 
@@ -1858,7 +1866,7 @@ function computeBuildStats(snap, opts={}){
     baneBonus, roarVal, eclipseVal, guncoBonus, activeStatusTypes,
     ccFinal, cdFinal, avgCrit, weakpointAvgCrit, wpMult,
     msFinal, lockMs, frFinal, lockFr, magFinal, relFinal, scFinal, statusDurMult,
-    ammoEff: clamp(S.ammoEfficiency || 0, 0, 0.75), // Ammo Efficiency is capped at 75% in-game
+    ammoEff, ammoPerShot, // Ammo Efficiency is capped at 75% in-game
 
     viralMult, toxicLashPct, xataPct, tendrilMult, statusFlatDmg,
     directMult, rawDamagePerPellet, resistanceWeightedBase, resistWeightedShares, hitDamagePerPellet, hitDamagePerShot,
@@ -1904,7 +1912,7 @@ function simulateBuild(snap){
   let killTimer = 0;
   const killInterval = Number(snap.killRate) > 0 ? 1 / Number(snap.killRate) : Infinity;
   const canSurgeRefill = w.id === '/W/Ocucor' && !!snap.ocucorRefill && initialCalc.hasSentientSurge;
-  const ammoPerShot = Math.max(0, Number(mode.ammoPerShot ?? w.ammoPerShot ?? (mode.isBeam ? 0.5 : 1)));
+  const ammoPerShot = initialCalc.ammoPerShot;
   const beamMode = !!mode.isBeam || String(mode.tr || w.tr || '').toLowerCase() === 'held';
   let beamRampElapsed = 0;
 
@@ -2275,13 +2283,14 @@ function simulateBuild(snap){
 // ============================================================================
 // 7. COMPATIBILITY, BEST ORDER & AUTO-BUILD
 // ============================================================================
-function compatMods(w, mode){
+function modMatchesWeapon(mod, w, mode){
+  if (!mod || mod.isRiven) return false;
   const tr = (mode && mode.tr) || w.tr;
-  const mods = allMods().filter(m => {
-    if (!w.k.includes(m.g)) return false;
-    if (m.reqTr && tr && m.reqTr !== tr) return false;
-    return true;
-  });
+  return w.k.includes(mod.g) && (!mod.reqTr || !tr || mod.reqTr === tr);
+}
+
+function compatMods(w, mode){
+  const mods = allMods().filter(m => modMatchesWeapon(m, w, mode));
   const rvMods = state.rivens.filter(r => r.wId === w.id).map(rivenToMod);
   return [...rvMods, ...mods].sort((a,b) => a.n.localeCompare(b.n));
 }
@@ -2564,7 +2573,10 @@ function renderModSlots(){
   const seen = new Set();
   state.slots = state.slots.map(id => {
     if (!id) return null;
-    if (seen.has(id)) return null;
+    const compatible = id.startsWith('rv:')
+      ? state.rivens.some(r => 'rv:'+r.id === id && r.wId === w.id)
+      : modMatchesWeapon(findMod(id), w, mode);
+    if (!compatible || seen.has(id)) return null;
     seen.add(id); return id;
   });
 
@@ -2691,6 +2703,8 @@ function recalculate(){
     <div class="stat-box"><div class="sl">Multishot ${c.lockMs?'🔒':''}</div><div class="sv">${deltaHTML(c.w.ms, c.msFinal, false, false, 2)}</div></div>
     <div class="stat-box"><div class="sl">Fire Rate ${c.lockFr?'🔒':''}</div><div class="sv">${deltaHTML(c.mode.sp, c.frFinal, false, false, 2)}</div></div>
     <div class="stat-box"><div class="sl">Status Chance</div><div class="sv">${deltaHTML(c.mode.sc, c.scFinal, true, false, 1)}</div></div>
+    <div class="stat-box"><div class="sl">Status Duration</div><div class="sv">${deltaHTML(1, c.statusDurMult, false, true, 2)}</div></div>
+    <div class="stat-box"><div class="sl">Ammo Efficiency</div><div class="sv">${deltaHTML(0, c.ammoEff, true, false, 0)}</div></div>
     <div class="stat-box"><div class="sl">Reload Time</div><div class="sv">${c.w.rl>0 ? deltaHTML(c.w.rl, c.relFinal, false, false, 2, true)+'s' : '—'}</div></div>
     <div class="stat-box"><div class="sl">Magazine</div><div class="sv">${c.w.mag>0 ? deltaHTML(c.w.mag, c.magFinal, false, false, 0) : '∞'}</div></div>
   `;
