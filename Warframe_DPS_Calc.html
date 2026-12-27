@@ -1602,11 +1602,13 @@ function computeBuildStats(snap, opts={}){
   const w = getWeapon(snap.wId);
   const mode = w.a[snap.modeIdx] || w.a[0];
   const enemyPreset = getEnemy(snap.enemyId);
+  const snapRivens = Array.isArray(snap.rivens) ? snap.rivens : [];
   const mods = (snap.slots || []).map(id => {
     if (!id) return null;
     if (id.startsWith('rv:')) {
-      const rv = (snap.rivens || state.rivens).find(r => 'rv:'+r.id === id);
-      return rv && rv.wId === w.id ? rivenToMod(rv) : null;
+      const rv = snapRivens.find(r => 'rv:'+r.id === id && r.wId === w.id)
+        || state.rivens.find(r => 'rv:'+r.id === id && r.wId === w.id);
+      return rv ? rivenToMod(rv) : null;
     }
     const mod = findMod(id);
     return modMatchesWeapon(mod, w, mode) ? mod : null;
