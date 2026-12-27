@@ -1803,7 +1803,8 @@ function computeBuildStats(snap, opts={}){
   const punctCC = Math.min(5, punctStacks) * 0.05;
 
   const wpCCAdd = snap.weakpoint ? (S.wpcc || 0) : 0;
-  const ccFinal = (mode.cc + (S.flatCC || 0)) * (1 + (S.cc || 0) + wpCCAdd) + (S.flatCCAfter || 0) + ccFlat + punctCC;
+  const ccBuildFinal = (mode.cc + (S.flatCC || 0)) * (1 + (S.cc || 0) + wpCCAdd) + (S.flatCCAfter || 0) + ccFlat;
+  const ccFinal = ccBuildFinal + punctCC;
   const critChance = clamp(ccFinal, 0, 1);
   const cdFinal = Math.max(1, (mode.cm + (S.flatCd || 0)) * (1 + (S.cd || 0) + cdRampBonus) + cdFlat + coldCD);
   const vigBonus = (snap.vigilante && vigCount > 0) ? (0.05 * vigCount) : 0;
@@ -1866,7 +1867,7 @@ function computeBuildStats(snap, opts={}){
     toxicLashExtraPct: toxicLashPct * (w.c === 'Melee' ? 2 : 1),
     baseDmgBucket, multGunCO, totalDmgBucket, factionBucket, vulnBucket, statusDmgBucket,
     baneBonus, roarVal, eclipseVal, guncoBonus, activeStatusTypes,
-    ccFinal, cdFinal, avgCrit, weakpointAvgCrit, wpMult,
+    ccFinal, ccBuildFinal, punctCC, cdFinal, avgCrit, weakpointAvgCrit, wpMult,
     msFinal, lockMs, frFinal, lockFr, magFinal, relFinal, scFinal, statusDurMult,
     ammoEff, ammoPerShot, // Ammo Efficiency is capped at 75% in-game
 
@@ -2700,7 +2701,8 @@ function recalculate(){
   const baseShot = Object.values(c.mode.d).reduce((a,b)=>a+b, 0);
   $('resStatDeltas').innerHTML = `
     <div class="stat-box"><div class="sl">Base Dmg / Pellet</div><div class="sv">${deltaHTML(baseShot, c.moddedBaseShot, false, false, 1)}</div></div>
-    <div class="stat-box"><div class="sl">Crit Chance (${critTierLabel(c.ccFinal)})</div><div class="sv">${deltaHTML(c.mode.cc, c.ccFinal, true, false, 1)}</div></div>
+    <div class="stat-box"><div class="sl">Crit Chance (build) (${critTierLabel(c.ccBuildFinal)})</div><div class="sv">${deltaHTML(c.mode.cc, c.ccBuildFinal, true, false, 1)}</div></div>
+    <div class="stat-box"><div class="sl">Combat Crit Chance (incl. Puncture)</div><div class="sv">${deltaHTML(c.ccBuildFinal, c.ccFinal, true, false, 1)}</div></div>
     <div class="stat-box"><div class="sl">Crit Multiplier</div><div class="sv">${deltaHTML(c.mode.cm, c.cdFinal, false, true, 2)}</div></div>
     <div class="stat-box"><div class="sl">Multishot ${c.lockMs?'🔒':''}</div><div class="sv">${deltaHTML(c.w.ms, c.msFinal, false, false, 2)}</div></div>
     <div class="stat-box"><div class="sl">Fire Rate ${c.lockFr?'🔒':''}</div><div class="sv">${deltaHTML(c.mode.sp, c.frFinal, false, false, 2)}</div></div>
@@ -2745,7 +2747,7 @@ function recalculate(){
         <tr><td>TotalDmg Bucket</td><td class="n">×${fx(c.totalDmgBucket,3)}</td><td>Eclipse / Total Eclipse</td></tr>
         <tr><td>Faction Bucket</td><td class="n">×${fx(c.factionBucket,3)}</td><td>1 + Bane (+${fx(c.baneBonus*100)}%) + Roar (+${fx(c.roarVal*100)}%) — double-dips DoTs</td></tr>
         <tr><td>Vulnerability / Viral</td><td class="n">×${fx(c.vulnBucket*c.viralMult,3)}</td><td>Vuln ×${fx(c.vulnBucket,2)} · Viral ×${fx(c.viralMult,2)}</td></tr>
-        <tr><td>${state.weakpoint?'Expected Crit (Weak Point/headcrit)':'Expected Crit'}</td><td class="n">×${fx(state.weakpoint?c.weakpointAvgCrit:c.avgCrit,3)}</td><td>CC ${fx(c.ccFinal*100,1)}% · CD ${fx(c.cdFinal,2)}× · ${critTierLabel(c.ccFinal)} · ${c.enemy.preset.headcrit?'Headcrit-capable: CD doubled on weak-point crits':'No headcrit bonus for this target'}</td></tr>
+        <tr><td>${state.weakpoint?'Expected Crit (Weak Point/headcrit)':'Expected Crit'}</td><td class="n">×${fx(state.weakpoint?c.weakpointAvgCrit:c.avgCrit,3)}</td><td>Build CC ${fx(c.ccBuildFinal*100,1)}% · Combat CC ${fx(c.ccFinal*100,1)}% · CD ${fx(c.cdFinal,2)}× · ${critTierLabel(c.ccFinal)} · ${c.enemy.preset.headcrit?'Headcrit-capable: CD doubled on weak-point crits':'No headcrit bonus for this target'}</td></tr>
         <tr><td>Weakpoint Multiplier</td><td class="n">×${fx(c.wpMult,3)}</td><td>${c.enemy.preset.headcrit?'Headcrit bonus applies':'No headcrit bonus for this target'} · ${state.weakpoint?'Weak-point mode':'Body shots (1.0×)'}</td></tr>
         <tr><td>Status Damage</td><td class="n">×${fx(c.statusDmgBucket,3)}</td><td>Elementalist / Riven Status Dmg</td></tr>
         <tr><td>Enemy Armor DR</td><td class="n">×${fx(c.enemy.armorMult,4)}</td><td>Raw ${fxShort(c.enemy.rawArmor)} → Eff ${fx(c.enemy.effArmor)} → ${fx(c.enemy.dr*100,2)}% DR</td></tr>
