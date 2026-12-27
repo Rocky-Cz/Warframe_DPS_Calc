@@ -8,7 +8,10 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 - **Mod builder** — equip up to 8 mods, arcane, and exilus for any weapon; incompatible mods and Rivens are ignored
 - **Mod search** — type full names, categories, or stats to list every compatible mod and equip it directly
 - **Ammo efficiency** — included in magazine/reload timing and raw sheet sustained DPS
+- **Critical tiers and armor** — higher critical tiers are included, and enemy armor uses the post–Jade Shadows square-root damage-reduction curve
+- **Tau combinations** — verified single physical mod + Tau mod combinations produce Bind, Marrow or Rend for existing nonzero physical components; multi-physical ordering, newly introduced IPS components and utility effects are not modeled
 - **Incarnon evolutions** — select every available Evo II–V perk; conditional or variant-dependent effects are identified as unmodeled
+- **Arcane limitations** — conditional and utility Arcanes remain selectable, with hints identifying effects that are not scored
 - **📷 Screenshot import** — upload an in-game screenshot and OCR auto-detects equipped mods, arcane, and exilus (client-side via Tesseract.js, works offline after first load)
 - **📷 Riven import** — upload a screenshot of a Riven's stats to auto-fill the riven builder
 - **Buffs & augments** — tick Warframe abilities and augments; strength-scaled values use Ability Strength

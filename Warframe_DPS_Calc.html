@@ -201,7 +201,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
             <label class="lbl" for="selMode">Attack Mode</label>
             <select id="selMode"></select>
           </div>
-          <div>
+          <div id="guncoControl">
             <label class="lbl" for="selGunCO">GunCO Mode</label>
             <select id="selGunCO">
               <option value="additive">Additive (Base Dmg)</option>
@@ -350,13 +350,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         </details>
       </section>
       <section class="p" id="patchNotes">
-        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.2 · 21 Dec 2026</span></div>
+        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.3 · 27 Dec 2026</span></div>
         <p class="note">Calculation and simulator changes made in this revision. The notes distinguish implemented mechanics from explicitly stated model assumptions.</p>
         <p class="note"><b>Game-version reference:</b> checked against PC Update 45: Tau and Hotfix 45.0.5 + 5.1 (17 Dec 2026). Relevant official notes: <a href="https://www.warframe.com/en/patch-notes/pc/45-0-4" target="_blank" rel="noopener">Hotfix 45.0.4</a> (status-recursion revert and Shotgun Chipflip rework), <a href="https://www.warframe.com/en/patch-notes/pc/45-0-5" target="_blank" rel="noopener">Hotfix 45.0.5 + 5.1</a>, and <a href="https://www.warframe.com/en/patch-notes/psn/36-0-0" target="_blank" rel="noopener">Update 36: Jade Shadows</a> (enemy armor model).</p>
         <h3>Damage, enemy and status model</h3>
         <ul>
-          <li>Corrected enemy armor DR to the post–Jade Shadows linear curve (90% at 2,700 armor), with armor cap, 200 armor minimum for armored enemies, and no Steel Path armor multiplier.</li>
+          <li>Corrected enemy armor DR to the post–Jade Shadows square-root curve (90% at 2,700 armor), with armor cap, 200 armor minimum for armored enemies, and no Steel Path armor multiplier.</li>
+          <li>Removed the 100% critical-chance cap; normal and weak-point headcrit averages now include higher critical tiers using the documented tier multiplier progression.</li>
+          <li>Added verified single-physical-mod + Tau combinations for existing nonzero physical components, producing Bind, Marrow and Rend. Multi-physical ordering, physical mods that introduce a new IPS type, and Bind/Marrow/Rend utility effects remain unmodeled.</li>
           <li>Corrected weak-point expected critical damage: headcrit-capable enemies double critical damage only on crits; Deadhead headshot multiplier scales the weak-point multiplier even at 0% critical chance.</li>
+          <li>Hidden GunCO mode for melee weapons and clarified Arcane hints for conditional or unmodeled effects.</li>
           <li>Added faction-specific enemy health and shield scaling curves with smoothstep blending; corrected Corrupted Heavy Gunner faction/scaling metadata.</li>
           <li>Updated Arsenal quantization from 1/16 to 1/32 of modded base damage.</li>
           <li>Heat armor stripping uses staged ramp and gradual recovery phases, with step timing extended by Status Duration.</li>
@@ -584,6 +587,7 @@ const COL = {
 };
 const CMP_COLORS = ['#4fc1b8','#ef8a3a','#d96aa8','#6ca4f5','#f2c14e','#7ccf5a','#ef6c6c','#a98bf0'];
 const PHYS = ['impact','puncture','slash'];
+const TAU_COMBINED = {impact:'bind',puncture:'marrow',slash:'rend'};
 const COMBINED_ELS = ['blast','radiation','gas','magnetic','viral','corrosive'];
 const ALL_STATS = [
   ['dmg','Damage'],['ms','Multishot'],['cc','Crit Chance'],['cd','Crit Damage'],
@@ -1017,10 +1021,10 @@ const ARCANES = [
   {id:'primary_plated_round',group:'Primary',n:'Primary Plated Round (reload/magazine condition)',s:{},hint:'Listed for selection, but its per-round magazine damage curve is not yet simulated.'},
   {id:'primary_exhilarate',group:'Primary',n:'Primary Exhilarate (Impact proc → Energy)',s:{},hint:'Energy utility only; no direct weapon DPS bonus.'},
   {id:'primary_obstruct',group:'Primary',n:'Primary Obstruct (Magnetic proc utility)',s:{},hint:'Enemy weapon disruption; no direct single-target DPS bonus.'},
-  {id:'primary_debilitate',group:'Primary',n:'Primary Debilitate (combined-status recursion)',s:{},hint:'Status-spreading utility; extra base-status recursion is not fully simulated.'},
+  {id:'primary_debilitate',group:'Primary',n:'Primary Debilitate (combined-status recursion)',s:{},hint:'Status-spreading utility; extra base-status recursion is not modeled.'},
   {id:'primary_compression',group:'Primary',n:'Primary Compression (aim/explosion-radius condition)',s:{},hint:'Requires per-weapon explosion-radius input; not included in this single-target model.'},
   {id:'fractalized_reset',group:'Primary',n:'Fractalized Reset (reload-speed trigger)',s:{},hint:'Reload utility; ability-cast timing is not simulated.'},
-  {id:'longbow_sharpshot',group:'Bow only',n:'Longbow Sharpshot (next Bow shot ×4)',s:{},hint:'Bow-only: assumes a weakpoint hit primes the next Bow shot; one shot only.'},
+  {id:'longbow_sharpshot',group:'Bow only',n:'Longbow Sharpshot (next Bow shot ×4)',s:{},hint:'Not scored: the next-shot ×4 state after a weak-point hit is not simulated; selection is retained for loadout tracking.'},
   {id:'shotgun_vendetta',group:'Shotgun only',n:'Shotgun Vendetta (+180% MS, +75% Reload)',s:{},hint:'Ceiling assumes the close-range Shotgun kill condition is maintained.'},
 
   // Secondary weapon Arcanes are only selectable on Secondary weapons in this simulator.
@@ -1028,14 +1032,14 @@ const ARCANES = [
   {id:'secondary_deadhead',group:'Secondary',n:'Secondary Deadhead (+360% Damage, +30% Headshot Multiplier)',s:{dmgRamp:1.20,dmgStacks:3,headshotMult:0.30},hint:'Ceiling: 3 weakpoint-kill stacks; the +30% applies to the Headshot Multiplier, not generic Weakpoint Damage.'},
   {id:'secondary_dexterity',group:'Secondary',n:'Secondary Dexterity (+360% Damage)',s:{dmgRamp:0.60,dmgStacks:6},hint:'Ceiling: 6 melee-kill stacks.'},
   {id:'flare',group:'Secondary',n:'Cascadia Flare (+480% Damage)',s:{dmgRamp:0.12,dmgStacks:40},hint:'Ceiling: 40 Heat-status stacks.'},
-  {id:'cascadia_accuracy',group:'Secondary',n:'Cascadia Accuracy (+300% Crit Chance)',s:{},hint:'Assumes the roll-triggered 4-second buff is active.'},
+  {id:'cascadia_accuracy',group:'Secondary',n:'Cascadia Accuracy (+300% Crit Chance)',s:{},hint:'Weak Point mode only: assumes the roll-triggered 4-second buff is active; body-shot mode has no effect.'},
   {id:'cascadia_overcharge',group:'Secondary',n:'Cascadia Overcharge (+300% Crit Chance)',s:{},hint:'Assumes Overshields are active.'},
   {id:'cascadia_empowered',group:'Secondary',n:'Cascadia Empowered (+750 flat per Status)',s:{},hint:'Adds 750 flat damage per expected weapon Status proc; uses the triggering Status damage type, target armor and matching damage-type resistance.'},
   {id:'secondary_shiver',group:'Secondary',n:'Secondary Shiver (+45% enemy damage taken per Cold stack)',s:{shiver:0.45},hint:'Damage-taken/vulnerability multiplier: +45% per active Cold Status stack, up to 10. Full Buffs mode assumes 10 Cold stacks at start; it is not Base Damage.'},
   {id:'secondary_enervate',group:'Secondary',n:'Secondary Enervate (dynamic Critical Chance)',s:{},hint:'On-hit CC stacks/reset depend on Super Critical Hits; the evolving stack counter is not simulated.'},
-  {id:'secondary_encumber',group:'Secondary',n:'Secondary Encumber (extra random Status chance)',s:{},hint:'Random extra procs are not assumed to be new unique Status types; use External Primer Types for a deliberate primer assumption.'},
-  {id:'secondary_surge',group:'Secondary',n:'Secondary Surge (next shot up to ×8)',s:{},hint:'Full Buffs mode assumes a full-energy ability cast at t=0; applies ×8 to one shot only.'},
-  {id:'secondary_cryogenic',group:'Secondary',n:'Secondary Cryogenic (+3 Cold on Puncture)',s:{},hint:'Simulates 3 additional Cold stacks per Puncture proc; nearby-enemy spread is not counted.'},
+  {id:'secondary_encumber',group:'Secondary',n:'Secondary Encumber (extra random Status chance)',s:{},hint:'Not scored: random extra proc selection is not simulated; use External Primer Types for a deliberate primer assumption.'},
+  {id:'secondary_surge',group:'Secondary',n:'Secondary Surge (next shot up to ×8)',s:{},hint:'Not scored: the next-shot ×8 state after a full-energy ability cast is not simulated; selection is retained for loadout tracking.'},
+  {id:'secondary_cryogenic',group:'Secondary',n:'Secondary Cryogenic (+3 Cold on Puncture)',s:{},hint:'Not scored: the 3 additional Cold stacks per Puncture proc are not simulated; nearby-enemy spread is also not counted.'},
   {id:'conjunction_voltage',group:'Secondary',n:'Conjunction Voltage (max: +120% MS, +60% Reload)',s:{},hint:'Full Buffs mode assumes 40 Electricity-proc stacks.'},
   {id:'secondary_outburst',group:'Secondary',n:'Secondary Outburst (+260% CC and CD at 13×)',s:{},hint:'Assumes a 13× combo multiplier is consumed on swap; max rank grants +20% Critical Chance and Critical Damage per consumed combo multiplier.'},
   {id:'secondary_fortifier',group:'Secondary',n:'Secondary Fortifier (×8 vs Overguard)',s:{},hint:'Overguard is not a target health layer in this simulator; no score adjustment.'},
@@ -1477,8 +1481,8 @@ function calcEnemyStats(enemyCfg, permStripSum, corrStacks, heatStripFraction=0)
     effArmor = Math.min(effArmor, 2700);
   }
   effArmor = clamp(effArmor, 0, 2700);
-  // Post–Jade Shadows armor DR is linear up to the 2,700 armor cap (90% DR).
-  const dr = effArmor > 0 ? 0.90 * effArmor / 2700 : 0;
+  // Post–Jade Shadows armor DR uses the square-root curve up to the 2,700 armor cap.
+  const dr = effArmor > 0 ? 0.90 * Math.sqrt(effArmor / 2700) : 0;
   return {
     preset, effLvl, hp, shield, rawArmor, effArmor, dr,
     armorMult: 1 - dr, permStrip, corrStrip, heatStrip, maxCorrStacks,
@@ -1573,6 +1577,32 @@ function combineElementsFIFO(innateDict, modList, buffElems){
     chain.push(`${cap(d.el)} standalone${src}`);
   });
   return {out, chain, totalBase, standaloneDetails, primarySequence:seq};
+}
+
+function applySimpleTauCombination(out, mods, standaloneDetails, chain){
+  const tauMods = mods.filter(m => Number(m.s.tau || 0) !== 0);
+  if (tauMods.length !== 1) return null;
+  const tauMod = tauMods[0];
+  const tauDetail = standaloneDetails.find(d => d.el === 'tau');
+  if (!tauDetail || (tauDetail.sources || []).some(src => src !== tauMod.n)) return null;
+  const physicalMods = mods.filter(m => m !== tauMod && PHYS.some(p => Number(m.s[p] || 0) !== 0 && out[p] > 0));
+  if (physicalMods.length !== 1) return null;
+  const physicalMod = physicalMods[0];
+  const candidates = PHYS.filter(p => Number(physicalMod.s[p] || 0) !== 0 && out[p] > 0);
+  if (candidates.length !== 1) return null;
+  const physical = candidates[0];
+  const combined = TAU_COMBINED[physical];
+  if (!combined || !(out.tau > 0)) return null;
+  out[combined] = (out[combined] || 0) + out[physical] + out.tau;
+  delete out[physical];
+  delete out.tau;
+  for (let i = chain.length - 1; i >= 0; i--) {
+    if (chain[i].startsWith('Tau standalone')) chain.splice(i, 1);
+  }
+  const detailIndex = standaloneDetails.findIndex(d => d.el === 'tau');
+  if (detailIndex >= 0) standaloneDetails.splice(detailIndex, 1);
+  chain.push(`${cap(physical)} + Tau → ${cap(combined)}`);
+  return {physical, type:combined};
 }
 
 function quantize16(val, base){
@@ -1788,6 +1818,7 @@ function computeBuildStats(snap, opts={}){
     if (snap.quantize) v = quantize16(v, totalBase);
     if (v > 0) out[el] = v;
   }
+  const tauCombination = applySimpleTauCombination(out, mods, standaloneDetails, chain);
   const moddedBaseShot = Object.values(out).reduce((a,b) => a+b, 0);
 
   // Crit
@@ -1805,10 +1836,11 @@ function computeBuildStats(snap, opts={}){
   const wpCCAdd = snap.weakpoint ? (S.wpcc || 0) : 0;
   const ccBuildFinal = (mode.cc + (S.flatCC || 0)) * (1 + (S.cc || 0) + wpCCAdd) + (S.flatCCAfter || 0) + ccFlat;
   const ccFinal = ccBuildFinal + punctCC;
-  const critChance = clamp(ccFinal, 0, 1);
+  const critChance = Math.max(0, ccFinal);
+  const nonCritChance = Math.max(0, 1 - critChance);
   const cdFinal = Math.max(1, (mode.cm + (S.flatCd || 0)) * (1 + (S.cd || 0) + cdRampBonus) + cdFlat + coldCD);
   const vigBonus = (snap.vigilante && vigCount > 0) ? (0.05 * vigCount) : 0;
-  const devouringBonus = S.devouring ? (1 - critChance) * 0.5 * 19 : 0;
+  const devouringBonus = S.devouring ? nonCritChance * 0.5 * 19 : 0;
   let avgCrit = 1 + critChance * (cdFinal - 1) + devouringBonus;
   if (vigBonus > 0 && critChance > 0) avgCrit *= (1 + vigBonus * 0.25); // approx tier upgrade
 
@@ -1862,7 +1894,7 @@ function computeBuildStats(snap, opts={}){
   for (const el in out) shares[el] = moddedBaseShot > 0 ? out[el] / moddedBaseShot : 0;
 
   return {
-    w, mode, enemy, out, chain, totalBase, moddedBaseShot, standaloneDetails, primarySequence,
+    w, mode, enemy, out, chain, totalBase, moddedBaseShot, standaloneDetails, primarySequence, tauCombination,
     // Toxic Lash is a separate Toxin hit/proc, not an element mixed into the weapon's FIFO recipe.
     toxicLashExtraPct: toxicLashPct * (w.c === 'Melee' ? 2 : 1),
     baseDmgBucket, multGunCO, totalDmgBucket, factionBucket, vulnBucket, statusDmgBucket,
@@ -2485,6 +2517,7 @@ function renderWeaponControls(){
   if (!eligibleExilus.some(e => e.id === state.exilusId)) state.exilusId = 'none';
   $('selExilus').innerHTML = eligibleExilus.map(e => `<option value="${e.id}" ${e.id===state.exilusId?'selected':''}>${e.n}</option>`).join('');
   $('selGunCO').value = state.guncoMode;
+  if ($('guncoControl')) $('guncoControl').hidden = w.c === 'Melee';
   $('chkWeakpoint').checked = state.weakpoint;
 
   let spHtml = '';
@@ -2729,11 +2762,13 @@ function recalculate(){
     xMax:120, xTicks:[0,20,40,60,80,100,120], yMin:0, yMax:100, ySuffix:'%', ariaLabel:'Enemy armor remaining after the 2700 armor cap and damage reduction percent over 120 seconds'
   });
   const tauWeaponDamage = Number(c.out.tau || 0);
-  $('tauStatusSummary').textContent = sim.peakTauStacks > 0.001
-    ? `Tau Status: weapon Tau damage ${fx(tauWeaponDamage,1)} per pellet · current ${fx(sim.finalTauStacks,1)}/10 stacks (×${fx(1 + 0.10*Math.min(10,sim.finalTauStacks),2)} Status Chance) · peak ${fx(sim.peakTauStacks,1)}/10 (×${fx(sim.tauStatusChanceMultiplier,2)}) · each stack adds +10% enemy Status-Chance vulnerability and expires independently after 8s × Status Duration.`
-    : (tauWeaponDamage > 0
-      ? `Tau Damage is on the weapon (${fx(tauWeaponDamage,1)} per pellet), but the simulation has not applied a Tau proc yet. Each Tau stack adds +10% enemy Status-Chance vulnerability for 8s × Status Duration.`
-      : 'Tau Status: no Tau damage/procs in this build. Equip a Sensate mod (or use another Tau source); each Tau stack adds +10% enemy Status-Chance vulnerability (10 stacks = ×2 Status Chance) for 8s × Status Duration.');
+  $('tauStatusSummary').textContent = c.tauCombination
+    ? `Tau combination: ${cap(c.tauCombination.physical)} + Tau → ${cap(c.tauCombination.type)}. Combined damage is included; Bind, Marrow and Rend utility effects are not scored.`
+    : (sim.peakTauStacks > 0.001
+      ? `Tau Status: weapon Tau damage ${fx(tauWeaponDamage,1)} per pellet · current ${fx(sim.finalTauStacks,1)}/10 stacks (×${fx(1 + 0.10*Math.min(10,sim.finalTauStacks),2)} Status Chance) · peak ${fx(sim.peakTauStacks,1)}/10 (×${fx(sim.tauStatusChanceMultiplier,2)}) · each stack adds +10% enemy Status-Chance vulnerability and expires independently after 8s × Status Duration.`
+      : (tauWeaponDamage > 0
+        ? `Tau Damage is on the weapon (${fx(tauWeaponDamage,1)} per pellet), but the simulation has not applied a Tau proc yet. Each Tau stack adds +10% enemy Status-Chance vulnerability for 8s × Status Duration.`
+        : 'Tau Status: no Tau damage/procs in this build. Equip a Sensate mod (or use another Tau source); each Tau stack adds +10% enemy Status-Chance vulnerability (10 stacks = ×2 Status Chance) for 8s × Status Duration.'));
   $('corrStatusSummary').textContent = sim.peakCorrStacks > 0.001
     ? `Corrosive Status: current ${fx(sim.finalCorrStacks,1)}/${sim.maxCorrStacks} stacks → ${fx(sim.finalCorrStrip*100,1)}% armor strip · peak ${fx(sim.peakCorrStacks,1)} stacks. First stack strips 26%; each further stack adds 6%; stacks expire individually after 8s × Status Duration. Venom Dose and Corrosive Riven/mod damage contribute through their actual status-proc share.`
     : `Corrosive Status: no Corrosive stacks applied. Current weapon Corrosive damage ${fx(c.out.corrosive||0,1)} per pellet. Venom Dose adds a separate Corrosive element; its proc share must apply before armor is stripped.`;
