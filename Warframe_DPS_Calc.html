@@ -335,7 +335,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           </div>
         </div>
         <div class="chart-wrap" id="simChartWrap"></div>
-        <h3>First 2 Seconds — Burst DPS</h3>
+        <h3>First 2 Seconds — Rolling 1s DPS</h3>
         <div class="chart-wrap" id="burstChartWrap"></div>
         <h3>Enemy Armor Damage Reduction (0–120s)</h3>
         <div class="chart-wrap" id="armorChartWrap"></div>
@@ -374,9 +374,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Math Inspector now reports the effective expected-crit factor and weak-point multiplier used by the selected target, without the obsolete headshot-crit row.</li>
           <li>Removed obsolete Heat-strip and headcrit code; corrected crit-tier display labels to reflect 100% crit-chance tiers.</li>
           <li>Slash, Toxin, Electricity, Gas and Toxic Lash DoTs retain application-time offensive snapshots. Heat stacks also snapshot their tick power and refresh duration as a pool; Viral, armor mitigation and matching damage-type modifiers are evaluated against the current target when ticks occur.</li>
-          <li>Toxic Lash uses the fully modded pre-resistance weapon hit as its separate Toxin hit basis, then applies Toxin resistance to that separate hit. It gets its guaranteed Toxin proc per pellet; Status Duration extends its DoT lifetime and does not multiply tick damage.</li>
+          <li>Toxic Lash uses the fully modded pre-resistance weapon hit as its separate Toxin hit basis, then applies Toxin resistance to that separate hit. Faction Damage applies to the weapon hit, Extra Hit and Toxin ticks; Toxin mods apply to the ticks. It gets its guaranteed Toxin proc per pellet; Status Duration extends its DoT lifetime and does not multiply tick damage.</li>
           <li>Heat, Toxin and Electricity DoT formulas now include their corresponding standalone bonus-element sources, including the independent Thermodynamic Heat bonus. Shared DoT snapshots include the global damage buckets used by the direct-hit model; Heat does not incorrectly resnapshot its offensive power every tick.</li>
-          <li>Blast stack fuses now scale with Status Duration. Cold's 10-stack Frozen state remains unmodeled because the post-thaw stack-duration refresh behavior is not fully verified.</li>
+          <li>Blast stack fuses now scale with Status Duration. Cold's 10-stack Critical Damage bonus is modeled; Frozen movement/duration and post-thaw stack behavior remain unmodeled.</li>
         </ul>
         <h3>Ocucor and loadout parity</h3>
         <ul>
@@ -401,6 +401,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Corrected Devouring Attrition, Vigilante tier upgrades, Arsenal quantization, Xata's separate Void hit/proc ledger, and several Ability Strength/native buff values.</li>
           <li>Fixed Exilus weapon filters and several stat values, removed the duplicate Vigorous Swap entry, and separated class-specific Crimson Shard effects.</li>
           <li>Improved Riven sign handling, weapon-class stat choices, OCR ordering/parsing, backup round-trips, saved-item deletion, custom-buff controls, and simulation labels.</li>
+        </ul>
+        <h3>Round 4 audit corrections</h3>
+        <ul>
+          <li>Corrected Toxic Lash Toxin/Faction multipliers, Cold's 10-stack Critical Damage bonus, Shotgun Chipflip flat Multishot handling, Kuva Hek Alt-Fire ammunition, and Sonar's rank-value mapping.</li>
+          <li>Fixed Heat queue timing, pre-prime GunCO snapshots, low-proc thresholds, finite reserve ammo, and KPI sampling/formatting.</li>
+          <li>Persisted active builds, hardened imports and OCR, preserved incompatible mods during mode changes, escaped rendered content, and corrected Riven units and input handling.</li>
         </ul>
         <p class="note"><b>Scope:</b> Cascadia Empowered is evaluated as an expected flat hit of the corresponding proc damage type; random status generation and enemy-specific proc immunities are not simulated. Conditional arcanes still require their stated trigger assumptions. Ammo-capacity perks and Exilus ammo-capacity bonuses are not applied because the simulator uses a user-supplied starting reserve rather than a weapon reserve-capacity model. The simulator remains an expected-value single-target model. It does not claim exact reproduction of every random proc, multi-enemy spread, shield/Overguard interaction, or conditional Arcane trigger unless that condition has a dedicated input.</p>
       </section>
@@ -637,15 +643,23 @@ const critTierLabel = ccFinal => {
   if (cc <= 0) return 'no critical hits';
   if (cc < 1) return `${(cc * 100).toFixed(1)}% chance of a tier 1 crit`;
   const tier = Math.floor(cc);
-  return `tier ${tier} guaranteed, +${Math.round((cc % 1) * 100)}% chance of tier ${tier + 1}`;
+  const chance = Math.min(99, Math.floor((cc % 1) * 100));
+  return `tier ${tier} guaranteed, +${chance}% chance of tier ${tier + 1}`;
 };
 const fxShort = n => {
   if (!isFinite(n)) return '—';
   const a = Math.abs(n);
-  if (a >= 1e9) return (n/1e9).toFixed(2)+'B';
-  if (a >= 1e6) return (n/1e6).toFixed(2)+'M';
-  if (a >= 1e3) return (n/1e3).toFixed(1)+'K';
-  return n.toFixed(a < 10 ? 1 : 0);
+  const units = [
+    {scale:1,suffix:'',digits:a < 10 ? 1 : 0},
+    {scale:1e3,suffix:'K',digits:1},
+    {scale:1e6,suffix:'M',digits:2},
+    {scale:1e9,suffix:'B',digits:2}
+  ];
+  let index = a >= 1e9 ? 3 : a >= 1e6 ? 2 : a >= 1e3 ? 1 : 0;
+  let rounded = Number((n / units[index].scale).toFixed(units[index].digits));
+  if (Math.abs(rounded) >= 1000 && index < units.length - 1) index++;
+  rounded = Number((n / units[index].scale).toFixed(units[index].digits));
+  return rounded.toFixed(units[index].digits)+units[index].suffix;
 };
 const deepClone = o => JSON.parse(JSON.stringify(o));
 const uid = (p='id') => p+'_'+Math.random().toString(36).slice(2,9);
@@ -715,7 +729,7 @@ const W = [
     {n:'Cannon Projectile',sp:2.17,cc:0.25,cm:2.5,sc:0.31,tr:'Semi',d:{impact:50}}]},
   {id:'/W/KuvaHek',n:'Kuva Hek',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:4,rl:1.9,ms:7,a:[
     {n:'Normal Attack',sp:2.17,cc:0.23,cm:2.1,sc:0.133,tr:'Semi',d:{impact:13.05,puncture:56.55,slash:17.4}},
-    {n:'Alt-Fire',sp:1.17,cc:0.23,cm:2.1,sc:0.0332,tr:'Semi',d:{impact:13.05,puncture:56.55,slash:17.4}}]},
+    {n:'Alt-Fire',sp:1.17,cc:0.23,cm:2.1,sc:0.0332,tr:'Semi',mag:1,ammoPerShot:4,ignoreMagMods:true,ignoreAmmoEff:true,d:{impact:13.05,puncture:56.55,slash:17.4}}]},
   {id:'/W/KuvaSobek',n:'Kuva Sobek',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Auto',mag:20,rl:2.1,ms:5,a:[
     {n:'Normal Attack',sp:2.5,cc:0.21,cm:2.3,sc:0.21,tr:'Auto',d:{impact:57.75,puncture:9.63,slash:9.63}}]},
   {id:'/W/KuvaKohm',n:'Kuva Kohm',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Auto',mag:209,rl:2.0,ms:9,a:[
@@ -1002,14 +1016,12 @@ const M = [
   {id:'/M/CausticRuinate',n:'Caustic Ruinate',g:'Shotgun',s:{corrosive:0.60,cd:0.40},sourceUpdate:'U45'},
   {id:'/M/CausticFortuity',n:'Caustic Fortuity',g:'Pistol',s:{corrosive:0.60,cc:0.40},sourceUpdate:'U45'},
   {id:'/M/CausticSpan',n:'Caustic Span',g:'Melee',s:{corrosive:0.60},sourceUpdate:'U45',note:'Melee range bonus is not part of DPS.'},
-  {id:'/M/CausticBloodlust',n:'Caustic Bloodlust',g:'Claws',s:{corrosive:0.60,fr:0.10},sourceUpdate:'U45',note:'Companion claw weapons are not currently in this weapon catalogue.'},
   {id:'/M/CausticSeverity',n:'Caustic Severity',g:'Archmelee',s:{corrosive:0.60,dmg:0.40},sourceUpdate:'U45'},
   {id:'/M/CausticBarillet',n:'Caustic Barillet',g:'Archgun',s:{corrosive:0.60},sourceUpdate:'U45',note:'Ammo bonus is not part of DPS.'},
   {id:'/M/SensateRounds',n:'Sensate Rounds',g:'Rifle',s:{tau:0.90},sourceUpdate:'U45'},
   {id:'/M/SensateShell',n:'Sensate Shell',g:'Shotgun',s:{tau:0.90},sourceUpdate:'U45'},
   {id:'/M/SensateShot',n:'Sensate Shot',g:'Pistol',s:{tau:0.90},sourceUpdate:'U45'},
   {id:'/M/SensateStrike',n:'Sensate Strike',g:'Melee',s:{tau:0.90},sourceUpdate:'U45'},
-  {id:'/M/SensateClaws',n:'Sensate Claws',g:'Claws',s:{tau:0.90},sourceUpdate:'U45',note:'Companion claw weapons are not currently in this weapon catalogue.'},
   {id:'/M/SensateEdge',n:'Sensate Edge',g:'Archmelee',s:{tau:1.20},sourceUpdate:'U45'},
   {id:'/M/SensateBarrel',n:'Sensate Barrel',g:'Archgun',s:{tau:1.20},sourceUpdate:'U45'}
 ];
@@ -1190,7 +1202,7 @@ const DEFAULT_BUFFS = [
   {id:'haste_mote',type:'ability',src:'Wisp',n:'Haste Mote',bucket:'fr',val:30,on:false,abilityStrengthScaled:true,desc:'Additive Fire Rate / Attack Speed bonus.',wiki:false},
   {id:'covenant',type:'ability',src:'Harrow',n:'Covenant',bucket:'ccFlat',val:50,on:false,abilityStrengthScaled:true,exclusiveGroup:'covenant',desc:'Flat final Critical Chance; Covenant bonus is ×4 on Weak Point hits (50% body / 200% Weak Point caps).',wiki:false},
   {id:'volt_shield',type:'ability',src:'Volt',n:'Electric Shield',bucket:'voltShield',val:100,on:false,desc:'+100% Crit Damage (flat mult) +50% non-combining Electricity hit.',wiki:true},
-  {id:'sonar',type:'ability',src:'Banshee',n:'Sonar Weakspot',bucket:'vuln',val:500,on:false,exclusiveGroup:'sonar',desc:'Weak Point-only damage multiplier; body shots do not receive Sonar vulnerability.',wiki:false},
+  {id:'sonar',type:'ability',src:'Banshee',n:'Sonar Weakspot (2x/3x/4x/5x)',bucket:'vuln',val:400,on:false,exclusiveGroup:'sonar',desc:'Weak Point-only Sonar multiplier. Value maps ranks 2x/3x/4x/5x to +100%/+200%/+300%/+400%; max rank is the default.',wiki:false},
   {id:'mol_prime',type:'ability',src:'Nova',n:'Molecular Prime',bucket:'vuln',val:100,on:false,desc:'Enemy takes double damage (+100% vulnerability).',wiki:false},
   {id:'wrathful',type:'ability',subsumable:true,src:'Kullervo',n:'Wrathful Advance',bucket:'ccFlat',val:100,nativeVal:200,on:false,abilityStrengthScaled:true,weaponClass:'Melee',desc:'Native +200% / subsumed +100% flat Melee Critical Chance, scaled by Ability Strength.',wiki:false},
   {id:'deathbringer',type:'ability',src:'Jade',n:'Deathbringer',bucket:'baseDmg',val:100,on:false,abilityStrengthScaled:true,desc:'Adds 100% Damage to weapons (max rank), additive to mods like Serration and scaled by Ability Strength.',wiki:false},
@@ -1299,41 +1311,60 @@ const state = {
   lastCalc: null
 };
 
+const ACTIVE_STATE_FIELDS = [
+  'wId','modeIdx','slots','arcaneId','exilusId','guncoMode','weakpoint',
+  'ocucorTendrils','ocucorRefill','evo2Idx','evo3Idx','evo4Idx','evo5Idx',
+  'enemyId','enemyLvl','steelPath','emeraldBonus','extraStrip','primerTypes',
+  'startStacksPct','fullBuffs','killRate','ammoReserve','ammoEffExtra',
+  'prePrimed','vigilante','quantize','q','cat','modSearch','chartMode','buffSubTab','buffSearch'
+];
+
+function captureActiveState(){
+  const active = {};
+  ACTIVE_STATE_FIELDS.forEach(k => { active[k] = deepClone(state[k]); });
+  return active;
+}
+
+function restoreActiveState(active){
+  if (!active || typeof active !== 'object' || Array.isArray(active)) return false;
+  let restored = false;
+  ACTIVE_STATE_FIELDS.forEach(k => {
+    if (active[k] !== undefined) { state[k] = deepClone(active[k]); restored = true; }
+  });
+  if (!restored) return false;
+  if (!W.some(w => w.id === state.wId)) state.wId = '/W/Ocucor';
+  if (!Array.isArray(state.slots)) state.slots = Array(8).fill(null);
+  state.slots = Array(8).fill(null).map((_, i) => typeof state.slots[i] === 'string' ? state.slots[i] : null);
+  const weapon = getWeapon(state.wId);
+  state.modeIdx = clamp(Math.round(Number(state.modeIdx) || 0), 0, weapon.a.length - 1);
+  return true;
+}
+
 function loadState(){
   try {
     const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return;
+    if (!raw) return false;
     const saved = JSON.parse(raw);
-    if (Array.isArray(saved.rivens)) state.rivens = saved.rivens;
-    if (Array.isArray(saved.compare)) state.compare = saved.compare;
+    const restoredActive = restoreActiveState(saved.activeBuild);
+    if (Array.isArray(saved.rivens)) state.rivens = saved.rivens.filter(isValidRivenRecord);
+    if (Array.isArray(saved.compare)) state.compare = saved.compare.filter(isValidCompareRecord);
     if (Number.isFinite(Number(saved.abilityStrengthPct))) state.abilityStrengthPct = clamp(Number(saved.abilityStrengthPct), 0, 1000);
     if (Array.isArray(saved.savedSets)) state.savedSets = saved.savedSets;
     if (Array.isArray(saved.savedWeapons)) state.savedWeapons = saved.savedWeapons;
-    if (Array.isArray(saved.buffs)) {
-      saved.buffs.forEach(sb => {
-        const existing = state.buffs.find(b => b.id === sb.id);
-        if (existing) {
-          existing.on = !!sb.on;
-          if (Number.isFinite(Number(sb.val))) existing.val = Number(sb.val);
-          if (sb.nativeVal !== undefined && Number.isFinite(Number(sb.nativeVal))) existing.nativeVal = Number(sb.nativeVal);
-          if (typeof sb.combine === 'boolean') existing.combine = sb.combine;
-          if (typeof sb.helminth === 'boolean') existing.helminth = sb.helminth;
-          if (Number.isFinite(Number(sb.hits))) existing.hits = Math.max(1, Math.round(Number(sb.hits)));
-        }
-        else if (sb.type === 'custom' || sb.custom) state.buffs.push(sb);
-      });
-    }
-    if (Array.isArray(saved.customBuffs)) {
-      saved.customBuffs.forEach(cb => { if (!state.buffs.find(b => b.id === cb.id)) state.buffs.push(cb); });
-    }
+    if (Array.isArray(saved.buffs)) importBuffRecords(saved.buffs);
+    if (Array.isArray(saved.customBuffs)) importBuffRecords(saved.customBuffs);
     normalizeHelminthFlags();
     if (saved.theme) document.documentElement.setAttribute('data-theme', saved.theme);
-  } catch (e) {}
+    return restoredActive;
+  } catch (e) {
+    return false;
+  }
 }
 function saveState(){
   try {
     const customBuffs = state.buffs.filter(b => b.custom || b.type === 'custom');
     localStorage.setItem(LS_KEY, JSON.stringify({
+      activeBuild: captureActiveState(),
       rivens: state.rivens,
       compare: state.compare,
       buffs: state.buffs,
@@ -1343,7 +1374,10 @@ function saveState(){
       savedWeapons: state.savedWeapons,
       theme: document.documentElement.getAttribute('data-theme') || ''
     }));
-  } catch (e) {}
+  } catch (e) {
+    console.error('State save failed:', e);
+    toast('Could not save locally; browser storage may be full.');
+  }
 }
 
 // Default starter build so graphs light up immediately
@@ -1367,7 +1401,10 @@ const WEAPON_BUILD_FIELDS = [
 
 function captureWeaponBuild(){
   const build = {};
-  WEAPON_BUILD_FIELDS.forEach(k => { build[k] = deepClone(state[k]); });
+  WEAPON_BUILD_FIELDS.forEach(k => {
+    if (k === 'rivens') build[k] = deepClone(state.rivens.filter(r => r && r.id && state.slots.includes('rv:' + r.id)));
+    else build[k] = deepClone(state[k]);
+  });
   return build;
 }
 
@@ -1378,24 +1415,17 @@ function restoreWeaponBuild(build){
     if (build[k] !== undefined) state[k] = deepClone(build[k]);
   });
   if (Array.isArray(build.slots)) {
-    state.slots = Array(8).fill(null).map((_, i) => build.slots[i] || null);
+    state.slots = Array(8).fill(null).map((_, i) => typeof build.slots[i] === 'string' ? build.slots[i] : null);
   }
   if (Array.isArray(build.rivens)) {
-    build.rivens.forEach(rv => {
-      if (!rv || !rv.id) return;
-      const idx = state.rivens.findIndex(r => r.id === rv.id);
+    build.rivens.filter(isValidRivenRecord).forEach(rv => {
+      const idx = state.rivens.findIndex(r => r && r.id === rv.id);
       if (idx >= 0) state.rivens[idx] = deepClone(rv);
-      else state.rivens.push(deepClone(rv));
     });
   }
   if (Array.isArray(build.buffs)) {
     state.buffs.forEach(b => { b.on = false; b.helminth = false; });
-    build.buffs.forEach(sb => {
-      if (!sb || !sb.id) return;
-      const existing = state.buffs.find(b => b.id === sb.id);
-      if (existing) Object.assign(existing, deepClone(sb));
-      else state.buffs.push(deepClone(sb));
-    });
+    importBuffRecords(build.buffs);
   }
   normalizeHelminthFlags();
 }
@@ -1423,7 +1453,7 @@ function findMod(id){ return allMods().find(m => m.id === id) || null; }
 function getModOrRiven(id){
   if (!id) return null;
   if (id.startsWith('rv:')) {
-    const rv = state.rivens.find(r => 'rv:'+r.id === id);
+    const rv = state.rivens.find(r => r && 'rv:'+r.id === id);
     return rv ? rivenToMod(rv) : null;
   }
   return findMod(id);
@@ -1657,8 +1687,8 @@ function computeBuildStats(snap, opts={}){
   const mods = (snap.slots || []).map(id => {
     if (!id) return null;
     if (id.startsWith('rv:')) {
-      const rv = snapRivens.find(r => 'rv:'+r.id === id && r.wId === w.id)
-        || state.rivens.find(r => 'rv:'+r.id === id && r.wId === w.id);
+      const rv = snapRivens.find(r => r && 'rv:'+r.id === id && r.wId === w.id)
+        || state.rivens.find(r => r && 'rv:'+r.id === id && r.wId === w.id);
       return rv ? rivenToMod(rv) : null;
     }
     const mod = findMod(id);
@@ -1701,7 +1731,7 @@ function computeBuildStats(snap, opts={}){
       case 'cascadia_overcharge': addS('cc', 3.0); break;
       case 'shotgun_chipflip': {
         const chipflipRamp = snap.fullBuffs !== false ? 1 : clamp(Number(snap.startStacksPct || 0) / 100, 0, 1);
-        const expectedPellets = lockMs ? baseMs : baseMs * (1 + (S.ms || 0) + (S.msRamp || 0) * (S.msStacks || 0) * chipflipRamp);
+        const expectedPellets = lockMs ? baseMs : (baseMs + (S.flatMs || 0)) * (1 + (S.ms || 0) + (S.msRamp || 0) * (S.msStacks || 0) * chipflipRamp);
         if (w.t === 'Shotgun' && expectedPellets >= 3) {
           if (snap.weakpoint) addS('cc', 1.5);
           else addS('cd', 1.5);
@@ -1865,7 +1895,7 @@ function computeBuildStats(snap, opts={}){
   const punctCap = 5 + Math.max(0, Number(S.punctStackBonus || 0));
 
   const viralMult = viralStacks >= 1 ? (1 + 0.75 + 0.25 * Math.min(10, viralStacks)) : 1;
-  const coldCD = coldStacks >= 1 ? (0.10 + 0.05 * Math.min(8, coldStacks - 1)) : 0; // wiki: +0.10x, then +0.05x per stack, max +0.50x (frozen doubling not modelled)
+  const coldCD = coldStacks >= 10 ? 1.0 : coldStacks >= 1 ? (0.10 + 0.05 * Math.min(8, coldStacks - 1)) : 0;
   const punctCC = Math.min(punctCap, punctStacks) * 0.05;
 
   const wpCCAdd = snap.weakpoint ? (S.wpcc || 0) : 0;
@@ -1892,7 +1922,7 @@ function computeBuildStats(snap, opts={}){
   // Fire Rate
   const frFinal = lockFr ? mode.sp : Math.max(0.1, mode.sp * (1 + (S.fr || 0)));
   // Reload & Magazine
-  const magBase = baseMag + (S.flatMag || 0);
+  const magBase = baseMag + (mode.ignoreMagMods ? 0 : (S.flatMag || 0));
   const magFinal = magBase > 0 ? Math.max(1, Math.round(magBase * (1 + (mode.ignoreMagMods ? 0 : (S.mag || 0))))) : 0;
   const relFinal = baseRl > 0 ? baseRl / Math.max(0.1, 1 + (S.rel || 0)) : 0;
   // Status Chance
@@ -1915,7 +1945,7 @@ function computeBuildStats(snap, opts={}){
   const hitDamagePerShot = hitDamagePerPellet * msFinal;
 
   // Sheet DPS (clean/direct)
-  const ammoEff = clamp(S.ammoEfficiency || 0, 0, 0.75);
+  const ammoEff = mode.ignoreAmmoEff ? 0 : clamp(S.ammoEfficiency || 0, 0, 0.75);
   const ammoPerShot = Math.max(0, Number(mode.ammoPerShot ?? w.ammoPerShot ?? (mode.isBeam ? 0.5 : 1)));
   const sheetBurst = hitDamagePerShot * frFinal;
   let sheetSus = sheetBurst;
@@ -1952,15 +1982,23 @@ function computeBuildStats(snap, opts={}){
 
 function addExpiringStacks(queue, amount, expiry, capValue){
   const n = Math.max(0, Number(amount) || 0);
-  if (n <= 1e-6) return;
+  if (n <= 1e-8) return;
   queue.push({exp:expiry, n});
   let excess = Math.max(0, queue.reduce((sum,x)=>sum+x.n,0) - capValue);
-  while (excess > 1e-6 && queue.length) {
+  while (excess > 1e-8 && queue.length) {
     const first = queue[0];
     const take = Math.min(first.n, excess);
     first.n -= take; excess -= take;
-    if (first.n <= 1e-6) queue.shift();
+    if (first.n <= 1e-8) queue.shift();
   }
+}
+
+function applyHeatProc(queue, t, statusDurMult, amount, dpsRaw){
+  const exp = t + 6 * statusDurMult;
+  const tickExp = t + 1 + 6 * statusDurMult;
+  const next = queue.map(x => x.exp > t + 1e-9 && x.n > 1e-8 ? {...x, exp, tickExp} : x);
+  next.push({exp, tickExp, n:amount, dpsRaw, start:t + 1});
+  return next;
 }
 
 // ============================================================================
@@ -1989,7 +2027,7 @@ function simulateBuild(snap){
   const steps = Math.round(T_MAX / dt);
   const w = getWeapon(snap.wId);
   const mode = w.a[snap.modeIdx] || w.a[0];
-  const initialCalc = computeBuildStats(snap,{rampFrac:1,activeStatusTypes:snap.prePrimed?3:undefined,heatActive:!!snap.prePrimed,heatStrip:snap.prePrimed?0.5:0});
+  const initialCalc = computeBuildStats(snap,{rampFrac:1,activeStatusTypes:snap.prePrimed?3+Math.max(0,Number(snap.primerTypes||0)):undefined,heatActive:!!snap.prePrimed,heatStrip:snap.prePrimed?0.5:0});
   const initialMagBase = initialCalc.mode.mag ?? w.mag;
   let magLeft = initialMagBase > 0 ? initialCalc.magFinal : 9999;
   let reloadTimer = 0;
@@ -2057,6 +2095,8 @@ function simulateBuild(snap){
   const burstWindowSteps = Math.max(1, Math.round(1 / dt));
   const burstRingDmg = [];
   const burstSeries = [{t:0,y:0}];
+  const instantWindowSteps = Math.max(1, Math.round(1 / dt));
+  const instantRingDmg = [];
   const initialEnemy = computeBuildStats(snap,{rampFrac:1,corrStacks,heatActive:heatStacks>0,heatStrip:0,coldStacks}).enemy;
   const armorSeries = [{t:0,remaining:Math.min(initialEnemy.rawArmor,2700)>0?initialEnemy.effArmor/Math.min(initialEnemy.rawArmor,2700)*100:0,dr:initialEnemy.dr*100}];
   let oneShotArcanePending = snap.fullBuffs !== false && (
@@ -2150,7 +2190,27 @@ function simulateBuild(snap){
           }
           continue;
         }
-        if (w.c==='Melee'||c.magFinal===0||ammoPerShot===0) {
+        if (c.magFinal===0 && !['Melee','Arch-Melee'].includes(w.c) && ammoPerShot>0) {
+          const seg=remaining;
+          const rate=Math.max(c.frFinal*ammoPerShot*(1-c.ammoEff),1e-9);
+          const requested=rate*seg;
+          const available=Number.isFinite(reserveLeft)?reserveLeft:Infinity;
+          const used=Math.min(available,requested);
+          const activeSeconds=used/rate;
+          shots+=c.frFinal*activeSeconds;
+          firingSeconds+=activeSeconds;
+          advanceBeamFire(activeSeconds);
+          if(Number.isFinite(reserveLeft)) reserveLeft=Math.max(0,reserveLeft-used);
+          remaining-=activeSeconds;
+          if(used<requested-1e-9){
+            advanceBeamIdle(remaining);
+            dryTime+=remaining;
+            if(dryAt===null) dryAt=t-remaining;
+            remaining=0;
+          }
+          continue;
+        }
+        if (['Melee','Arch-Melee'].includes(w.c)||ammoPerShot===0) {
           const seg=remaining;
           const segShots=c.frFinal*seg;
           shots+=segShots; firingSeconds+=seg;
@@ -2211,14 +2271,14 @@ function simulateBuild(snap){
       stepDmg+=directHit;
 
       // Toxic Lash is a separate Toxin hit based on the fully modded weapon hit.
-      // Its application hit inherits the weapon's single Faction multiplier; its Toxin DoT double-dips once more.
+      // Faction Damage applies to the weapon hit, the Extra Hit, and the Toxin ticks.
       if (c.toxicLashPct>0) {
         const lashPct=c.toxicLashPct*(w.c==='Melee'?2:1);
         const toxinResist=Number(c.enemy.damageResistances.toxin??1);
-        const lashDirect=pellets*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.viralMult*c.enemy.armorMult*toxinResist;
+        const lashDirect=pellets*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.viralMult*c.enemy.armorMult*toxinResist;
         totals.toxic_lash+=lashDirect;
         stepDmg+=lashDirect;
-        const lashDotRaw=0.50*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.statusDmgBucket*pellets;
+        const lashDotRaw=0.50*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.factionBucket*c.statusDmgBucket*(1+c.toxinModSum)*pellets;
         toxinTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:lashDotRaw,type:'toxin',bypassArmor:false});
         addStatusType('toxin',pellets,t+6*c.statusDurMult);
         if(c.statusFlatDmg>0){
@@ -2287,30 +2347,27 @@ function simulateBuild(snap){
       }
       if (c.shares.slash) {
         const pSlash=procs*c.shares.slash;
-        if (pSlash>0.001) slashTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:0.35*doTBaseRaw*pSlash,type:'slash',bypassArmor:true});
+        if (pSlash>1e-8) slashTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:0.35*doTBaseRaw*pSlash,type:'slash',bypassArmor:true});
       }
       if (c.shares.heat) {
         const pHeat=procs*c.shares.heat;
-        if (pHeat>0.001) {
-          const priorHeatN=heatQueue.reduce((sum,x)=>sum+x.n,0);
-          const priorHeatRaw=heatQueue.reduce((sum,x)=>sum+(x.dpsRaw||0),0);
-          const firstHeatTick=heatQueue.length?Math.min(...heatQueue.map(x=>Number(x.start)||t+1)):t+1;
+        if (pHeat>1e-8) {
           const addedHeatRaw=0.50*doTBaseRaw*(1+c.heatModSum)*pHeat;
-          heatQueue=[{exp:t+6*c.statusDurMult,tickExp:t+1+6*c.statusDurMult,n:priorHeatN+pHeat,dpsRaw:priorHeatRaw+addedHeatRaw,start:firstHeatTick}];
-          heatStacks=heatQueue[0].n;
+          heatQueue=applyHeatProc(heatQueue,t,c.statusDurMult,pHeat,addedHeatRaw);
+          heatStacks=heatQueue.reduce((sum,x)=>sum+(x.exp>t+1e-9?x.n:0),0);
         }
       }
       if (c.shares.toxin) {
         const pTox=procs*c.shares.toxin;
-        if (pTox>0.001) toxinTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:0.50*doTBaseRaw*(1+c.toxinModSum)*pTox,type:'toxin',bypassArmor:false});
+        if (pTox>1e-8) toxinTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:0.50*doTBaseRaw*(1+c.toxinModSum)*pTox,type:'toxin',bypassArmor:false});
       }
       if (c.shares.electricity) {
         const pElec=procs*c.shares.electricity;
-        if (pElec>0.001) elecTicks.push({start:t,exp:t+dotDuration,dpsRaw:0.50*doTBaseRaw*(1+c.elecModSum)*pElec,type:'electricity',bypassArmor:false});
+        if (pElec>1e-8) elecTicks.push({start:t,exp:t+dotDuration,dpsRaw:0.50*doTBaseRaw*(1+c.elecModSum)*pElec,type:'electricity',bypassArmor:false});
       }
       if (c.shares.gas) {
         const pGas=procs*c.shares.gas;
-        if (pGas>0.001) {
+        if (pGas>1e-8) {
           gasTicks.push({start:t,exp:t+dotDuration,n:pGas,dpsRaw:0.50*doTBaseRaw*pGas,type:'gas',bypassArmor:false});
           let gasTotal=gasTicks.reduce((sum,x)=>sum+x.n,0);
           while(gasTotal>10+1e-9&&gasTicks.length){
@@ -2322,7 +2379,7 @@ function simulateBuild(snap){
       }
       if (c.shares.blast) {
         const pBlast=procs*c.shares.blast;
-        if (pBlast>0.001) blastStacks.push({exp:t+1.5*c.statusDurMult,n:pBlast,dmg:(c.totalBase*c.baseDmgBucket)*c.weakpointAvgCrit*c.wpMult*c.factionBucket*c.factionBucket*c.statusDmgBucket});
+        if (pBlast>1e-8) blastStacks.push({exp:t+1.5*c.statusDurMult,n:pBlast,dmg:(c.totalBase*c.baseDmgBucket)*c.weakpointAvgCrit*c.wpMult*c.factionBucket*c.factionBucket*c.statusDmgBucket});
       }
     }
 
@@ -2363,7 +2420,8 @@ function simulateBuild(snap){
     cumDmg+=stepDmg;
     if(t<=2.0001)dmg2s+=stepDmg;
     if(t<=15.0001)dmg15s+=stepDmg;
-    if(Math.abs(t-15)<dt/2+1e-6)dmgAt15s=stepDmg/dt;
+    instantRingDmg.push(stepDmg);if(instantRingDmg.length>instantWindowSteps)instantRingDmg.shift();
+    if(Math.abs(t-15)<dt/2+1e-6)dmgAt15s=instantRingDmg.reduce((sum,x)=>sum+x,0)/(instantRingDmg.length*dt);
     if(t>T_MAX-steadyWindowSeconds)steadyWindowDmg+=stepDmg;
 
     ringDmg.push(stepDmg);if(ringDmg.length>rollingWindowSteps)ringDmg.shift();
@@ -2398,7 +2456,7 @@ function modMatchesWeapon(mod, w, mode){
 
 function compatMods(w, mode){
   const mods = allMods().filter(m => modMatchesWeapon(m, w, mode));
-  const rvMods = state.rivens.filter(r => r.wId === w.id).map(rivenToMod);
+  const rvMods = state.rivens.filter(r => r && r.wId === w.id).map(rivenToMod);
   return [...rvMods, ...mods].sort((a,b) => a.n.localeCompare(b.n));
 }
 
@@ -2454,10 +2512,10 @@ function renderLineChart(container, seriesList, opts={}){
   seriesList.forEach(s => {
     const points = (s.points || []).filter(p => Number.isFinite(p.t) && Number.isFinite(p.y));
     const d = points.map((p,i) => `${i===0?'M':'L'}${xMap(p.t).toFixed(1)},${yMap(p.y).toFixed(1)}`).join(' ');
-    if (d) paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    if (d) paths += `<path d="${d}" fill="none" stroke="${escapeApiText(s.color)}" stroke-width="2.2" stroke-linejoin="round"/>`;
   });
   const leg = seriesList.length > 1
-    ? `<div class="row no-grow" style="margin:6px 0 0;gap:10px;font-size:12px">${seriesList.map(s => `<span><i class="swatch" style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>`
+    ? `<div class="row no-grow" style="margin:6px 0 0;gap:10px;font-size:12px">${seriesList.map(s => `<span><i class="swatch" style="background:${escapeApiText(s.color)}"></i>${escapeApiText(s.name)}</span>`).join('')}</div>`
     : '';
   const aria = String(opts.ariaLabel || 'Simulation chart').replace(/[<>"&]/g,'');
   container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">
@@ -2471,9 +2529,9 @@ function renderLineChart(container, seriesList, opts={}){
     const t = clamp(((e.clientX - rect.left) / rect.width) * xMax, 0, xMax);
     const lines = seriesList.map(s => {
       const points = s.points || [];
-      if (!points.length) return `<div><b>${s.name}:</b> —</div>`;
+      if (!points.length) return `<div><b>${escapeApiText(s.name)}:</b> —</div>`;
       const p = points.reduce((best, cur) => Math.abs(cur.t - t) < Math.abs(best.t - t) ? cur : best, points[0]);
-      return `<div><i class="swatch" style="background:${s.color}"></i><b>${s.name}:</b> ${fmtY(p.y)}</div>`;
+      return `<div><i class="swatch" style="background:${escapeApiText(s.color)}"></i><b>${escapeApiText(s.name)}:</b> ${fmtY(p.y)}</div>`;
     }).join('');
     showTip(e, `<div><b>t = ${t.toFixed(2)}s</b></div>${lines}`);
   };
@@ -2512,9 +2570,9 @@ function renderGroupedBarChart(container, snaps){
     const cx = pad.l + i * gW + gW/2;
     const h2 = (s.sim.bur2 / maxY) * ch;
     const h120 = (s.sim.sus120 / maxY) * ch;
-    svg += `<rect x="${cx-bW-2}" y="${pad.t+ch-h2}" width="${bW}" height="${h2}" fill="var(--warn)" rx="2"><title>${s.name} (2s Burst): ${fx(s.sim.bur2)}</title></rect>`;
-    svg += `<rect x="${cx+2}" y="${pad.t+ch-h120}" width="${bW}" height="${h120}" fill="var(--acc)" rx="2"><title>${s.name} (120s Sus): ${fx(s.sim.sus120)}</title></rect>`;
-    svg += `<text x="${cx}" y="${H-26}" text-anchor="middle" font-size="11" fill="var(--ink)">${s.name.slice(0,14)}</text>`;
+    svg += `<rect x="${cx-bW-2}" y="${pad.t+ch-h2}" width="${bW}" height="${h2}" fill="var(--warn)" rx="2"><title>${escapeApiText(s.name)} (2s Burst): ${fx(s.sim.bur2)}</title></rect>`;
+    svg += `<rect x="${cx+2}" y="${pad.t+ch-h120}" width="${bW}" height="${h120}" fill="var(--acc)" rx="2"><title>${escapeApiText(s.name)} (120s Sus): ${fx(s.sim.sus120)}</title></rect>`;
+    svg += `<text x="${cx}" y="${H-26}" text-anchor="middle" font-size="11" fill="var(--ink)">${escapeApiText(s.name.slice(0,14))}</text>`;
     svg += `<text x="${cx}" y="${H-12}" text-anchor="middle" font-size="10" fill="var(--mute)">${fxShort(s.sim.bur2)} / ${fxShort(s.sim.sus120)}</text>`;
   });
   container.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>
@@ -2598,7 +2656,7 @@ function renderWeaponControls(){
       <div class="row tight" style="margin:0;align-items:center">
         <div><label class="lbl">Ocucor Tendrils (Sentient Surge): <b>${state.ocucorTendrils}</b> (+${state.ocucorTendrils*60}% CC/SC)</label>
         <input type="range" id="rngTendrils" min="0" max="4" step="1" value="${state.ocucorTendrils}"></div>
-        <label class="inline-check" style="flex:0 0 auto"><input type="checkbox" id="chkOcucorRefill" ${state.ocucorRefill?'checked':''}> Kill refill (+20% magazine)</label>
+        <label class="inline-check" style="flex:0 0 auto"><input type="checkbox" id="chkOcucorRefill" ${state.ocucorRefill?'checked':''}> Kill refill (+20% magazine; reserve unchanged)</label>
       </div>
     </div>`;
   }
@@ -2682,30 +2740,30 @@ function renderModSlots(){
   // Repair old/imported builds that contain the same mod or Riven more than once.
   const seen = new Set();
   state.slots = state.slots.map(id => {
-    if (!id) return null;
-    const compatible = id.startsWith('rv:')
-      ? state.rivens.some(r => 'rv:'+r.id === id && r.wId === w.id)
-      : modMatchesWeapon(findMod(id), w, mode);
-    if (!compatible || seen.has(id)) return null;
+    if (!id || seen.has(id)) return null;
     seen.add(id); return id;
   });
 
   $('modSlots').innerHTML = state.slots.map((id, i) => {
     const m = getModOrRiven(id);
+    const compatible = !id || (id.startsWith('rv:')
+      ? state.rivens.some(r => r && 'rv:'+r.id === id && r.wId === w.id)
+      : modMatchesWeapon(findMod(id), w, mode));
     const alreadyUsedElsewhere = new Set(state.slots.filter((x,j)=>x && j!==i));
-    const slotOpts = opts.filter(o => !alreadyUsedElsewhere.has(o.id) &&
+    const currentOption = m && !opts.some(o => o.id === id) ? [m] : [];
+    const slotOpts = [...currentOption, ...opts].filter(o => !alreadyUsedElsewhere.has(o.id) &&
       (modMatchesSearch(o,q) || o.id===id));
     return `<div class="slot">
       <b>${i+1}</b>
       <select data-slot="${i}" aria-label="Mod slot ${i+1}">
         <option value="">Empty</option>
-        ${slotOpts.map(o => `<option value="${escapeApiText(o.id)}" ${o.id===id?'selected':''}>${escapeApiText(o.n)}</option>`).join('')}
+        ${slotOpts.map(o => `<option value="${escapeApiText(o.id)}" ${o.id===id?'selected':''}>${escapeApiText(o.n)}${o.id===id && !compatible?' (incompatible)':''}</option>`).join('')}
       </select>
       <div class="slot-btns">
         <button class="ib" data-up="${i}" title="Move up">▲</button>
         <button class="ib" data-dn="${i}" title="Move down">▼</button>
       </div>
-      <small>${m ? modStatText(m) : ''}</small>
+      <small>${m ? `${escapeApiText(modStatText(m))}${m.note?` · ${escapeApiText(m.note)}`:''}` : ''}${id && !compatible ? ' · Incompatible with this mode; not scored' : ''}</small>
     </div>`;
   }).join('');
 
@@ -2715,7 +2773,7 @@ function renderModSlots(){
     else {
       searchResults.innerHTML = `<div class="note" style="margin:4px 0">${matchingMods.length} compatible mod${matchingMods.length === 1 ? '' : 's'} match “${escapeApiText(q)}”. Equip adds to the first empty slot.</div>` +
         (matchingMods.length ? matchingMods.map(o => `<div class="row tight" style="margin:3px 0;align-items:center">
-          <div style="flex:1"><b>${escapeApiText(o.n)}</b> <span class="tag">${escapeApiText(o.g)}</span><div class="note">${escapeApiText(modStatText(o))}</div></div>
+          <div style="flex:1"><b>${escapeApiText(o.n)}</b> <span class="tag">${escapeApiText(o.g)}</span><div class="note">${escapeApiText(modStatText(o))}${o.note?` · ${escapeApiText(o.note)}`:''}</div></div>
           <button class="act sm" data-mod-equip="${escapeApiText(o.id)}" ${state.slots.includes(o.id) ? 'disabled' : ''}>${state.slots.includes(o.id) ? 'Equipped' : 'Equip'}</button>
         </div>`).join('') : '<p class="note">No compatible mods match this search.</p>');
       searchResults.querySelectorAll('[data-mod-equip]').forEach(b => b.onclick = () => {
@@ -2797,7 +2855,7 @@ function recalculate(){
   $('resKPIs').innerHTML = `
     <div class="kpi k2"><div class="big">${fxShort(sim.bur2)}</div><div class="sub">2s Sim Burst DPS</div></div>
     <div class="kpi"><div class="big">${fxShort(sim.sus15)}</div><div class="sub">15s Average DPS</div></div>
-    <div class="kpi"><div class="big">${fxShort(sim.dpsAt15s)}</div><div class="sub">Instantaneous DPS at 15s</div></div>
+    <div class="kpi"><div class="big">${fxShort(sim.dpsAt15s)}</div><div class="sub">DPS at 15s (1s window)</div></div>
     <div class="kpi"><div class="big">${fxShort(sim.sus120)}</div><div class="sub">120s Average DPS</div></div>
     <div class="kpi k3"><div class="big">${fxShort(sim.steadyDps)}</div><div class="sub">Steady-state DPS (last ${sim.steadyWindowSeconds}s)</div></div>
     <div class="kpi k4"><div class="big">${fxShort(c.hitDamagePerShot)}</div><div class="sub">Avg Damage / Shot</div></div>
@@ -2877,6 +2935,7 @@ function recalculate(){
 
   renderNavBadges();
   renderTopStrip();
+  saveState();
 }
 
 // ============================================================================
@@ -2889,33 +2948,33 @@ function renderBuffsTab(){
   // Populate saved sets dropdown.
   const setSelect = $('selSavedSets');
   const selectedSet = setSelect.value;
-  setSelect.innerHTML = '<option value="">Load a set…</option>' + state.savedSets.map((s,i) => `<option value="${i}">${s.name}</option>`).join('');
+  setSelect.innerHTML = '<option value="">Load a set…</option>' + state.savedSets.map((s,i) => `<option value="${i}">${escapeApiText(s.name)}</option>`).join('');
   if (Array.from(setSelect.options).some(o => o.value === selectedSet)) setSelect.value = selectedSet;
   
   const list = state.buffs.filter(b => (state.buffSubTab === 'ability' ? (b.type === 'ability' || b.type === 'augment') : b.type === state.buffSubTab) &&
-    (!q || b.n.toLowerCase().includes(q) || b.src.toLowerCase().includes(q) || b.bucket.toLowerCase().includes(q)));
+    (!q || String(b.n || '').toLowerCase().includes(q) || String(b.src || '').toLowerCase().includes(q) || String(b.bucket || '').toLowerCase().includes(q)));
   $('customBuffFormWrap').hidden = state.buffSubTab !== 'custom';
   if ($('inpAbilityStrength')) $('inpAbilityStrength').value = state.abilityStrengthPct;
   $('buffGrid').innerHTML = list.map(b => `
     <div class="bcard ${b.on?'on':''}">
       <div class="bcard-top">
         <div>
-          <div class="bcard-title">${b.n} ${b.unsupported?'<span class="tag" style="border-color:var(--bad);color:var(--bad)">NOT SUPPORTED</span>':''} ${b.wiki?'<span class="tag wiki">VERIFY_WIKI</span>':''}</div>
-          <div class="bcard-meta"><span class="tag acc">${b.src}</span><span class="tag">${b.bucket}</span></div>
+          <div class="bcard-title">${escapeApiText(b.n)} ${b.unsupported?'<span class="tag" style="border-color:var(--bad);color:var(--bad)">NOT SUPPORTED</span>':''} ${b.wiki?'<span class="tag wiki">VERIFY_WIKI</span>':''}</div>
+          <div class="bcard-meta"><span class="tag acc">${escapeApiText(b.src)}</span><span class="tag">${escapeApiText(b.bucket)}</span></div>
         </div>
-        <label class="switch"><input type="checkbox" data-btog="${b.id}" ${b.on?'checked':''}> On</label>
+        <label class="switch"><input type="checkbox" data-btog="${escapeApiText(b.id)}" ${b.on?'checked':''}> On</label>
       </div>
-      <div class="note" style="margin:0">${b.desc||''}</div>
+      <div class="note" style="margin:0">${escapeApiText(b.desc || '')}</div>
       <div class="row tight" style="margin:2px 0 0;align-items:center">
         ${buffScalesWithStrength(b) ? `
           <div class="stat-box" style="flex:1"><div class="sl">Effective Value (auto from Strength)</div><div class="sv">${fx(buffBaseValue(b)*state.abilityStrengthPct/100,1)}${b.bucket==='cdFlat'?'×':'%'}</div></div>
         ` : `
-          <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${b.id}" value="${buffBaseValue(b)}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
+          <div><label class="lbl">${b.bucket==='cdFlat'?'Value (×)':'Value (%)'}</label><input type="number" data-bval="${escapeApiText(b.id)}" value="${buffBaseValue(b)}" step="${b.bucket==='cdFlat'?'0.05':'5'}"></div>
         `}
-        ${b.id==='aug_furious_javelin' ? `<div><label class="lbl">Enemy hits</label><input type="number" data-bhits="${b.id}" value="${b.hits||1}" min="1" step="1"></div>` : ''}
-        ${isSubsumableAbility(b) ? `<label class="inline-check" style="padding-top:14px" title="Use the Helminth-subsumed value (scales with Ability Strength)"><input type="checkbox" data-bhel="${b.id}" ${b.helminth?'checked':''}> 🧬 Helminth</label>` : ''}
-        ${b.bucket.startsWith('elem_') ? `<label class="inline-check" style="padding-top:14px"><input type="checkbox" data-bcomb="${b.id}" ${b.combine?'checked':''}> Combines</label>` : ''}
-        ${b.type==='custom' || b.custom ? `<button class="ib" data-bdel="${b.id}" title="Delete custom buff" style="margin-top:14px">✕</button>` : ''}
+        ${b.id==='aug_furious_javelin' ? `<div><label class="lbl">Enemy hits</label><input type="number" data-bhits="${escapeApiText(b.id)}" value="${b.hits||1}" min="1" step="1"></div>` : ''}
+        ${isSubsumableAbility(b) ? `<label class="inline-check" style="padding-top:14px" title="Use the Helminth-subsumed value (scales with Ability Strength)"><input type="checkbox" data-bhel="${escapeApiText(b.id)}" ${b.helminth?'checked':''}> 🧬 Helminth</label>` : ''}
+        ${String(b.bucket || '').startsWith('elem_') ? `<label class="inline-check" style="padding-top:14px"><input type="checkbox" data-bcomb="${escapeApiText(b.id)}" ${b.combine?'checked':''}> Combines</label>` : ''}
+        ${b.type==='custom' || b.custom ? `<button class="ib" data-bdel="${escapeApiText(b.id)}" title="Delete custom buff" style="margin-top:14px">✕</button>` : ''}
       </div>
     </div>
   `).join('') || '<p class="note">No entries match.</p>';
@@ -2959,43 +3018,66 @@ function renderRivenBuilder(){
   $('rvPosRows').innerHTML = [0,1,2].map(i => `
     <div class="row tight">
       <select id="rvPosStat${i}">${statOpts}</select>
-      <input type="number" id="rvPosVal${i}" step="0.1" placeholder="Value % (e.g. 140)">
+      <input type="number" id="rvPosVal${i}" step="0.1" placeholder="Value (%, m, or stacks)">
     </div>
   `).join('');
   $('rvNegStat').innerHTML = statOpts;
   $('rvWeapon').onchange = () => renderRivenBuilder();
   renderSavedRivens();
 }
+function equipRiven(rv){
+  if (!rv || !rv.id || !rv.wId) return;
+  state.wId = rv.wId;
+  state.modeIdx = 0;
+  state.evo2Idx = 0; state.evo3Idx = 0; state.evo4Idx = 0; state.evo5Idx = 0;
+  state.arcaneId = 'none'; state.exilusId = 'none';
+  state.slots = Array(8).fill(null);
+  state.slots[7] = 'rv:' + rv.id;
+  state.q = ''; state.cat = ''; state.modSearch = '';
+  if ($('wSearch')) $('wSearch').value = '';
+  if ($('modSearch')) $('modSearch').value = '';
+  saveState();
+  renderWeaponList(); renderWeaponControls(); renderModSlots(); recalculate(); switchTab('builder');
+}
+
 function renderSavedRivens(){
-  if (state.rivens.length === 0) {
+  const rivens = state.rivens.filter(r => r && typeof r === 'object');
+  if (rivens.length === 0) {
     $('savedRivensList').innerHTML = '<p class="note">No saved Rivens yet. Build one on the left and save it.</p>';
     return;
   }
-  $('savedRivensList').innerHTML = state.rivens.map(r => {
+  $('savedRivensList').innerHTML = rivens.map(r => {
     const w = getWeapon(r.wId);
     const statLabel = key => (ALL_STATS.find(([k]) => k === key) || [key, cap(key)])[1];
-    const posTxt = (r.pos||[]).map(p => `+${p.val}% ${statLabel(p.stat)}`).join(', ');
-    const negTxt = r.neg && r.neg.stat ? ` · -${Math.abs(r.neg.val)}% ${statLabel(r.neg.stat)}` : '';
+    const formatStat = (p, negative=false) => {
+      const value = Math.abs(Number(p.val) || 0);
+      const sign = negative ? '-' : '+';
+      const label = statLabel(p.stat);
+      if (p.stat === 'pt') return `${sign}${value}m ${label}`;
+      if (p.stat === 'punctStackBonus') return `${sign}${value} ${label}`;
+      return `${sign}${value}% ${label}`;
+    };
+    const posTxt = (Array.isArray(r.pos) ? r.pos : []).filter(p => p && p.stat).map(p => formatStat(p)).join(', ');
+    const negTxt = r.neg && r.neg.stat ? ` · ${formatStat(r.neg, true)}` : '';
     return `<div class="bcard" style="margin-bottom:8px">
       <div class="bcard-top">
-        <div><div class="bcard-title">${r.name} <span class="tag acc">${w.n}</span> <span class="tag">Dispo ${Number(r.dispo||1.2).toFixed(2)}</span></div>
-        <div class="note" style="margin:2px 0 0">${posTxt}${negTxt}</div></div>
+        <div><div class="bcard-title">${escapeApiText(r.name)} <span class="tag acc">${escapeApiText(w.n)}</span> <span class="tag">Dispo ${Number(r.dispo||1.2).toFixed(2)}</span></div>
+        <div class="note" style="margin:2px 0 0">${escapeApiText(posTxt + negTxt)}</div></div>
         <div class="row no-grow" style="margin:0;gap:4px">
-          <button class="act sm" data-rveq="${r.id}">Equip</button>
-          <button class="ib" data-rvdel="${r.id}">✕</button>
+          <button class="act sm" data-rveq="${escapeApiText(r.id)}">Equip</button>
+          <button class="ib" data-rvdel="${escapeApiText(r.id)}">✕</button>
         </div>
       </div>
     </div>`;
   }).join('');
   $('savedRivensList').querySelectorAll('[data-rveq]').forEach(b => b.onclick = () => {
-    const r = state.rivens.find(x => x.id === b.dataset.rveq);
+    const r = state.rivens.find(x => x && x.id === b.dataset.rveq);
     if (!r) return;
-    state.wId = r.wId; state.slots[7] = 'rv:' + r.id;
-    renderWeaponList(); renderWeaponControls(); renderModSlots(); recalculate(); switchTab('builder');
+    equipRiven(r);
     toast(`Equipped ${r.name} in Slot 8`);
   });
   $('savedRivensList').querySelectorAll('[data-rvdel]').forEach(b => b.onclick = () => {
-    state.rivens = state.rivens.filter(x => x.id !== b.dataset.rvdel);
+    state.rivens = state.rivens.filter(x => x && x.id !== b.dataset.rvdel);
     state.slots = state.slots.map(s => s === 'rv:'+b.dataset.rvdel ? null : s);
     saveState(); renderSavedRivens(); renderModSlots(); recalculate(); renderNavBadges();
   });
@@ -3065,16 +3147,16 @@ function renderCompareTab(){
     <thead><tr><th>Show</th><th>Build Name</th><th>Weapon / Mode</th><th class="n">Armor DR</th><th class="n">Buffs</th><th class="n">2s Burst</th><th class="n">120s Sus</th><th class="n">Avg Shot</th><th>Elements</th><th></th></tr></thead>
     <tbody>
       ${state.compare.map(c => `<tr>
-        <td><input type="checkbox" data-cvis="${c.id}" ${c.visible?'checked':''}> <i class="swatch" style="background:${c.color}"></i></td>
-        <td><input type="text" data-cren="${c.id}" value="${c.name}" style="width:140px;padding:3px 6px"></td>
-        <td>${c.summary.weapon}<div class="note" style="margin:0">${c.summary.mode}</div></td>
+        <td><input type="checkbox" data-cvis="${escapeApiText(c.id)}" ${c.visible?'checked':''}> <i class="swatch" style="background:${escapeApiText(c.color)}"></i></td>
+        <td><input type="text" data-cren="${escapeApiText(c.id)}" value="${escapeApiText(c.name)}" style="width:140px;padding:3px 6px"></td>
+        <td>${escapeApiText(c.summary.weapon)}<div class="note" style="margin:0">${escapeApiText(c.summary.mode)}</div></td>
         <td class="n">${fx(c.summary.dr*100,1)}%</td>
-        <td class="n">${c.summary.buffsOn}</td>
+        <td class="n">${fx(Number(c.summary.buffsOn) || 0, 0)}</td>
         <td class="n"><b>${fxShort(c.sim.bur2)}</b></td>
         <td class="n"><b>${fxShort(c.sim.sus120)}</b></td>
         <td class="n">${fxShort(c.summary.avgShot)}<div class="note">CC ${fx(c.summary.cc*100,1)}% · CD ${fx(c.summary.cd,2)}× · SC ${fx(c.summary.sc*100,1)}%</div></td>
-        <td style="font-size:11.5px;color:var(--mute)">${c.summary.chain}</td>
-        <td><button class="ib" data-cdel="${c.id}" title="Delete">✕</button></td>
+        <td style="font-size:11.5px;color:var(--mute)">${escapeApiText(c.summary.chain)}</td>
+        <td><button class="ib" data-cdel="${escapeApiText(c.id)}" title="Delete">✕</button></td>
       </tr>`).join('')}
     </tbody>
   </table>`;
@@ -3229,16 +3311,29 @@ function apiUpgradeValue(entry){
 }
 function apiUpgradeStatKey(entry){
   const phrase = [entry.tag,entry.prefixTag,entry.suffixTag,entry.name,entry.upgradeType,entry.type,entry.damageType].filter(Boolean).join(' ').toLowerCase().replace(/[_-]+/g,' ');
+  if (/tau.*(damage|element)|(damage|element).*tau/.test(phrase)) return 'tau';
+  const faction = phrase.match(/(grineer|corpus|infested|orokin|sentients?|murmur|techrot|scaldra)/);
+  if (faction && /(damage|dmg)/.test(phrase)) {
+    const names = {grineer:'Grineer',corpus:'Corpus',infested:'Infested',orokin:'Orokin',sentient:'Sentient',sentients:'Sentient',murmur:'Murmur',techrot:'Techrot',scaldra:'Scaldra'};
+    return `fac_${names[faction[1]]}`;
+  }
   const rules = [
-    [/tau.*(damage|element)|(damage|element).*tau|sentient.*damage|damage.*sentient/,'tau'],
-    [/corrosive/,'corrosive'],[/critical.*chance|crit.*chance/,'cc'],[/critical.*damage|crit.*damage/,'cd'],
+    [/weak ?point.*(critical|crit).*chance|(critical|crit).*chance.*weak ?point/,'wpcc'],
+    [/puncture.*stack.*cap|stack.*cap.*puncture/,'punctStackBonus'],
+    [/punch ?through/,'pt'],[/ammo ?efficiency/,'ammoEfficiency'],
+    [/holster.*reload|reload.*holster/,'holsterReload'],
+    [/reload.*(speed|time)|reload/,'rel'],[/magazine.*(capacity|size)|mag.*capacity/,'mag'],
+    [/critical.*chance|crit.*chance/,'cc'],[/critical.*damage|crit.*damage/,'cd'],
     [/multishot/,'ms'],[/status.*chance/,'sc'],[/status.*duration/,'sd'],[/status.*damage/,'stdmg'],
     [/weak ?point.*damage|headshot.*damage/,'wpd'],[/fire ?rate|attack ?speed/,'fr'],
-    [/weapon.*damage|base.*damage|damage.*weapon/,'dmg'],
     [/heat.*damage|damage.*heat/,'heat'],[/cold.*damage|damage.*cold/,'cold'],
     [/electricity.*damage|electric.*damage|damage.*electric/,'electricity'],
     [/toxin.*damage|damage.*toxin/,'toxin'],[/impact.*damage|damage.*impact/,'impact'],
-    [/puncture.*damage|damage.*puncture/,'puncture'],[/slash.*damage|damage.*slash/,'slash']
+    [/puncture.*damage|damage.*puncture/,'puncture'],[/slash.*damage|damage.*slash/,'slash'],
+    [/blast.*damage|damage.*blast/,'blast'],[/radiation.*damage|damage.*radiation/,'radiation'],
+    [/gas.*damage|damage.*gas/,'gas'],[/magnetic.*damage|damage.*magnetic/,'magnetic'],
+    [/viral.*damage|damage.*viral/,'viral'],[/corrosive.*damage|damage.*corrosive/,'corrosive'],
+    [/weapon.*damage|base.*damage|damage.*weapon/,'dmg']
   ];
   return rules.find(([re])=>re.test(phrase))?.[1] || null;
 }
@@ -3253,8 +3348,14 @@ function apiUpgradeToMod(record){
     const raw = apiUpgradeValue(entry);
     if (!key || raw === null) continue;
     // Export values are commonly fractions (0.9); some exports represent the same value as 90.
-    const value = Math.abs(raw) > 5 ? raw / 100 : raw;
-    stats[key] = (stats[key] || 0) + value;
+    const value = key === 'pt' || key === 'punctStackBonus' ? raw : Math.abs(raw) > 5 ? raw / 100 : raw;
+    if (key.startsWith('fac_')) {
+      const faction = key.slice(4);
+      stats.fac = stats.fac || {};
+      stats.fac[faction] = (stats.fac[faction] || 0) + value;
+    } else {
+      stats[key] = (stats[key] || 0) + value;
+    }
   }
   if (!Object.keys(stats).length) return null;
   return {id:'/API/'+slugApiName(name), n:name, g:group, s:stats, sourceUpdate:'Public Export'};
@@ -3351,7 +3452,14 @@ function downloadJSON(obj, filename){
 function handleImportFile(inputEl, cb){
   const f = inputEl.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { try { cb(JSON.parse(r.result)); } catch (e) { toast('Invalid JSON file'); } inputEl.value = ''; };
+  r.onload = () => {
+    let data;
+    try { data = JSON.parse(r.result); }
+    catch (e) { toast('Invalid JSON file'); inputEl.value = ''; return; }
+    try { cb(data); }
+    catch (e) { console.error('Import failed:', e); toast('Import failed; check the file structure.'); }
+    inputEl.value = '';
+  };
   r.readAsText(f);
 }
 
@@ -3379,7 +3487,19 @@ $('selArcane').onchange = e => {
 };
 $('selExilus').onchange = e => { state.exilusId = e.target.value; recalculate(); };
 $('chkWeakpoint').onchange = e => { state.weakpoint = e.target.checked; recalculate(); };
-$('inpAbilityStrength').oninput = e => { state.abilityStrengthPct = clamp(Number(e.target.value)||0,0,1000); saveState(); renderBuffsTab(); recalculate(); };
+$('inpAbilityStrength').oninput = e => {
+  if (e.target.value === '') return;
+  const value = Number(e.target.value);
+  if (!Number.isFinite(value)) return;
+  state.abilityStrengthPct = clamp(value, 0, 1000);
+  recalculate();
+};
+$('inpAbilityStrength').onchange = e => {
+  const value = clamp(Number(e.target.value)||0, 0, 1000);
+  state.abilityStrengthPct = value;
+  e.target.value = value;
+  saveState(); renderBuffsTab(); recalculate();
+};
 
 $('btnClearMods').onclick = () => { state.slots = Array(8).fill(null); renderModSlots(); recalculate(); };
 
@@ -3387,7 +3507,12 @@ $('selEnemy').onchange = e => { state.enemyId = e.target.value; recalculate(); }
 $('inpEnemyLvl').oninput = e => { state.enemyLvl = +e.target.value; recalculate(); };
 $('chkSteelPath').onchange = e => { state.steelPath = e.target.checked; recalculate(); };
 $('selEmerald').onchange = e => { state.emeraldBonus = +e.target.value; recalculate(); };
-$('inpExtraStrip').oninput = e => { state.extraStrip = +e.target.value; recalculate(); };
+$('inpExtraStrip').oninput = e => {
+  const value = Number(e.target.value);
+  state.extraStrip = clamp(Number.isFinite(value) ? value : 0, 0, 100);
+  recalculate();
+};
+$('inpExtraStrip').onchange = e => { e.target.value = state.extraStrip; saveState(); recalculate(); };
 $('inpPrimerTypes').oninput = e => { state.primerTypes = +e.target.value; $('lblPrimerTypes').textContent = state.primerTypes; recalculate(); };
 $('inpStartStacks').oninput = e => { state.startStacksPct = +e.target.value; $('lblStartStacks').textContent = state.startStacksPct; recalculate(); };
 $('inpAmmoReserve').oninput = e => { state.ammoReserve = Math.max(0, Number(e.target.value) || 0); recalculate(); };
@@ -3408,7 +3533,7 @@ $('buffSubTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
   renderBuffsTab();
 });
 $('buffSearch').oninput = e => { state.buffSearch = e.target.value; renderBuffsTab(); };
-$('btnDisableAllBuffs').onclick = () => { state.buffs.forEach(b => b.on = false); renderBuffsTab(); recalculate(); };
+$('btnDisableAllBuffs').onclick = () => { state.buffs.forEach(b => b.on = false); saveState(); renderBuffsTab(); recalculate(); };
 
 $('btnSaveWeapon').onclick = () => {
   const w = getWeapon(state.wId);
@@ -3515,23 +3640,49 @@ $('btnSaveEquipRiven').onclick = () => {
   const rv = readRivenForm();
   if (rv.pos.length === 0) { toast('Add at least 1 positive stat'); return; }
   if (!rivenStatsAreUnique(rv)) { toast('A Riven cannot contain the same stat twice.'); return; }
-  state.rivens.push(rv); state.wId = rv.wId; state.slots[7] = 'rv:' + rv.id;
-  saveState(); renderWeaponList(); renderWeaponControls(); renderModSlots(); recalculate(); switchTab('builder');
+  state.rivens.push(rv); equipRiven(rv);
   toast('Saved & equipped Riven in Slot 8');
 };
 function importBuffRecords(records){
   if (!Array.isArray(records)) return;
   records.forEach(sb => {
-    if (!sb || !sb.id) return;
+    if (!sb || typeof sb !== 'object' || sb.id === undefined || sb.id === null) return;
     const existing = state.buffs.find(b => b.id === sb.id);
-    if (existing) Object.assign(existing, deepClone(sb));
-    else state.buffs.push(deepClone(sb));
+    const base = existing || {};
+    const clean = deepClone(sb);
+    clean.id = String(clean.id);
+    clean.n = String(clean.n ?? base.n ?? 'Custom buff');
+    clean.src = String(clean.src ?? base.src ?? 'Custom');
+    clean.bucket = String(clean.bucket ?? base.bucket ?? 'baseDmg');
+    clean.desc = String(clean.desc ?? base.desc ?? '');
+    clean.type = String(clean.type ?? base.type ?? 'custom');
+    clean.val = clean.val !== undefined && Number.isFinite(Number(clean.val)) ? Number(clean.val) : (base.val || 0);
+    if (clean.nativeVal !== undefined) clean.nativeVal = Number.isFinite(Number(clean.nativeVal)) ? Number(clean.nativeVal) : base.nativeVal;
+    if (clean.hits !== undefined) clean.hits = Math.max(1, Math.round(Number(clean.hits) || 1));
+    clean.on = clean.on !== undefined ? !!clean.on : !!base.on;
+    clean.helminth = clean.helminth !== undefined ? !!clean.helminth : !!base.helminth;
+    clean.combine = clean.combine !== undefined ? !!clean.combine : !!base.combine;
+    if (existing) Object.assign(existing, clean);
+    else state.buffs.push(clean);
   });
   normalizeHelminthFlags();
 }
+function isValidRivenRecord(r){
+  if (!r || typeof r !== 'object' || typeof r.id !== 'string' || typeof r.wId !== 'string') return false;
+  if (!W.some(w => w.id === r.wId) || !Array.isArray(r.pos)) return false;
+  const validStat = p => p && typeof p === 'object' && typeof p.stat === 'string' && Number.isFinite(Number(p.val));
+  return r.pos.every(validStat) && (!r.neg || validStat(r.neg));
+}
+
+function isValidCompareRecord(c){
+  return c && typeof c === 'object' && typeof c.id === 'string' && typeof c.name === 'string' &&
+    c.summary && typeof c.summary === 'object' && c.sim && typeof c.sim === 'object' && Array.isArray(c.sim.series) &&
+    c.sim.series.every(p => p && typeof p === 'object' && Number.isFinite(Number(p.t)) && Number.isFinite(Number(p.dps)));
+}
+
 function pruneDanglingRivenSlots(){
-  const valid = new Set(state.rivens.map(r => 'rv:' + r.id));
-  const prune = slots => Array.isArray(slots) ? slots.map(id => id && id.startsWith('rv:') && !valid.has(id) ? null : id) : slots;
+  const valid = new Set(state.rivens.filter(r => r && r.id).map(r => 'rv:' + r.id));
+  const prune = slots => Array.isArray(slots) ? slots.map(id => typeof id !== 'string' ? null : id.startsWith('rv:') && !valid.has(id) ? null : id) : slots;
   state.slots = prune(state.slots);
   state.savedWeapons.forEach(saved => {
     if (saved && saved.build) saved.build.slots = prune(saved.build.slots);
@@ -3541,7 +3692,11 @@ function pruneDanglingRivenSlots(){
 $('btnExportRivens').onclick = () => downloadJSON(state.rivens, 'saved_rivens.json');
 $('btnImportRivens').onclick = () => $('fileImportRivens').click();
 $('fileImportRivens').onchange = e => handleImportFile(e.target, data => {
-  if (Array.isArray(data)) { state.rivens = data; pruneDanglingRivenSlots(); saveState(); renderSavedRivens(); renderModSlots(); renderNavBadges(); toast('Imported Rivens'); }
+  if (!Array.isArray(data)) { toast('Invalid Riven import'); return; }
+  const imported = data.filter(isValidRivenRecord);
+  state.rivens = imported;
+  pruneDanglingRivenSlots(); saveState(); renderSavedRivens(); renderModSlots(); renderNavBadges(); recalculate();
+  toast(`Imported ${imported.length} Riven(s)${imported.length !== data.length ? ` · ${data.length - imported.length} invalid skipped` : ''}`);
 });
 
 $('btnQuickCompare').onclick = addCompareSnapshot;
@@ -3550,7 +3705,11 @@ $('btnClearCompare').onclick = () => { state.compare = []; saveState(); renderNa
 $('btnExportCompare').onclick = () => downloadJSON(state.compare, 'warframe_compare.json');
 $('btnImportCompare').onclick = () => $('fileImportCompare').click();
 $('fileImportCompare').onchange = e => handleImportFile(e.target, data => {
-  if (Array.isArray(data)) { state.compare = data; saveState(); renderNavBadges(); renderCompareTab(); toast('Imported Compare snapshots'); }
+  if (!Array.isArray(data)) { toast('Invalid Compare import'); return; }
+  const imported = data.filter(isValidCompareRecord);
+  state.compare = imported;
+  saveState(); renderNavBadges(); renderCompareTab();
+  toast(`Imported ${imported.length} Compare snapshot(s)${imported.length !== data.length ? ` · ${data.length - imported.length} invalid skipped` : ''}`);
 });
 
 
@@ -3566,21 +3725,19 @@ $('btnExportAll').onclick = () => downloadJSON({
 $('btnImportAll').onclick = () => $('fileImportAll').click();
 $('fileImportAll').onchange = e => handleImportFile(e.target, data => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) { toast('Invalid backup JSON'); return; }
-  if (Array.isArray(data.rivens)) state.rivens = data.rivens;
-  if (Array.isArray(data.compare)) state.compare = data.compare;
-  if (Array.isArray(data.savedWeapons)) state.savedWeapons = data.savedWeapons;
-  if (Array.isArray(data.savedSets)) state.savedSets = data.savedSets;
+  if (Array.isArray(data.rivens)) state.rivens = data.rivens.filter(isValidRivenRecord);
+  if (Array.isArray(data.compare)) state.compare = data.compare.filter(isValidCompareRecord);
+  if (Array.isArray(data.savedWeapons)) state.savedWeapons = data.savedWeapons.filter(s => s && typeof s === 'object' && s.build && typeof s.build === 'object');
+  if (Array.isArray(data.savedSets)) state.savedSets = data.savedSets.filter(s => s && typeof s === 'object' && typeof s.name === 'string');
   if (Number.isFinite(Number(data.abilityStrengthPct))) state.abilityStrengthPct = clamp(Number(data.abilityStrengthPct), 0, 1000);
   importBuffRecords(data.buffs);
   importBuffRecords(data.customBuffs);
   pruneDanglingRivenSlots();
-  saveState(); renderNavBadges(); renderSavedRivens(); renderSavedWeapons(); renderBuffsTab(); renderEnemyControls(); renderCompareTab(); recalculate(); toast('Backup imported');
+  saveState(); renderNavBadges(); renderSavedRivens(); renderSavedWeapons(); renderWeaponControls(); renderModSlots(); renderBuffsTab(); renderEnemyControls(); renderCompareTab(); recalculate(); toast('Backup imported');
 });
 
 // ============================================================================
-// SCREENSHOT MOD IMPORT (Offline OCR via Tesseract.js)
-// ============================================================================
-// SCREENSHOT MOD IMPORT (Offline OCR via Tesseract.js)
+// SCREENSHOT MOD IMPORT (Tesseract.js; first use may download English data)
 // ============================================================================
 let ocrWorker = null;
 
@@ -3634,6 +3791,8 @@ async function processScreenshotForMods(imageFile){
   const mode = w.a[state.modeIdx] || w.a[0];
   const compatibleMods = compatMods(w, mode).filter(m => !m.isRiven);
   const eligibleArcanes = eligibleWeaponArcanes(w).filter(a => a.id !== 'none');
+  const eligibleExilus = EXILUS.filter(e => e.id !== 'none' && (!e.types || e.types.includes(w.c)));
+  let previousApiStatus = $('apiStatus').textContent;
   
   try {
     $('apiStatus').textContent = 'OCR: Reading image...';
@@ -3661,8 +3820,7 @@ async function processScreenshotForMods(imageFile){
     }
     
     // Match exilus.
-    for (const e of EXILUS) {
-      if (e.id === 'none') continue;
+    for (const e of eligibleExilus) {
       const base = e.n.split(' (')[0];
       const match = tryMatchName(remaining, base);
       if (match !== false) { remaining = match.text; foundExilus.push(e); }
@@ -3670,13 +3828,17 @@ async function processScreenshotForMods(imageFile){
     
     if (foundMods.length === 0 && foundArcanes.length === 0 && foundExilus.length === 0) {
       toast('No mods detected. Try a clearer screenshot of the mod selection screen.');
-      $('apiStatus').textContent = 'Public Export: offline catalogue';
+      $('apiStatus').textContent = previousApiStatus;
       return;
     }
     
     const orderedMods = [...foundMods].sort((a,b) => a.index - b.index).map(entry => entry.mod);
-    const newSlots = Array(8).fill(null);
-    orderedMods.slice(0, 8).forEach((mod, i) => { newSlots[i] = mod.id; });
+    const newSlots = Array(8).fill(null).map((_, i) => state.slots[i] || null);
+    orderedMods.forEach(mod => {
+      if (newSlots.includes(mod.id)) return;
+      const slot = newSlots.indexOf(null);
+      if (slot >= 0) newSlots[slot] = mod.id;
+    });
     state.slots = newSlots;
     if (foundArcanes.length > 0) state.arcaneId = foundArcanes[0].id;
     if (foundExilus.length > 0) state.exilusId = foundExilus[0].id;
@@ -3695,7 +3857,7 @@ async function processScreenshotForMods(imageFile){
   } catch (err) {
     console.error('OCR error:', err);
     toast('OCR failed: ' + err.message);
-    $('apiStatus').textContent = 'Public Export: offline catalogue';
+    $('apiStatus').textContent = previousApiStatus;
   }
 }
 
@@ -3708,7 +3870,7 @@ $('fileScreenshotImport').onchange = e => {
 };
 
 // ============================================================================
-// RIVEN STATS IMPORT (Offline OCR)
+// RIVEN STATS IMPORT (Tesseract.js; first use may download English data)
 // ============================================================================
 const RIVEN_STAT_MAP = {
   'damage':'dmg','dmg':'dmg','multishot':'ms','criticalchance':'cc','critchance':'cc',
@@ -3725,11 +3887,11 @@ const RIVEN_STAT_MAP = {
   'ammoefficiency':'ammoEfficiency','punchthrough':'pt','punchthroughdamage':'pt',
   'heavyattackdamage':'heavyAttackDmg','heavyattackwindupspeed':'heavyAttackWindup',
   'parryangle':'parryAngle','slamdamage':'slamDmg',
-  'damagevsgrineer':'fac_Grineer','grineerdamage':'fac_Grineer','dmgvsgrineer':'fac_Grineer',
-  'damagevscorpus':'fac_Corpus','corpusdamage':'fac_Corpus','dmgvscorpus':'fac_Corpus',
-  'damagevsinfested':'fac_Infested','infesteddamage':'fac_Infested','dmgvsinfested':'fac_Infested',
-  'damagevsorokin':'fac_Orokin','orokindamage':'fac_Orokin','dmgvsorokin':'fac_Orokin',
-  'damagevssentient':'fac_Sentient','sentientdamage':'fac_Sentient','dmgvssentient':'fac_Sentient',
+  'damagevsgrineer':'fac_Grineer','damagetogrineer':'fac_Grineer','grineerdamage':'fac_Grineer','dmgvsgrineer':'fac_Grineer',
+  'damagevscorpus':'fac_Corpus','damagetocorpus':'fac_Corpus','corpusdamage':'fac_Corpus','dmgvscorpus':'fac_Corpus',
+  'damagevsinfested':'fac_Infested','damagetoinfested':'fac_Infested','infesteddamage':'fac_Infested','dmgvsinfested':'fac_Infested',
+  'damagevsorokin':'fac_Orokin','damagetoorokin':'fac_Orokin','orokindamage':'fac_Orokin','dmgvsorokin':'fac_Orokin',
+  'damagevssentient':'fac_Sentient','damagetosentient':'fac_Sentient','damagevsmurmur':'fac_Murmur','dmgvsmurmur':'fac_Murmur','murmurdamage':'fac_Murmur','damagetomurmur':'fac_Murmur','sentientdamage':'fac_Sentient','dmgvssentient':'fac_Sentient',
   'damagetotechrot':'fac_Techrot','techrotdamage':'fac_Techrot',
   'damagetoscaldra':'fac_Scaldra','scaldradamage':'fac_Scaldra'
 };
@@ -3757,7 +3919,7 @@ function parseRivenStatsFromText(text){
     const val = parseFloat(valStr);
     if (isNaN(val)) continue;
     const statKey = lookupRivenStat(statName);
-    if (!statKey || (!unit && statKey !== 'pt')) continue;
+    if (!statKey || (!unit && statKey !== 'pt' && statKey !== 'punctStackBonus')) continue;
     if (val < 0 || valStr.startsWith('-')) {
       if (!neg) neg = {stat: statKey, val: Math.abs(val)};
     } else if (pos.length < 3 && !pos.some(p => p.stat === statKey)) {
@@ -3768,6 +3930,7 @@ function parseRivenStatsFromText(text){
 }
 
 async function processRivenScreenshot(imageFile){
+  let previousApiStatus = $('apiStatus').textContent;
   try {
     $('apiStatus').textContent = 'OCR: Reading riven screenshot...';
     const worker = await getOCRWorker();
@@ -3775,7 +3938,7 @@ async function processRivenScreenshot(imageFile){
     const { pos, neg } = parseRivenStatsFromText(text);
     if (pos.length === 0 && !neg) {
       toast('No riven stats detected. Try a clearer screenshot of the riven stats panel.');
-      $('apiStatus').textContent = 'Public Export: offline catalogue';
+      $('apiStatus').textContent = previousApiStatus;
       return;
     }
     for (let i = 0; i < 3; i++) {
@@ -3790,7 +3953,7 @@ async function processRivenScreenshot(imageFile){
   } catch (err) {
     console.error('OCR error:', err);
     toast('OCR failed: ' + err.message);
-    $('apiStatus').textContent = 'Public Export: offline catalogue';
+    $('apiStatus').textContent = previousApiStatus;
   }
 }
 
@@ -3802,9 +3965,9 @@ $('fileRivenScreenshot').onchange = e => {
 };
 
 // Boot
-loadState();
+const hasSavedActiveBuild = loadState();
 loadCachedApiMods();
-seedDefaultBuild();
+if (!hasSavedActiveBuild) seedDefaultBuild();
 renderCatChips();
 renderWeaponList();
 renderWeaponControls();
