@@ -350,7 +350,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         </details>
       </section>
       <section class="p" id="patchNotes">
-        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.4 · 28 Dec 2026</span></div>
+        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.5 · 28 Dec 2026</span></div>
         <p class="note">Calculation and simulator changes made in this revision. The notes distinguish implemented mechanics from explicitly stated model assumptions.</p>
         <p class="note"><b>Game-version reference:</b> checked against PC Update 45: Tau and Hotfix 45.0.5 + 5.1 (17 Dec 2026). Relevant official notes: <a href="https://www.warframe.com/en/patch-notes/pc/45-0-4" target="_blank" rel="noopener">Hotfix 45.0.4</a> (status-recursion revert and Shotgun Chipflip rework), <a href="https://www.warframe.com/en/patch-notes/pc/45-0-5" target="_blank" rel="noopener">Hotfix 45.0.5 + 5.1</a>, and <a href="https://www.warframe.com/en/patch-notes/psn/36-0-0" target="_blank" rel="noopener">Update 36: Jade Shadows</a> (enemy armor model).</p>
         <h3>Damage, enemy and status model</h3>
@@ -374,10 +374,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Slash, Toxin, Electricity, Gas and Toxic Lash DoTs retain application-time offensive snapshots. Heat stacks also snapshot their tick power and refresh duration as a pool; Viral, armor mitigation and matching damage-type modifiers are evaluated against the current target when ticks occur.</li>
           <li>Toxic Lash uses the fully modded pre-resistance weapon hit as its separate Toxin hit basis, then applies Toxin resistance to that separate hit. It gets its guaranteed Toxin proc per pellet; Status Duration extends its DoT lifetime and does not multiply tick damage.</li>
           <li>Heat, Toxin and Electricity DoT formulas now include their corresponding standalone bonus-element sources, including the independent Thermodynamic Heat bonus. Shared DoT snapshots include the global damage buckets used by the direct-hit model; Heat does not incorrectly resnapshot its offensive power every tick.</li>
+          <li>Blast stack fuses now scale with Status Duration. Cold's 10-stack Frozen state remains unmodeled because the post-thaw stack-duration refresh behavior is not fully verified.</li>
         </ul>
         <h3>Ocucor and loadout parity</h3>
         <ul>
-          <li>Ocucor beam ticks consume 0.5 ammo per tick and ramp from 20% to 100% damage over 0.6 seconds of firing; the ramp resets on reload.</li>
+          <li>Ocucor beam ticks consume 0.5 ammo per tick and ramp from 20% to 100% damage over 0.6 seconds of firing. Continuous-beam reloads now preserve ramp through the 0.8-second idle delay and decay over 2 seconds instead of resetting immediately; Phantasma Prime and Ignis Wraith use their verified 15% and 35% starting damage.</li>
           <li>Sentient Surge no longer grants an infinite magazine. When enabled, it refills 20% of the magazine per simulated kill at the configured kill rate, capped at magazine capacity and paused during reloads. Ocucor beam ramp and half-ammo-per-tick handling are simulated separately from magazine refills.</li>
           <li>Added global Ability Strength scaling, separate Tenacious Bond and Reinforced Bond companion inputs, and the Kinbound Gunslinger pistol mod.</li>
           <li>Corrected native Ability Strength scaling for Xata's Whisper, Vex Armor (Fury), and Haste Mote.</li>
@@ -389,6 +390,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Weapon Arcane compatibility is validated both in the selector and calculation path, including imported/compare snapshots. Primary Arcanes cannot be applied to Secondary weapons or vice versa.</li>
           <li>Secondary Shiver is calculated as enemy damage taken (+45% per active Cold stack), not as additive weapon Base Damage. Primary Crux applies both its 10-stack Status Chance and Ammo Efficiency bonuses. Cascadia Empowered applies expected flat damage by the triggering Status damage type, with the corresponding target armor and damage-type resistance.</li>
           <li>Unmapped weapon variants and Arcane mechanics remain curated rather than being guessed from incomplete manifest fields. The status line reports what was actually updated.</li>
+          <li>Updated Update 45 values for Crash Course, Piercing Caliber, Fanged Fusillade, Sweeping Serration, Maim and Buzz Kill; Piercing Caliber now also raises the Puncture stack cap to six.</li>
+          <li>Corrected Eclipse native/subsumed Ability Strength scaling, Sonar and Resonance weak-point vulnerability, and Covenant's weak-point critical-chance amplification and caps.</li>
         </ul>
         <p class="note"><b>Scope:</b> Cascadia Empowered is evaluated as an expected flat hit of the corresponding proc damage type; random status generation and enemy-specific proc immunities are not simulated. Conditional arcanes still require their stated trigger assumptions. The simulator remains an expected-value single-target model. It does not claim exact reproduction of every random proc, multi-enemy spread, shield/Overguard interaction, or conditional Arcane trigger unless that condition has a dedicated input.</p>
       </section>
