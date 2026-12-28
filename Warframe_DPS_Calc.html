@@ -350,7 +350,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         </details>
       </section>
       <section class="p" id="patchNotes">
-        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.4 · 28 Dec 2026</span></div>
+        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.5 · 28 Dec 2026</span></div>
         <p class="note">Calculation and simulator changes made in this revision. The notes distinguish implemented mechanics from explicitly stated model assumptions.</p>
         <p class="note"><b>Game-version reference:</b> checked against PC Update 45: Tau and Hotfix 45.0.5 + 5.1 (17 Dec 2026). Relevant official notes: <a href="https://www.warframe.com/en/patch-notes/pc/45-0-4" target="_blank" rel="noopener">Hotfix 45.0.4</a> (status-recursion revert and Shotgun Chipflip rework), <a href="https://www.warframe.com/en/patch-notes/pc/45-0-5" target="_blank" rel="noopener">Hotfix 45.0.5 + 5.1</a>, and <a href="https://www.warframe.com/en/patch-notes/psn/36-0-0" target="_blank" rel="noopener">Update 36: Jade Shadows</a> (enemy armor model).</p>
         <h3>Damage, enemy and status model</h3>
@@ -374,10 +374,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Slash, Toxin, Electricity, Gas and Toxic Lash DoTs retain application-time offensive snapshots. Heat stacks also snapshot their tick power and refresh duration as a pool; Viral, armor mitigation and matching damage-type modifiers are evaluated against the current target when ticks occur.</li>
           <li>Toxic Lash uses the fully modded pre-resistance weapon hit as its separate Toxin hit basis, then applies Toxin resistance to that separate hit. It gets its guaranteed Toxin proc per pellet; Status Duration extends its DoT lifetime and does not multiply tick damage.</li>
           <li>Heat, Toxin and Electricity DoT formulas now include their corresponding standalone bonus-element sources, including the independent Thermodynamic Heat bonus. Shared DoT snapshots include the global damage buckets used by the direct-hit model; Heat does not incorrectly resnapshot its offensive power every tick.</li>
+          <li>Blast stack fuses now scale with Status Duration. Cold's 10-stack Frozen state remains unmodeled because the post-thaw stack-duration refresh behavior is not fully verified.</li>
         </ul>
         <h3>Ocucor and loadout parity</h3>
         <ul>
-          <li>Ocucor beam ticks consume 0.5 ammo per tick and ramp from 20% to 100% damage over 0.6 seconds of firing; the ramp resets on reload.</li>
+          <li>Ocucor beam ticks consume 0.5 ammo per tick and ramp from 20% to 100% damage over 0.6 seconds of firing. Continuous-beam reloads now preserve ramp through the 0.8-second idle delay and decay over 2 seconds instead of resetting immediately; Phantasma Prime and Ignis Wraith use their verified 15% and 35% starting damage.</li>
           <li>Sentient Surge no longer grants an infinite magazine. When enabled, it refills 20% of the magazine per simulated kill at the configured kill rate, capped at magazine capacity and paused during reloads. Ocucor beam ramp and half-ammo-per-tick handling are simulated separately from magazine refills.</li>
           <li>Added global Ability Strength scaling, separate Tenacious Bond and Reinforced Bond companion inputs, and the Kinbound Gunslinger pistol mod.</li>
           <li>Corrected native Ability Strength scaling for Xata's Whisper, Vex Armor (Fury), and Haste Mote.</li>
@@ -389,6 +390,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Weapon Arcane compatibility is validated both in the selector and calculation path, including imported/compare snapshots. Primary Arcanes cannot be applied to Secondary weapons or vice versa.</li>
           <li>Secondary Shiver is calculated as enemy damage taken (+45% per active Cold stack), not as additive weapon Base Damage. Primary Crux applies both its 10-stack Status Chance and Ammo Efficiency bonuses. Cascadia Empowered applies expected flat damage by the triggering Status damage type, with the corresponding target armor and damage-type resistance.</li>
           <li>Unmapped weapon variants and Arcane mechanics remain curated rather than being guessed from incomplete manifest fields. The status line reports what was actually updated.</li>
+          <li>Updated Update 45 values for Crash Course, Piercing Caliber, Fanged Fusillade, Sweeping Serration, Maim and Buzz Kill; Piercing Caliber now also raises the Puncture stack cap to six.</li>
+          <li>Corrected Eclipse native/subsumed Ability Strength scaling, Sonar and Resonance weak-point vulnerability, and Covenant's weak-point critical-chance amplification and caps.</li>
         </ul>
         <p class="note"><b>Scope:</b> Cascadia Empowered is evaluated as an expected flat hit of the corresponding proc damage type; random status generation and enemy-specific proc immunities are not simulated. Conditional arcanes still require their stated trigger assumptions. The simulator remains an expected-value single-target model. It does not claim exact reproduction of every random proc, multi-enemy spread, shield/Overguard interaction, or conditional Arcane trigger unless that condition has a dedicated input.</p>
       </section>
@@ -595,7 +598,7 @@ const ALL_STATS = [
   ['sc','Status Chance'],['sd','Status Duration'],['stdmg','Status Damage'],
   ['wpd','Weak Point Damage'],['fr','Fire Rate'],['rel','Reload Speed'],
   ['mag','Magazine Capacity'],['heat','Heat'],['cold','Cold'],['electricity','Electricity'],
-  ['toxin','Toxin'],['impact','Impact'],['puncture','Puncture'],['slash','Slash'],
+  ['toxin','Toxin'],['impact','Impact'],['puncture','Puncture'],['punctStackBonus','Puncture Stack Cap'],['slash','Slash'],
   ['blast','Blast (spliced)'],['corrosive','Corrosive (spliced)'],['gas','Gas (spliced)'],
   ['magnetic','Magnetic (spliced)'],['radiation','Radiation (spliced)'],['viral','Viral (spliced)'],
   ['wpcc','Weakpoint Critical Chance (spliced)'],
@@ -714,9 +717,9 @@ const W = [
     {n:'Normal Attack',sp:4.5,cc:0.24,cm:2.4,sc:0.02,tr:'Auto',d:{puncture:32}},
     {n:'Alt-Fire Glaive',sp:1,cc:0.10,cm:2.0,sc:0.50,tr:'Semi',isAoE:true,d:{slash:20,blast:10}}]},
   {id:'/W/PhantasmaPrime',n:'Phantasma Prime',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Held',mag:11,rl:0.5,ms:6,a:[
-    {n:'Beam',sp:12,cc:0.11,cm:1.9,sc:0.222,tr:'Held',isBeam:true,d:{impact:5,radiation:10}}]},
+    {n:'Beam',sp:12,cc:0.11,cm:1.9,sc:0.222,tr:'Held',isBeam:true,beamStart:0.15,d:{impact:5,radiation:10}}]},
   {id:'/W/IgnisWraith',n:'Ignis Wraith',c:'Primary',t:'Rifle',k:['Rifle','Assault Rifle','PRIMARY'],tr:'Held',mag:200,rl:1.7,ms:1,a:[
-    {n:'Normal Attack',sp:8,cc:0.17,cm:2.5,sc:0.29,tr:'Held',isBeam:true,d:{heat:35}}]},
+    {n:'Normal Attack',sp:8,cc:0.17,cm:2.5,sc:0.29,tr:'Held',isBeam:true,beamStart:0.35,d:{heat:35}}]},
   {id:'/W/TrumnaPrime',n:'Trumna Prime',c:'Primary',t:'Rifle',k:['Rifle','Assault Rifle','PRIMARY'],tr:'Auto',mag:250,rl:4.0,ms:1,a:[
     {n:'Auto',sp:4.67,cc:0.24,cm:2.4,sc:0.34,tr:'Auto',d:{impact:32,heat:53}},
     {n:'Grenade AoE',sp:1.33,cc:0.38,cm:2.4,sc:0.50,tr:'Semi',isAoE:true,d:{heat:1150}}]},
@@ -855,9 +858,9 @@ const M = [
   {id:'/M/Wildfire',n:'Wildfire',g:'Rifle',s:{mag:0.20,heat:0.60}},
   {id:'/M/RadiatedReload',n:'Radiated Reload',g:'Rifle',s:{radiation:0.60,rel:0.40}},
   {id:'/M/MagneticCapacity',n:'Magnetic Capacity',g:'Rifle',s:{magnetic:0.60,mag:0.40}},
-  {id:'/M/FangedFusillade',n:'Fanged Fusillade',g:'Rifle',s:{slash:1.20}},
-  {id:'/M/PiercingCaliber',n:'Piercing Caliber',g:'Rifle',s:{puncture:1.20}},
-  {id:'/M/CrashCourse',n:'Crash Course',g:'Rifle',s:{impact:1.20}},
+  {id:'/M/FangedFusillade',n:'Fanged Fusillade',g:'Rifle',s:{slash:1.80,sd:0.45}},
+  {id:'/M/PiercingCaliber',n:'Piercing Caliber',g:'Rifle',s:{puncture:1.80,punctStackBonus:1}},
+  {id:'/M/CrashCourse',n:'Crash Course',g:'Rifle',s:{impact:1.80,dmg:0.60}},
   {id:'/M/BaneGrineer',n:'Bane of Grineer',g:'Rifle',s:{fac:{Grineer:0.30}}},
   {id:'/M/PrimedBaneGrineer',n:'Primed Bane of Grineer',g:'Rifle',s:{fac:{Grineer:0.55}}},
   {id:'/M/PrimedBaneOrokin',n:'Primed Bane of Orokin',g:'Rifle',s:{fac:{Orokin:0.55}}},
@@ -896,7 +899,7 @@ const M = [
   {id:'/M/TacticalPump',n:'Tactical Pump',g:'Shotgun',s:{rel:0.30}},
   {id:'/M/PrimedTacticalPump',n:'Primed Tactical Pump',g:'Shotgun',s:{rel:1.00}},
   {id:'/M/AmmoStock',n:'Ammo Stock',g:'Shotgun',s:{mag:0.60}},
-  {id:'/M/SweepingSerration',n:'Sweeping Serration',g:'Shotgun',s:{slash:1.20}},
+  {id:'/M/SweepingSerration',n:'Sweeping Serration',g:'Shotgun',s:{slash:1.80,sd:0.45}},
   {id:'/M/PrimedCleanseGrineer',n:'Primed Cleanse Grineer',g:'Shotgun',s:{fac:{Grineer:0.55}}},
   {id:'/M/PrimedCleanseOrokin',n:'Primed Cleanse Orokin',g:'Shotgun',s:{fac:{Orokin:0.55}}},
 
@@ -936,7 +939,7 @@ const M = [
   {id:'/M/Quickdraw',n:'Quickdraw',g:'Pistol',s:{rel:0.48}},
   {id:'/M/PrimedQuickdraw',n:'Primed Quickdraw',g:'Pistol',s:{rel:0.88}},
   {id:'/M/IceStorm',n:'Ice Storm',g:'Pistol',s:{mag:0.40,cold:0.40}},
-  {id:'/M/Maim',n:'Maim',g:'Pistol',s:{slash:1.20}},
+  {id:'/M/Maim',n:'Maim',g:'Pistol',s:{slash:1.80,sd:0.45}},
   {id:'/M/PrimedExpelGrineer',n:'Primed Expel Grineer',g:'Pistol',s:{fac:{Grineer:0.55}}},
   {id:'/M/PrimedExpelOrokin',n:'Primed Expel Orokin',g:'Pistol',s:{fac:{Orokin:0.55}}},
   {id:'/M/PrimedExpelCorpus',n:'Primed Expel Corpus',g:'Pistol',s:{fac:{Corpus:0.55}}},
@@ -964,7 +967,7 @@ const M = [
   {id:'/M/ViciousFrost',n:'Vicious Frost',g:'Melee',s:{cold:0.60,sc:0.60}},
   {id:'/M/VoltaicStrike',n:'Voltaic Strike',g:'Melee',s:{electricity:0.60,sc:0.60}},
   {id:'/M/VirulentScourge',n:'Virulent Scourge',g:'Melee',s:{toxin:0.60,sc:0.60}},
-  {id:'/M/BuzzKill',n:'Buzz Kill',g:'Melee',s:{slash:1.20}},
+  {id:'/M/BuzzKill',n:'Buzz Kill',g:'Melee',s:{slash:1.80,sd:0.45}},
   {id:'/M/PrimedSmiteGrineer',n:'Primed Smite Grineer',g:'Melee',s:{fac:{Grineer:0.55}}},
   {id:'/M/PrimedSmiteOrokin',n:'Primed Smite Orokin',g:'Melee',s:{fac:{Orokin:0.55}}},
 
@@ -1172,13 +1175,13 @@ const DEFAULT_BUFFS = [
   {id:'roar',type:'ability',subsumable:true,src:'Rhino',n:'Roar',bucket:'faction',val:30,nativeVal:50,on:false,abilityStrengthScaled:true,desc:'Native +50% / subsumed +30% Faction damage (max-rank base), scaled by Ability Strength; double-dips applicable DoTs and extra hits.',wiki:false},
   {id:'toxic_lash',type:'ability',src:'Saryn',n:'Toxic Lash',bucket:'toxicLash',val:30,on:false,abilityStrengthScaled:true,desc:'Base +30% separate Toxin hit, scaled by Ability Strength, plus a guaranteed Toxin proc per hit (doubled on melee). Separate from the weapon element recipe.',wiki:false},
   {id:'nourish',type:'ability',subsumable:true,src:'Grendel',n:'Nourish',bucket:'noncomb_viral',val:45,nativeVal:75,on:false,abilityStrengthScaled:true,desc:'Native +75% / subsumed +45% non-combining bonus Viral damage (max-rank base), scaled by Ability Strength; never merges with mod elements.',wiki:false},
-  {id:'eclipse',type:'ability',subsumable:true,src:'Mirage',n:'Eclipse',bucket:'totalDmg',val:200,on:false,desc:'Separate Total Damage multiplier bucket.',wiki:false},
+  {id:'eclipse',type:'ability',subsumable:true,src:'Mirage',n:'Eclipse',bucket:'totalDmg',val:30,nativeVal:200,on:false,abilityStrengthScaled:true,desc:'Native +200% / subsumed +30% Total Damage multiplier, scaled by Ability Strength.',wiki:false},
   {id:'xata',type:'ability',subsumable:true,src:'Xaku',n:'Xata\'s Whisper',bucket:'xata',val:26,on:false,abilityStrengthScaled:true,desc:'Separate Void hit instance (% of hit dmg, double-dips Faction/WP).',wiki:false},
   {id:'vex_armor',type:'ability',src:'Chroma',n:'Vex Armor (Fury)',bucket:'baseDmg',val:275,on:false,abilityStrengthScaled:true,desc:'Additive to Base Damage bucket (Serration/Arcanes).',wiki:false},
   {id:'haste_mote',type:'ability',src:'Wisp',n:'Haste Mote',bucket:'fr',val:30,on:false,abilityStrengthScaled:true,desc:'Additive Fire Rate / Attack Speed bonus.',wiki:false},
-  {id:'covenant',type:'ability',src:'Harrow',n:'Covenant',bucket:'ccFlat',val:50,on:false,desc:'Flat final Critical Chance (x4 on headshots).',wiki:false},
+  {id:'covenant',type:'ability',src:'Harrow',n:'Covenant',bucket:'ccFlat',val:50,on:false,desc:'Flat final Critical Chance; Covenant bonus is ×4 on Weak Point hits (50% body / 200% Weak Point caps).',wiki:false},
   {id:'volt_shield',type:'ability',src:'Volt',n:'Electric Shield',bucket:'voltShield',val:100,on:false,desc:'+100% Crit Damage (flat mult) +50% non-combining Electricity hit.',wiki:true},
-  {id:'sonar',type:'ability',src:'Banshee',n:'Sonar Weakspot',bucket:'vuln',val:500,on:false,desc:'Massive weakspot vulnerability multiplier (editable %).',wiki:false},
+  {id:'sonar',type:'ability',src:'Banshee',n:'Sonar Weakspot',bucket:'vuln',val:500,on:false,desc:'Weak Point-only damage multiplier; body shots do not receive Sonar vulnerability.',wiki:false},
   {id:'mol_prime',type:'ability',src:'Nova',n:'Molecular Prime',bucket:'vuln',val:100,on:false,desc:'Enemy takes double damage (+100% vulnerability).',wiki:false},
   {id:'wrathful',type:'ability',subsumable:true,src:'Kullervo',n:'Wrathful Advance',bucket:'ccFlat',val:200,on:false,desc:'Flat final Melee Critical Chance.',wiki:false},
   {id:'deathbringer',type:'ability',src:'Jade',n:'Deathbringer',bucket:'baseDmg',val:100,on:false,desc:'Adds 100% Damage to weapons (max rank), additive to mods like Serration.',wiki:false},
@@ -1200,11 +1203,11 @@ const DEFAULT_BUFFS = [
   {id:'aug_shadow_haze',type:'augment',src:'Sevagoth',n:'Shadow Haze',bucket:'ccFlat',val:50,on:false,abilityStrengthScaled:true,desc:'+50% flat Critical Chance (max), applied additively after mods. Scales with Ability Strength.',wiki:false},
   {id:'aug_biting_frost',type:'augment',src:'Frost',n:'Biting Frost',bucket:'bitingFrost',val:200,on:false,unsupported:true,desc:'+200% CC & +200% CD vs frozen enemies (max). NOT supported by calculator — conditional effect not modelled.',wiki:false},
   {id:'aug_total_eclipse',type:'augment',src:'Mirage',n:'Total Eclipse',bucket:'totalDmg',val:200,on:false,desc:'Team share of Eclipse Total Damage buff.',wiki:false},
-  {id:'aug_lasting_covenant',type:'augment',src:'Harrow',n:'Lasting Covenant',bucket:'ccFlat',val:50,on:false,desc:'Sustained Covenant flat final CC.',wiki:false},
+  {id:'aug_lasting_covenant',type:'augment',src:'Harrow',n:'Lasting Covenant',bucket:'ccFlat',val:50,on:false,desc:'Sustained Covenant flat final CC with Weak Point amplification.',wiki:false},
   {id:'aug_critical_surge',type:'augment',src:'Wisp',n:'Critical Surge',bucket:'ccMod',val:250,on:false,unsupported:true,desc:'+CC per meter traveled (max ~25% at 10m). NOT supported — distance-based scaling not modelled.',wiki:false},
   {id:'aug_cathode_current',type:'augment',src:'Gyre',n:'Cathode Current',bucket:'ccMod',val:60,on:false,unsupported:true,desc:'Cathode Grace synergy (+200% effect max). NOT supported — Gyre mechanics not modelled.',wiki:false},
   {id:'aug_ballistic_bullseye',type:'augment',src:'Mesa',n:'Ballistic Bullseye',bucket:'ccFlat',val:50,on:false,desc:'+50% flat Critical Chance (max), applied after mods like Arcane Avenger.',wiki:false},
-  {id:'aug_resonance',type:'augment',src:'Banshee',n:'Resonance',bucket:'vuln',val:500,on:false,desc:'Sustained Sonar weakspot uptime.',wiki:false},
+  {id:'aug_resonance',type:'augment',src:'Banshee',n:'Resonance',bucket:'vuln',val:500,on:false,desc:'Sustained Sonar Weak Point uptime; body shots do not receive the multiplier.',wiki:false},
   {id:'aug_razorwing_blitz',type:'augment',src:'Titania',n:'Razorwing Blitz',bucket:'fr',val:100,on:false,desc:'+25% Fire Rate per ability cast, stacks to +100% max (8s). App assumes max stacks.',wiki:false},
   {id:'aug_furious_javelin',type:'augment',src:'Excalibur',n:'Furious Javelin',bucket:'meleeDmg',val:15,on:false,abilityStrengthScaled:true,desc:'+15% melee damage per hit (max rank), stacks per cast. Scales with Ability Strength. App assumes max stacks.',wiki:false},
   {id:'aug_contagion_cloud',type:'augment',src:'Saryn',n:'Contagion Cloud',bucket:'elem_toxin',val:50,on:false,combine:false,unsupported:true,desc:'Flat Toxin DoT cloud (not a % bonus, unaffected by mods). NOT supported by calculator.',wiki:false},
@@ -1720,9 +1723,9 @@ function computeBuildStats(snap, opts={}){
     }
   });
   const abilityStrengthMult = Math.max(0, Number(snap.abilityStrengthPct ?? state.abilityStrengthPct ?? 100) / 100);
-  let roarVal = 0, eclipseVal = 0, vulnVal = 0, toxicLashPct = 0, xataPct = 0;
+  let roarVal = 0, eclipseVal = 0, vulnVal = 0, weakpointVulnVal = 0, toxicLashPct = 0, xataPct = 0;
   let permStrip = Number(snap.extraStrip || 0) / 100;
-  let ccFlat = 0, cdFlat = 0, extraPrimerBuff = 0;
+  let ccFlat = 0, covenantCcFlat = 0, cdFlat = 0, extraPrimerBuff = 0;
   (snap.buffs || []).filter(b => b.on && !b.unsupported).forEach(b => {
     const rawValue = buffBaseValue(b);
     const scalesWithStrength = buffScalesWithStrength(b);
@@ -1731,9 +1734,15 @@ function computeBuildStats(snap, opts={}){
       case 'baseDmg': addS('dmg', v); break;
       case 'faction': roarVal += v; break;
       case 'totalDmg': eclipseVal += v; break;
-      case 'vuln': vulnVal += v; break;
+      case 'vuln':
+        if (b.id === 'sonar' || b.id === 'aug_resonance') weakpointVulnVal += v;
+        else vulnVal += v;
+        break;
       case 'ccMod': addS('cc', v); break;
-      case 'ccFlat': ccFlat += v; break;
+      case 'ccFlat':
+        if (b.id === 'covenant' || b.id === 'aug_lasting_covenant') covenantCcFlat += v;
+        else ccFlat += v;
+        break;
       case 'cdMod': addS('cd', v); break;
       case 'cdFlat': cdFlat += Number(b.val || 0); break;
       case 'scMod': addS('sc', v); break;
@@ -1796,7 +1805,7 @@ function computeBuildStats(snap, opts={}){
   const multGunCO = snap.guncoMode === 'multiplicative' ? (1 + guncoBonus) : 1;
   const totalDmgBucket = 1 + eclipseVal;
   const factionBucket = 1 + baneBonus + roarVal;
-  const vulnBucket = 1 + vulnVal + shiverBonus; // Secondary Shiver: +45% damage taken per Cold stack.
+  const vulnBucket = 1 + vulnVal + (snap.weakpoint ? weakpointVulnVal : 0) + shiverBonus; // Secondary Shiver: +45% damage taken per Cold stack.
   const statusDmgBucket = 1 + (S.stdmg || 0);
 
   // Elements & IPS
@@ -1829,13 +1838,16 @@ function computeBuildStats(snap, opts={}){
   const heatStripFraction = opts.heatStrip !== undefined ? clamp(Number(opts.heatStrip)||0,0,0.5) : (heatActive ? 0.5 : 0);
   const coldStacks = opts.coldStacks !== undefined ? Math.max(0, Number(opts.coldStacks) || 0) : shiverStacks;
   const punctStacks = opts.punctStacks || 0;
+  const punctCap = 5 + Math.max(0, Number(S.punctStackBonus || 0));
 
   const viralMult = viralStacks >= 1 ? (1 + 0.75 + 0.25 * Math.min(10, viralStacks)) : 1;
   const coldCD = coldStacks >= 1 ? (0.10 + 0.05 * Math.min(8, coldStacks - 1)) : 0; // wiki: +0.10x, then +0.05x per stack, max +0.50x (frozen doubling not modelled)
-  const punctCC = Math.min(5, punctStacks) * 0.05;
+  const punctCC = Math.min(punctCap, punctStacks) * 0.05;
 
   const wpCCAdd = snap.weakpoint ? (S.wpcc || 0) : 0;
-  const ccBuildFinal = (mode.cc + (S.flatCC || 0)) * (1 + (S.cc || 0) + wpCCAdd) + (S.flatCCAfter || 0) + ccFlat;
+  const covenantBodyCc = Math.min(0.5, covenantCcFlat);
+  const covenantWeakpointCc = Math.min(2, covenantCcFlat * 4);
+  const ccBuildFinal = (mode.cc + (S.flatCC || 0)) * (1 + (S.cc || 0) + wpCCAdd) + (S.flatCCAfter || 0) + ccFlat + (snap.weakpoint ? covenantWeakpointCc : covenantBodyCc);
   const ccFinal = ccBuildFinal + punctCC;
   const critChance = Math.max(0, ccFinal);
   const nonCritChance = Math.max(0, 1 - critChance);
@@ -1900,7 +1912,7 @@ function computeBuildStats(snap, opts={}){
     toxicLashExtraPct: toxicLashPct * (w.c === 'Melee' ? 2 : 1),
     baseDmgBucket, multGunCO, totalDmgBucket, factionBucket, vulnBucket, statusDmgBucket,
     baneBonus, roarVal, eclipseVal, guncoBonus, activeStatusTypes,
-    ccFinal, ccBuildFinal, punctCC, cdFinal, avgCrit, weakpointAvgCrit, wpMult,
+    ccFinal, ccBuildFinal, punctCC, punctCap, cdFinal, avgCrit, weakpointAvgCrit, wpMult,
     msFinal, lockMs, frFinal, lockFr, magFinal, relFinal, scFinal, statusDurMult,
     ammoEff, ammoPerShot, // Ammo Efficiency is capped at 75% in-game
 
@@ -1929,10 +1941,22 @@ function addExpiringStacks(queue, amount, expiry, capValue){
 // ============================================================================
 // 6. DISCRETE TIME-STEP 2s / 120s SIMULATOR (deterministic, dt = 0.1s)
 // ============================================================================
-function beamRampPrimitive(seconds){
+function beamRampPrimitive(seconds, start=0.20){
   const x = Math.max(0, Number(seconds) || 0);
-  if (x <= 0.6) return 0.20*x + (0.40/0.60)*x*x;
-  return 0.36 + (x - 0.6);
+  const s = clamp(Number(start) || 0, 0, 1);
+  if (x <= 0.6) return s*x + ((1-s)/1.20)*x*x;
+  return 0.30*(1+s) + (x - 0.6);
+}
+function beamRampDamage(seconds, start=0.20){
+  const x = clamp(Number(seconds) || 0, 0, 0.6);
+  const s = clamp(Number(start) || 0, 0, 1);
+  return s + ((1-s)/0.60)*x;
+}
+function beamRampPositionForDamage(value, start=0.20){
+  const s = clamp(Number(start) || 0, 0, 1);
+  if (s >= 1) return 0.60;
+  const v = Number(value);
+  return clamp(((Number.isFinite(v) ? v : s)-s)*(0.60/(1-s)),0,0.60);
 }
 function simulateBuild(snap){
   const T_MAX = 120;
@@ -1950,7 +1974,17 @@ function simulateBuild(snap){
   const canSurgeRefill = w.id === '/W/Ocucor' && !!snap.ocucorRefill && initialCalc.hasSentientSurge;
   const ammoPerShot = initialCalc.ammoPerShot;
   const beamMode = !!mode.isBeam || String(mode.tr || w.tr || '').toLowerCase() === 'held';
+  const beamStart = clamp(Number(mode.beamStart ?? w.beamStart ?? 0.20), 0, 1);
   let beamRampElapsed = 0;
+  let beamIdleElapsed = 0;
+  let beamDecayStartDamage = beamStart;
+  const advanceBeamIdle = seconds => {
+    if (!beamMode) return;
+    beamIdleElapsed += seconds;
+    const decay = clamp((beamIdleElapsed-0.8)/2,0,1);
+    const damage = beamDecayStartDamage + (beamStart-beamDecayStartDamage)*decay;
+    beamRampElapsed = beamRampPositionForDamage(damage, beamStart);
+  };
 
   // Dedicated status queues drive effects; this general ledger tracks every unique status type for Galvanized Shot.
   const statusQueues = Object.fromEntries(Object.keys(STATUS_BASE_DURATION).map(k=>[k,[]]));
@@ -1967,6 +2001,7 @@ function simulateBuild(snap){
   let viralQueue = snap.prePrimed ? [{exp:6*baseStatusDurForPrime,n:10}] : [];
   let viralStacks = snap.prePrimed ? 10 : 0;
   let punctQueue = [];
+  const punctCap = initialCalc.punctCap;
   const maxCorr = Math.min(16, 10 + Number(snap.emeraldBonus || 0));
   const baselineStatusDuration = baseStatusDurForPrime;
   let corrStackExpiries = snap.prePrimed ? [{exp:8*baselineStatusDuration,n:maxCorr}] : [];
@@ -2041,7 +2076,7 @@ function simulateBuild(snap){
     viralQueue = viralQueue.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
     viralStacks = Math.min(10,viralQueue.reduce((sum,x)=>sum+x.n,0));
     punctQueue = punctQueue.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
-    punctStacks = Math.min(5,punctQueue.reduce((sum,x)=>sum+x.n,0));
+    punctStacks = Math.min(punctCap,punctQueue.reduce((sum,x)=>sum+x.n,0));
     heatQueue = heatQueue.filter(x=>x.tickExp>t+1e-9&&x.n>1e-8);
     heatStacks = heatQueue.reduce((sum,x)=>sum+(x.exp>t+1e-9?x.n:0),0);
     corrStackExpiries = corrStackExpiries.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
@@ -2062,13 +2097,25 @@ function simulateBuild(snap){
     const c = computeBuildStats(snap,{rampFrac,activeStatusTypes:totalTypes,viralStacks,corrStacks,heatActive:heatStacks>=1,heatStrip:heatStripNow,coldStacks,punctStacks,tauStacks});
 
     let shots=0, firingSeconds=0, beamRampArea=0;
+    const advanceBeamFire = seconds => {
+      if (!beamMode) {
+        beamRampArea += seconds;
+        beamRampElapsed += seconds;
+        return;
+      }
+      const next = beamRampElapsed + seconds;
+      beamRampArea += beamRampPrimitive(next, beamStart)-beamRampPrimitive(beamRampElapsed, beamStart);
+      beamRampElapsed = next;
+      beamDecayStartDamage = beamRampDamage(beamRampElapsed, beamStart);
+      beamIdleElapsed = 0;
+    };
     {
       let remaining=dt, guard=0;
       while (remaining>1e-9 && guard++<100) {
         if (reloadTimer>1e-9) {
           const used=Math.min(remaining,reloadTimer);
           reloadTimer-=used; remaining-=used; reloadTime+=used;
-          beamRampElapsed=0;
+          advanceBeamIdle(used);
           if (reloadTimer<=1e-9) {
             reloadTimer=0;
             const load=Math.min(c.magFinal,reserveLeft);
@@ -2081,13 +2128,11 @@ function simulateBuild(snap){
           const seg=remaining;
           const segShots=c.frFinal*seg;
           shots+=segShots; firingSeconds+=seg;
-          if (beamMode) beamRampArea += beamRampPrimitive(beamRampElapsed+seg)-beamRampPrimitive(beamRampElapsed);
-          else beamRampArea += seg;
-          beamRampElapsed+=seg; remaining=0; break;
+          advanceBeamFire(seg); remaining=0; break;
         }
         if (magLeft<=1e-9) {
           if (reserveLeft<=1e-9) {
-            dryTime+=remaining; if (dryAt===null) dryAt=t-remaining; remaining=0; break;
+            advanceBeamIdle(remaining); dryTime+=remaining; if (dryAt===null) dryAt=t-remaining; remaining=0; break;
           }
           reloadTimer=Math.max(c.relFinal,0.001); reloadCount++;
           continue;
@@ -2105,9 +2150,7 @@ function simulateBuild(snap){
         if (seg<=1e-10) { remaining=Math.max(0,remaining-1e-9); continue; }
         const segShots=c.frFinal*seg;
         shots+=segShots; firingSeconds+=seg;
-        if (beamMode) beamRampArea += beamRampPrimitive(beamRampElapsed+seg)-beamRampPrimitive(beamRampElapsed);
-        else beamRampArea += seg;
-        beamRampElapsed+=seg;
+        advanceBeamFire(seg);
         magLeft=Math.max(0,magLeft-ammoUsePerSecond*seg);
         remaining-=seg;
         if (surgeReady) killTimer+=seg;
@@ -2117,7 +2160,7 @@ function simulateBuild(snap){
         }
         if (magLeft<=1e-9 && remaining>1e-9) {
           if (reserveLeft>1e-9) { reloadTimer=Math.max(c.relFinal,0.001); reloadCount++; }
-          else { dryTime+=remaining; if (dryAt===null) dryAt=t-remaining; remaining=0; }
+          else { advanceBeamIdle(remaining); dryTime+=remaining; if (dryAt===null) dryAt=t-remaining; remaining=0; }
         }
       }
       shotsFired+=shots;
@@ -2207,8 +2250,8 @@ function simulateBuild(snap){
       }
       if (c.shares.puncture) {
         const pPuncture=procs*c.shares.puncture;
-        addExpiringStacks(punctQueue,pPuncture,t+10*c.statusDurMult,5);
-        punctStacks=Math.min(5,punctQueue.reduce((sum,x)=>sum+x.n,0));
+        addExpiringStacks(punctQueue,pPuncture,t+10*c.statusDurMult,punctCap);
+        punctStacks=Math.min(punctCap,punctQueue.reduce((sum,x)=>sum+x.n,0));
         if (snap.arcaneId==='secondary_cryogenic') {
           addExpiringStacks(coldStackExpiries,pPuncture*3,t+6*c.statusDurMult,10);
           if (!shiverFullPrime) coldStacks=Math.min(10,coldStackExpiries.reduce((sum,x)=>sum+x.n,0));
@@ -2251,7 +2294,7 @@ function simulateBuild(snap){
       }
       if (c.shares.blast) {
         const pBlast=procs*c.shares.blast;
-        if (pBlast>0.001) blastStacks.push({exp:t+1.5,n:pBlast,dmg:(c.totalBase*c.baseDmgBucket)*c.weakpointAvgCrit*c.wpMult*c.factionBucket*c.factionBucket*c.statusDmgBucket});
+        if (pBlast>0.001) blastStacks.push({exp:t+1.5*c.statusDurMult,n:pBlast,dmg:(c.totalBase*c.baseDmgBucket)*c.weakpointAvgCrit*c.wpMult*c.factionBucket*c.factionBucket*c.statusDmgBucket});
       }
     }
 
@@ -2567,6 +2610,7 @@ function modStatText(m){
     else if (k === 'msRamp') parts.push(`+${fx(m.s[k]*100)}%×${m.s.msStacks} MS`);
     else if (k === 'cdRamp') parts.push(`+${fx(m.s[k]*100)}%×${m.s.cdStacks} CD`);
     else if (k === 'pt') parts.push(`+${m.s[k]}m PT`);
+    else if (k === 'punctStackBonus') parts.push(`+${m.s[k]} Puncture stack cap`);
     else if (k === 'vig') parts.push('+5% Vigilante');
     else if (!k.endsWith('Stacks')) {
       const label = {dmg:'Dmg',ms:'MS',cc:'CC',cd:'CD',sc:'SC',stdmg:'Status Dmg',sd:'Status Dur',wpd:'WP Dmg',wpcc:'WP CC (add)',fr:'FR',rel:'Reload',mag:'Mag',ammoEfficiency:'Ammo Efficiency',holsterReload:'Holstered Reload',heavyAttackDmg:'Heavy Attack Dmg',heavyAttackWindup:'Heavy Attack Wind Up',parryAngle:'Parry Angle',slamDmg:'Slam Dmg'}[k] || cap(k);
@@ -2584,6 +2628,7 @@ function modMatchesSearch(mod, query){
     heat:'heat fire', cold:'cold ice', electricity:'electricity electric', toxin:'toxin',
     viral:'viral', radiation:'radiation', blast:'blast', gas:'gas', magnetic:'magnetic',
     wpcc:'weakpoint critical chance weak point crit chance',
+    punctStackBonus:'puncture stack cap maximum stacks',
     ammoEfficiency:'ammo efficiency ammo consumption', holsterReload:'magazine reload while holstered holster reload',
     heavyAttackDmg:'heavy attack damage melee', heavyAttackWindup:'heavy attack wind up speed melee',
     parryAngle:'parry angle melee', slamDmg:'slam damage melee',
