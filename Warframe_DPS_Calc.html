@@ -350,7 +350,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         </details>
       </section>
       <section class="p" id="patchNotes">
-        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.3 · 27 Dec 2026</span></div>
+        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.4 · 28 Dec 2026</span></div>
         <p class="note">Calculation and simulator changes made in this revision. The notes distinguish implemented mechanics from explicitly stated model assumptions.</p>
         <p class="note"><b>Game-version reference:</b> checked against PC Update 45: Tau and Hotfix 45.0.5 + 5.1 (17 Dec 2026). Relevant official notes: <a href="https://www.warframe.com/en/patch-notes/pc/45-0-4" target="_blank" rel="noopener">Hotfix 45.0.4</a> (status-recursion revert and Shotgun Chipflip rework), <a href="https://www.warframe.com/en/patch-notes/pc/45-0-5" target="_blank" rel="noopener">Hotfix 45.0.5 + 5.1</a>, and <a href="https://www.warframe.com/en/patch-notes/psn/36-0-0" target="_blank" rel="noopener">Update 36: Jade Shadows</a> (enemy armor model).</p>
         <h3>Damage, enemy and status model</h3>
@@ -380,6 +380,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Ocucor beam ticks consume 0.5 ammo per tick and ramp from 20% to 100% damage over 0.6 seconds of firing; the ramp resets on reload.</li>
           <li>Sentient Surge no longer grants an infinite magazine. When enabled, it refills 20% of the magazine per simulated kill at the configured kill rate, capped at magazine capacity and paused during reloads. Ocucor beam ramp and half-ammo-per-tick handling are simulated separately from magazine refills.</li>
           <li>Added global Ability Strength scaling, separate Tenacious Bond and Reinforced Bond companion inputs, and the Kinbound Gunslinger pistol mod.</li>
+          <li>Corrected native Ability Strength scaling for Xata's Whisper, Vex Armor (Fury), and Haste Mote.</li>
           <li>Added 15-second average DPS and DPS at 15 seconds alongside the existing 2-second burst, 120-second average and last-10-second steady DPS.</li>
         </ul>
         <h3>Data and compatibility</h3>
@@ -1172,9 +1173,9 @@ const DEFAULT_BUFFS = [
   {id:'toxic_lash',type:'ability',src:'Saryn',n:'Toxic Lash',bucket:'toxicLash',val:30,on:false,abilityStrengthScaled:true,desc:'Base +30% separate Toxin hit, scaled by Ability Strength, plus a guaranteed Toxin proc per hit (doubled on melee). Separate from the weapon element recipe.',wiki:false},
   {id:'nourish',type:'ability',subsumable:true,src:'Grendel',n:'Nourish',bucket:'noncomb_viral',val:45,nativeVal:75,on:false,abilityStrengthScaled:true,desc:'Native +75% / subsumed +45% non-combining bonus Viral damage (max-rank base), scaled by Ability Strength; never merges with mod elements.',wiki:false},
   {id:'eclipse',type:'ability',subsumable:true,src:'Mirage',n:'Eclipse',bucket:'totalDmg',val:200,on:false,desc:'Separate Total Damage multiplier bucket.',wiki:false},
-  {id:'xata',type:'ability',subsumable:true,src:'Xaku',n:'Xata\'s Whisper',bucket:'xata',val:26,on:false,desc:'Separate Void hit instance (% of hit dmg, double-dips Faction/WP).',wiki:false},
-  {id:'vex_armor',type:'ability',src:'Chroma',n:'Vex Armor (Fury)',bucket:'baseDmg',val:275,on:false,desc:'Additive to Base Damage bucket (Serration/Arcanes).',wiki:false},
-  {id:'haste_mote',type:'ability',src:'Wisp',n:'Haste Mote',bucket:'fr',val:30,on:false,desc:'Additive Fire Rate / Attack Speed bonus.',wiki:false},
+  {id:'xata',type:'ability',subsumable:true,src:'Xaku',n:'Xata\'s Whisper',bucket:'xata',val:26,on:false,abilityStrengthScaled:true,desc:'Separate Void hit instance (% of hit dmg, double-dips Faction/WP).',wiki:false},
+  {id:'vex_armor',type:'ability',src:'Chroma',n:'Vex Armor (Fury)',bucket:'baseDmg',val:275,on:false,abilityStrengthScaled:true,desc:'Additive to Base Damage bucket (Serration/Arcanes).',wiki:false},
+  {id:'haste_mote',type:'ability',src:'Wisp',n:'Haste Mote',bucket:'fr',val:30,on:false,abilityStrengthScaled:true,desc:'Additive Fire Rate / Attack Speed bonus.',wiki:false},
   {id:'covenant',type:'ability',src:'Harrow',n:'Covenant',bucket:'ccFlat',val:50,on:false,desc:'Flat final Critical Chance (x4 on headshots).',wiki:false},
   {id:'volt_shield',type:'ability',src:'Volt',n:'Electric Shield',bucket:'voltShield',val:100,on:false,desc:'+100% Crit Damage (flat mult) +50% non-combining Electricity hit.',wiki:true},
   {id:'sonar',type:'ability',src:'Banshee',n:'Sonar Weakspot',bucket:'vuln',val:500,on:false,desc:'Massive weakspot vulnerability multiplier (editable %).',wiki:false},
