@@ -39,6 +39,11 @@ node --test tests.mjs
 
 The HTML Math Inspector also provides **Run Self-Tests**, **Copy Golden Fixture JSON**, and **Export tests.mjs**.
 
+## Developer docs
+
+- [AGENTS.md](AGENTS.md) — repo map, invariants, and verification commands for coding agents.
+- [HANDOVER.md](HANDOVER.md) — time-stamped status and next steps for a new chat.
+
 ## Usage
 
 1. Open `Warframe_DPS_Calc.html` in any modern browser
