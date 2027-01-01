@@ -33,5 +33,7 @@ Ocucor's mixed Puncture/Radiation/Toxin build also has Puncture-driven crit ramp
 - Added optional Magnetic, Heat inheritance, alternate Acuity, Slash resistance-immunity, Heat-duration, and beam M² toggles.
 - Added status-aware arcane gating, Archgun Secondary adapter support, per-mod ranks, fuzzy search, compact Compare snapshots with re-simulation, offline `#b=` sharing, Baseline Diff, and a Blob Worker optimizer with pools, per-buff Helminth choices, locked-Riven comparison, and CSV export.
 - Expanded coverage to 36 in-app self-tests and 23 standalone Node tests.
+- Enforced one Riven per weapon across manual slot changes, saved/shared build restoration, damage calculation, and both optimizer candidate generators; equipping another Riven replaces the previous one.
+- Expanded current coverage to 37 in-app self-tests and 27 standalone Node tests, including serialized-worker Riven uniqueness.
 
 Unverified mechanics remain labeled `VERIFY_WIKI` or behind explicit toggles. Frozen movement/duration and post-thaw behavior, exact random proc order, multi-enemy spread, and the enemy 0.1s gate duration are not claimed as fully modeled.

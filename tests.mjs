@@ -56,7 +56,8 @@ vm.runInContext(`globalThis.__testApi = {
   createDefenseTracker, selfTestSnapshot, dataBundleForExport, normalizeDataBundle,
   diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests,
   weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,
-  optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild
+  optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild,
+  state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -84,6 +85,14 @@ function beamSnapshot(wId, modeIdx, ms, toggle, mods = []) {
     wId, modeIdx, slots, rivens, beamMsSquared: toggle, enemyId: 'grineer_hg', enemyLvl: 9999,
     steelPath: false, fullBuffs: false, startStacksPct: 0
   });
+}
+
+function rivenFixture(id, value = 100, wId = '/W/BratonPrime') {
+  return {id, wId, name: id, pos: [{stat: 'dmg', val: value}]};
+}
+
+function rivenIds(slots) {
+  return slots.filter(id => typeof id === 'string' && id.startsWith('rv:'));
 }
 
 test('critical tier probabilities and colors', () => {
@@ -296,6 +305,92 @@ test('offline shared-build hash round trip', async () => {
   const build = await api.decodeSharedBuild(hash);
   assert.equal(typeof build.wId, 'string');
   assert.ok(Array.isArray(build.slots));
+});
+
+test('Riven calculation keeps one valid Riven and skips dangling entries', () => {
+  const first = rivenFixture('unique-first', 100);
+  const second = rivenFixture('unique-second', 300);
+  const malformed = {id: 'unique-malformed', wId: '/W/BratonPrime', pos: null};
+  const valid = api.validRivenSlotIds([first, second, malformed], '/W/BratonPrime');
+  const sanitized = api.sanitizeRivenSlots(['rv:unique-malformed', 'rv:missing', 'rv:unique-first', 'rv:unique-second'], valid);
+  assert.equal(JSON.stringify(sanitized), JSON.stringify([null, null, 'rv:unique-first', null]));
+  const snapshot = slots => api.selfTestSnapshot({
+    wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second], arcaneId: 'none'
+  });
+  const base = api.computeBuildStats(snapshot([]), {rampFrac: 1});
+  const one = api.computeBuildStats(snapshot(['rv:unique-first']), {rampFrac: 1});
+  const both = api.computeBuildStats(snapshot(['rv:unique-first', 'rv:unique-second']), {rampFrac: 1});
+  assert.notEqual(one.moddedBaseShot, base.moddedBaseShot);
+  close(both.moddedBaseShot, one.moddedBaseShot);
+  const secondOnly = api.computeBuildStats(snapshot(['rv:unique-second']), {rampFrac: 1});
+  const recovered = api.computeBuildStats(snapshot(['rv:missing', 'rv:unique-second']), {rampFrac: 1});
+  close(recovered.moddedBaseShot, secondOnly.moddedBaseShot);
+});
+
+test('saved and shared build restoration keeps only the first valid Riven', () => {
+  const first = rivenFixture('restore-first', 100);
+  const second = rivenFixture('restore-second', 300);
+  api.state.rivens = [first, second];
+  api.restoreWeaponBuild({
+    wId: '/W/BratonPrime', modeIdx: 2,
+    slots: ['rv:restore-first', 'rv:restore-second'], rivens: [first, second]
+  });
+  const captured = api.captureWeaponBuild();
+  assert.equal(JSON.stringify(rivenIds(captured.slots)), JSON.stringify(['rv:restore-first']));
+  assert.equal(JSON.stringify(captured.rivens.map(riven => riven.id)), JSON.stringify(['restore-first']));
+  api.state.rivens = [second];
+  api.restoreWeaponBuild({
+    wId: '/W/BratonPrime', modeIdx: 2,
+    slots: ['rv:restore-first', 'rv:restore-second'], rivens: [second]
+  });
+  const recovered = api.captureWeaponBuild();
+  assert.equal(JSON.stringify(rivenIds(recovered.slots)), JSON.stringify(['rv:restore-second']));
+  assert.equal(JSON.stringify(recovered.rivens.map(riven => riven.id)), JSON.stringify(['restore-second']));
+});
+
+test('optimizer candidates cannot add a second Riven', () => {
+  const first = rivenFixture('optimizer-first', 100);
+  const second = rivenFixture('optimizer-second', 300);
+  api.state.rivens = [first, second];
+  api.optimizerPool.include.clear();
+  api.optimizerPool.include.add('rv:optimizer-first');
+  api.optimizerPool.include.add('rv:optimizer-second');
+  const slots = Array(8).fill(null);
+  slots[1] = 'rv:optimizer-first';
+  const snap = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second]});
+  const otherSlot = api.optimizerCandidates(snap, 'slot', 0, 'sus15', null);
+  assert.ok(!otherSlot.includes('rv:optimizer-second'));
+  const currentRivenSlot = api.optimizerCandidates(snap, 'slot', 1, 'sus15', null);
+  assert.ok(currentRivenSlot.includes('rv:optimizer-second'));
+  api.optimizerPool.include.clear();
+});
+
+test('serialized optimizer worker keeps Rivens unique', () => {
+  const first = rivenFixture('worker-first', 100);
+  const second = rivenFixture('worker-second', 300);
+  const slots = Array(8).fill(null);
+  slots[1] = 'rv:worker-first';
+  const base = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second], arcaneId: 'none'});
+  const originalQuerySelector = document.querySelector;
+  document.querySelector = () => ({textContent: scripts.at(-1)[1]});
+  const source = api.optimizerWorkerSource();
+  document.querySelector = originalQuerySelector;
+  const messages = [];
+  const workerContext = {
+    self: {postMessage(message) { messages.push(message); }}, console, URL, Blob,
+    TextEncoder, TextDecoder, setTimeout, clearTimeout
+  };
+  workerContext.globalThis = workerContext;
+  vm.createContext(workerContext);
+  vm.runInContext(source, workerContext, {filename: 'optimizer-worker.js'});
+  workerContext.self.onmessage({data: {
+    base, metric: 'sus15',
+    locks: {slots: [false, false, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false},
+    pool: {include: ['rv:worker-first', 'rv:worker-second'], exclude: [], helminthExclude: []}
+  }});
+  const final = messages.find(message => message.ok);
+  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  for (const result of final.results) assert.ok(rivenIds(result.snap.slots).length <= 1);
 });
 
 test('complete in-app self-test suite', () => {
