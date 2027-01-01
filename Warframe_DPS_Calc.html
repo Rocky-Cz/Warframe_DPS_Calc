@@ -163,6 +163,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <button class="tab" id="tabBuffs" aria-pressed="false">Buffs & Augments <span class="badge" id="navBuffCount">0</span></button>
   <button class="tab" id="tabRivens" aria-pressed="false">Rivens <span class="badge" id="navRivenCount">0</span></button>
   <button class="tab" id="tabCompare" aria-pressed="false">Compare <span class="badge" id="navCompareCount">0</span></button>
+  <button class="tab" id="tabOptimizer" aria-pressed="false">Optimizer</button>
 </nav>
 
 <div class="strip">
@@ -253,6 +254,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <div class="row tight" style="align-items:center">
             <label class="inline-check"><input type="checkbox" id="chkSteelPath"> Steel Path (+100 lvl, 2.5× HP/SH)</label>
           </div>
+          <div class="row tight" style="align-items:center">
+            <label class="inline-check"><input type="checkbox" id="chkOverguard"> Enemy Overguard (50% max HP scenario)</label>
+            <label class="inline-check"><input type="checkbox" id="chkShieldGate"> Shield gating <span class="tag wiki">5% leak; gate NEEDS VERIFICATION</span></label>
+          </div>
+          <div class="row tight">
+            <div>
+              <label class="lbl" for="selDeviation">Deep Archimedea deviation (optional mission modifier)</label>
+              <select id="selDeviation">
+                <option value="none">None</option>
+                <option value="bolstered">Bolstered Belligerents — Overguard = 50% max HP</option>
+                <option value="sealed">Sealed Armor — 90% less non-weakpoint damage</option>
+              </select>
+            </div>
+          </div>
           <div class="row tight">
             <div>
               <label class="lbl" for="selEmerald">Emerald Shards (Corrosive max)</label>
@@ -307,6 +322,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           </div>
         </details>
       </section>
+
+      <section class="p" id="dataSettings">
+        <details class="box">
+          <summary>Data Sync &amp; Assumptions</summary>
+          <div class="note" style="margin:6px 0">Embedded catalogs keep the calculator offline. Remote updates are previewed before anything is overwritten.</div>
+          <div class="row tight">
+            <button class="btn" id="btnDataSyncDE">Preview DE Public Export</button>
+            <button class="btn" id="btnDataSyncMirror">Preview clean mirror</button>
+            <button class="btn" id="btnDataExport">Export data JSON</button>
+            <button class="btn" id="btnDataImport">Import data JSON</button>
+            <input type="file" id="fileDataBundle" accept="application/json,.json" hidden>
+          </div>
+          <div class="row tight">
+            <button class="btn" id="btnDataApply" disabled>Apply previewed data</button>
+            <button class="btn danger" id="btnDataReset">Reset to bundled snapshot</button>
+          </div>
+          <div class="note" id="dataBundleStatus" style="margin-top:6px"></div>
+          <div id="dataDiffPreview" class="note" style="margin-top:6px"></div>
+        </details>
+        <details class="box" style="margin-top:8px">
+          <summary>Assumptions &amp; Patch Status</summary>
+          <div id="assumptionsPanel" class="note" style="margin-top:6px"></div>
+        </details>
+      </section>
     </div>
 
     <!-- RIGHT COLUMN: KPIs + Deltas + Graphs + Bucket Inspector -->
@@ -322,6 +361,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           </div>
         </div>
         <div id="resKPIs" class="kpis"></div>
+        <div id="ttkLayerSummary" class="note" style="margin:4px 0"></div>
         <div id="resElemBar"></div>
         <div id="resStatDeltas" class="stat-grid"></div>
       </section>
@@ -348,11 +388,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <section class="p" id="workingCalculation">
         <details class="box" id="bucketInspector" style="margin:0;border:0;padding:0;background:transparent">
           <summary>Working Calculation & Math Inspector (Additive vs Multiplicative Breakdown)</summary>
+          <div class="row tight" style="margin:6px 0">
+            <button class="btn" id="btnSelfTests">Run Self-Tests</button>
+            <button class="btn" id="btnGoldenFixture">Copy Golden Fixture JSON</button>
+            <button class="btn" id="btnExportTests">Export tests.mjs</button>
+          </div>
+          <div id="selfTestModal" class="box" hidden style="margin:6px 0;padding:8px">
+            <div class="row tight"><strong>Self-test results</strong><button class="btn" id="btnCloseSelfTests">Close</button></div>
+            <div id="selfTestResults" class="note" style="margin-top:6px"></div>
+          </div>
           <div id="inspectorBody" style="margin-top:8px"></div>
         </details>
       </section>
       <section class="p" id="patchNotes">
-        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.5 · 28 Dec 2026</span></div>
+        <div class="p-h"><h2>Warframe DPS Lab — Patch Notes</h2><span class="tag acc">v2.6 · Full upgrade</span></div>
         <p class="note">Calculation and simulator changes made in this revision. The notes distinguish implemented mechanics from explicitly stated model assumptions.</p>
         <p class="note"><b>Game-version reference:</b> checked against PC Update 45: Tau and Hotfix 45.0.5 + 5.1 (17 Dec 2026). Relevant official notes: <a href="https://www.warframe.com/en/patch-notes/pc/45-0-4" target="_blank" rel="noopener">Hotfix 45.0.4</a> (status-recursion revert and Shotgun Chipflip rework), <a href="https://www.warframe.com/en/patch-notes/pc/45-0-5" target="_blank" rel="noopener">Hotfix 45.0.5 + 5.1</a>, and <a href="https://www.warframe.com/en/patch-notes/psn/36-0-0" target="_blank" rel="noopener">Update 36: Jade Shadows</a> (enemy armor model).</p>
         <h3>Damage, enemy and status model</h3>
@@ -414,7 +463,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Corrected Xata's separate Void hit to include Viral amplification, armor mitigation and Void resistance. Blast snapshots now include Gun CO, Eclipse/total damage, vulnerability, shot and beam-ramp multipliers.</li>
           <li>Corrected Pillage and Tharros Strike Helminth handling so subsuming preserves their 25% and 50% base armor-strip values instead of doubling them.</li>
         </ul>
-        <p class="note"><b>Scope:</b> Cascadia Empowered is evaluated as an expected flat hit of the corresponding proc damage type; random status generation and enemy-specific proc immunities are not simulated. Conditional arcanes still require their stated trigger assumptions. Ammo-capacity perks and Exilus ammo-capacity bonuses are not applied because the simulator uses a user-supplied starting reserve rather than a weapon reserve-capacity model. The simulator remains an expected-value single-target model. It does not claim exact reproduction of every random proc, multi-enemy spread, shield/Overguard interaction, or conditional Arcane trigger unless that condition has a dedicated input.</p>
+        <h3>Full upgrade: data, TTK, optimizer and tests</h3>
+        <ul>
+          <li>Added a versioned embedded data bundle with JSON export/import, diff preview before apply, DE Public Export sync, clean-mirror fallback, and bundled-snapshot reset.</li>
+          <li>Added sequential Overguard, Shield and Health TTK tracking with layer timings, shots/reloads to kill, Steel Path scaling, selectable Overguard and Deep Archimedea scenarios.</li>
+          <li>Added the cancellable heuristic Build Optimizer with locks, compatibility filters, top-five full-simulation finalists, Apply and Send to Compare actions.</li>
+          <li>Added 28 in-app self-tests, a 15-test standalone <code>tests.mjs</code> suite, and golden Simulacrum fixture export with layer-break hits and critical-tier colors.</li>
+        </ul>
+        <p class="note"><b>Scope:</b> Cascadia Empowered is evaluated as an expected flat hit of the corresponding proc damage type; random status generation and enemy-specific proc immunities are not simulated. Conditional arcanes still require their stated trigger assumptions. Ammo-capacity perks and Exilus ammo-capacity bonuses are not applied because the simulator uses a user-supplied starting reserve rather than a weapon reserve-capacity model. The simulator remains an expected-value single-target model. The TTK tracker consumes deterministic expected-value damage components in layer order; the enemy 0.1s shield-gate duration is explicitly unverified, and exact random procs, multi-enemy spread, and every conditional Arcane trigger remain outside the model.</p>
       </section>
     </div>
   </div>
@@ -557,6 +613,36 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   </div>
 </main>
 
+<main id="viewOptimizer" hidden>
+  <section class="p">
+    <div class="p-h"><h2>Constrained Build Optimizer</h2><span class="tag wiki">Heuristic · not exhaustive</span></div>
+    <p class="note">Optimizes the current weapon, enemy, buffs and conditions. Locked slots and equipment stay unchanged. Results are suggestions until you apply them.</p>
+    <div class="row tight">
+      <div>
+        <label class="lbl" for="selOptMetric">Metric</label>
+        <select id="selOptMetric">
+          <option value="bur2">Max 2s Burst DPS</option>
+          <option value="sus15">Max 15s Sustained DPS</option>
+          <option value="steadyDps">Max Steady-State DPS</option>
+          <option value="ttk">Min TTK</option>
+        </select>
+      </div>
+      <label class="inline-check"><input type="checkbox" id="chkOptArcaneLock"> Lock Arcane</label>
+      <label class="inline-check"><input type="checkbox" id="chkOptExilusLock"> Lock Exilus</label>
+      <label class="inline-check"><input type="checkbox" id="chkOptHelminthLock"> Lock Helminth choices</label>
+      <label class="inline-check"><input type="checkbox" id="chkOptCompareRiven"> Compare with vs. without current Riven</label>
+    </div>
+    <div id="optLocks" class="note" style="margin:8px 0"></div>
+    <div class="row tight">
+      <button class="btn" id="btnOptStart">Start optimization</button>
+      <button class="btn danger" id="btnOptCancel" disabled>Cancel</button>
+    </div>
+    <progress id="optProgress" max="100" value="0" style="width:100%;margin-top:8px"></progress>
+    <div id="optStatus" class="note" style="margin-top:6px"></div>
+    <div id="optResults" style="margin-top:8px"></div>
+  </section>
+</main>
+
 <!-- ==================== COMPARE TAB ==================== -->
 <main id="viewCompare" hidden>
   <section class="p">
@@ -652,6 +738,47 @@ const critTierLabel = ccFinal => {
   const chance = Math.min(99, Math.floor((cc % 1) * 100));
   return `tier ${tier} guaranteed, +${chance}% chance of tier ${tier + 1}`;
 };
+function criticalTierChances(ccFinal){
+  const cc = Math.max(0,Number(ccFinal)||0);
+  if(cc<=0) return [{tier:0,chance:1}];
+  if(cc<1) return [{tier:0,chance:1-cc},{tier:1,chance:cc}];
+  const lower = Math.floor(cc), fraction = cc-lower;
+  if(fraction<1e-9) return [{tier:lower,chance:1}];
+  return [{tier:lower,chance:1-fraction},{tier:lower+1,chance:fraction}];
+}
+function criticalExpectedTier(ccFinal){
+  return criticalTierChances(ccFinal).reduce((sum,entry)=>sum+entry.tier*entry.chance,0);
+}
+function criticalColorForTier(tier){
+  if(tier<=0) return 'white';
+  if(tier===1) return 'yellow';
+  if(tier===2) return 'orange';
+  return 'red';
+}
+function enemyArmorDamageReduction(armor){
+  const net = Math.max(0,Number(armor)||0);
+  if(net>2700) return net/(net+300);
+  return net>0 ? 0.90*Math.sqrt(net/2700) : 0;
+}
+function slashTickRaw(base,procs){
+  return 0.35*base*procs;
+}
+function blastDetonationRaw(stacks,base){
+  return stacks*0.30*base;
+}
+const HEAT_STRIP_FACTOR = 0.8409;
+function heatStripRemaining(remaining){
+  const next=Math.max(0.5,remaining*HEAT_STRIP_FACTOR);
+  return next<=0.50001 ? 0.5 : next;
+}
+function heatRecoveryRemaining(remaining){
+  const next=Math.min(1,remaining/HEAT_STRIP_FACTOR);
+  return next>=0.99998 ? 1 : next;
+}
+function shotgunChipflipBonus(weaponType,pellets,weakpoint){
+  if(weaponType!=='Shotgun' || Number(pellets)<3) return null;
+  return weakpoint ? {stat:'cc',value:1.5} : {stat:'cd',value:1.5};
+}
 const fxShort = n => {
   if (!isFinite(n)) return '—';
   const a = Math.abs(n);
@@ -1044,7 +1171,7 @@ const ARCANES = [
   {id:'deadhead',group:'Primary',n:'Primary Deadhead (+360% Damage, +30% Headshot Multiplier)',s:{dmgRamp:1.20,dmgStacks:3,headshotMult:0.30},hint:'Ceiling: 3 weakpoint-kill stacks; the +30% applies to the Headshot Multiplier, not generic Weakpoint Damage.'},
   {id:'dexterity',group:'Primary',n:'Primary Dexterity (+360% Damage)',s:{dmgRamp:0.60,dmgStacks:6},hint:'Ceiling: 6 melee-kill stacks.'},
   {id:'frostbite',group:'Primary',n:'Primary Frostbite (max: +120% CD, +90% MS)',s:{cdRamp:0.03,cdStacks:40,msRamp:0.0225,msStacks:40},hint:'Assumes 40 Cold-status stacks.'},
-  {id:'blight',group:'Primary',n:'Primary Blight (max: +144% CD, +72% MS)',s:{cdRamp:0.036,cdStacks:40,msRamp:0.018,msStacks:40},hint:'Corrected to +1.8% Multishot per Toxin stack; assumes 40 stacks.'},
+  {id:'blight',group:'Primary',n:'Primary Blight (max: +144% CD, +72% MS)',s:{cdRamp:0.036,cdStacks:40,msRamp:0.018,msStacks:40},requiresStatus:'toxin',hint:'Corrected to +1.8% Multishot per Toxin stack; assumes 40 stacks.'},
   {id:'primary_crux',group:'Primary',n:'Primary Crux (+300% Status Chance, +60% Ammo Efficiency)',s:{},hint:'Assumes 10 weakpoint-hit stacks: +300% Status Chance and +60% Ammo Efficiency. A weak-point hit triggers the buff for later body shots; Full Buffs assumes it is active.'},
   {id:'primary_darkshot',group:'Primary',n:'Primary Darkshot (+300% Crit Chance)',s:{},hint:'Assumes invisibility and the Overguard-damage trigger are active.'},
   {id:'primary_bulwark',group:'Primary',n:'Primary Bulwark (+500% Damage cap)',s:{},hint:'Full-rank ceiling assumes at least 1,500 player Armor: +1% damage per Armor point above 1,000, capped at +500%.'},
@@ -1073,7 +1200,7 @@ const ARCANES = [
   {id:'secondary_cryogenic',group:'Secondary',n:'Secondary Cryogenic (+3 Cold on Puncture)',s:{},hint:'Adds 3 Cold stacks per Puncture proc in the simulation; nearby-enemy spread is not counted.'},
   {id:'conjunction_voltage',group:'Secondary',n:'Conjunction Voltage (max: +120% MS, +60% Reload)',s:{},hint:'Full Buffs mode assumes 40 Electricity-proc stacks.'},
   {id:'secondary_outburst',group:'Secondary',n:'Secondary Outburst (+260% CC and CD at 13×)',s:{},hint:'Assumes a 13× combo multiplier is consumed on swap; max rank grants +20% Critical Chance and Critical Damage per consumed combo multiplier.'},
-  {id:'secondary_fortifier',group:'Secondary',n:'Secondary Fortifier (×8 vs Overguard)',s:{},hint:'Overguard is not a target health layer in this simulator; no score adjustment.'},
+  {id:'secondary_fortifier',group:'Secondary',n:'Secondary Fortifier (×8 vs Overguard)',s:{},hint:'TTK applies up to 8x Overguard damage for Secondary and Archgun weapons; the regular DPS sheet excludes this conditional bonus.'},
   {id:'secondary_irradiate',group:'Secondary',n:'Secondary Irradiate (Radiation AoE)',s:{},hint:'Requires 10 Radiation stacks and nearby enemies; no single-target splash score.'},
   {id:'secondary_kinship',group:'Secondary',n:'Secondary Kinship (team/companion condition)',s:{},hint:'Team/companion condition is not modelled.'},
   {id:'akimbo_slip_shot',group:'Secondary',n:'Akimbo Slip Shot (ammo efficiency)',s:{},hint:'Ammo utility only; no direct damage increase.'},
@@ -1270,6 +1397,15 @@ const DEFAULT_BUFFS = [
 const INCARNON_EVOS = {"/W/Torid":{"evo2":[{"n":"None","s":{}},{"n":"Final Fusillade","s":{"flatDmg":51.0},"note":"Increase Base Damage by +51. * +3 Multishot on last shot in magazine. - - Conditional effects not modeled"},{"n":"Plentiful Mayhem","s":{"flatDmg":31.0},"note":"Increase Base Damage by +31. * Multishot consumes ammo directly from Capacity and increases Damage by +60%. - * Damage bonus from multishot consuming ammo is multiplicative to base damage bonuses like . * Affects both modes. In the case of Incarnon Form, it pools directly from its magazine. ** Damage bonus from multishot consuming ammo on applies to projectiles generated by multishot. ** In the Incarnon form, instead of increasing the damage of additional projectiles created by multishot, all multishot bonuses are increased by 60%. Conditional effects not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Swift Deliverance","s":{},"note":"+50% Projectile Speed - - Not modeled"},{"n":"Renewed Horror","s":{},"note":"On Reload from Empty: Lingering damage field duration doubles on first shot. - - Not modeled"},{"n":"Extended Volley","s":{"flatMag":9.0},"note":"Increase Base Magazine Capacity by +9. - * Does not apply to Incarnon Form's Magazine."}],"evo4":[{"n":"None","s":{}},{"n":"Commodore's Fortune","s":{"flatCC":0.2},"note":"Increase Base Critical Chance by +20%. - -"},{"n":"Survivor's Edge","s":{"flatCC":0.15,"flatSC":0.15},"note":"Increase Base Critical Chance by +15%. * Increase Base Status Chance by +15%. - -"},{"n":"Elemental Balance","s":{"flatSC":0.34},"note":"Increase Base Status Chance by +34%. - -"}]},"/W/BurstonPrime":{"evo2":[{"n":"None","s":{}},{"n":"Forceful Finality","s":{"flatDmg":42.0},"note":"Increase Base Damage by +42. *+5 Base Multishot on final magazine burst. - *Multishot bonus is added before mods, and is thus multiplied by multishot bonuses. *Multishot bonus does not affect the Incarnon form. Conditional effects not modeled"},{"n":"Fortress Salvo","s":{"flatDmg":42.0},"note":"Increase Base Damage by +42. *With Armor Over 450: +2 Punch Through. - - Conditional effects not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Extended Volley","s":{"flatMag":21.0},"note":"Increase Base Magazine Capacity by +21. - -"},{"n":"Ready Retaliation","s":{},"note":"On Reload From Empty: +100% Reload Speed. - - Not modeled"},{"n":"Kinetic Battle","s":{},"note":"-50% Weapon Recoil. - - Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Reaver's Rapture","s":{},"note":"On Full Burst Hit: +20% Damage, resets on Reload. - *Caps at 5x for +100% damage, additive with base damage mods such as . *Burst condition is not affected by multishot or punch through, but counts object hits such as nullifier bubbles, and activates even if the first hit of a burst kills the target. *Resets when activating incarnon, and cannot be stacked in Incarnon form. Not modeled"},{"n":"Absolute Valor","s":{"flatCC":0.22},"note":"Increase Base Critical Chance by +22%. - -"},{"n":"Fatal Affliction","s":{},"note":"+40% Direct Damage per Status Type affecting the target. - - Not modeled"}]},"/W/StrunPrime":{"evo2":[{"n":"None","s":{}},{"n":"Tenno Targeting","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Blazing Barrel","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Rapid Reinforcement","s":{"rel":0.6},"note":"+60% Reload Speed. - *The bonus stacks additively with mods such as . Conditional effects not modeled"},{"n":"Galvanic Reload","s":{},"note":"On hitting a target affected with status, 40% chance to restore 1 round into magazine from ammo pool. - *The status effect may originate from any source. *More stacks of on the target make no difference. *The bonus can only apply once per enemy hit per shot. *The bonus does not affect the Incarnon form. Not modeled"},{"n":"Swift Deliverance","s":{},"note":"+30% Projectile Speed. - Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Elemental Balance","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Commodore's Fortune","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Brutal Edge","s":{},"note":"Variant-dependent values; not modeled"}]},"/W/BoarPrime":{"evo2":[{"n":"None","s":{}},{"n":"Reified Bane","s":{"flatDmg":10.0},"note":"Increase Base Damage by +10. *On Reload From Empty: Increase Base Damage by +14. - *The damage bonus is applied after finishing a reload while the magazine is empty, and lasts indefinitely until a manual reload is initiated while the magazine is not empty. Refilling the magazine through other means (such as with ) will not remove the bonus. *Reload From empty bonus is incorrectly listed as +10 in game. Conditional effects not modeled"},{"n":"Fortress Salvo","s":{"flatDmg":16.0},"note":"Increase Base Damage by +16. *With Armor Over 450: +4 Punch Through - - Conditional effects not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Ready Retaliation","s":{},"note":"On Reload From Empty: +100% Reload Speed. - *As the reload speed bonus is only applied at the ''end'' of the first reload from empty, the bonus will not apply to the first reload, only subsequent ones. *Bonus stacks additively with reload speed mods such as . Not modeled"},{"n":"Mercenary Chamber","s":{"magSet":195.0},"note":"Increase Base Ammo Capacity to 195. - -"},{"n":"Practiced Grip","s":{},"note":"Increase Accuracy by +50%. - - Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Elemental Balance","s":{},"note":"Mode/projectile-dependent values; not modeled"},{"n":"Critical Parallel","s":{"flatCC":0.2,"flatCd":0.5},"note":"Increase Base Critical Chance by +20%. *Increase Base Critical Damage Multiplier by +0.5x. - -"},{"n":"Survivor's Edge","s":{},"note":"Mode/projectile-dependent values; not modeled"}]},"/W/BratonPrime":{"evo2":[{"n":"None","s":{}},{"n":"Daring Reverie","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Munitions Grit","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Mercenary Chamber","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Void's Guidance","s":{},"note":"+60% Accuracy * -60% Recoil - Not modeled"},{"n":"Gunsmoke Pick Up","s":{},"note":"On Punch Through Hit: 20% chance for 10% Ammo restored. - * The bonus does not apply to the Incarnon form. Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Critical Parallel","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Prelude of Might","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Survivor's Edge","s":{},"note":"Variant-dependent values; not modeled"}]},"/W/LatronPrime":{"evo2":[{"n":"None","s":{}},{"n":"Riddled Target","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Swift Punishment","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Marksman's Hand","s":{},"note":"-60% Weapon Recoil. - Not modeled"},{"n":"Extended Volley","s":{"flatMag":15.0},"note":"Increase Base Magazine Capacity by +15. -"},{"n":"Marksman's Focus","s":{},"note":"-30% Zoom. - Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Flensing Spikes","s":{},"note":"Remove 20% of enemy Armor per Status. - *Has no effect on enemies immune to armor removal, such as Exploiter Orb or Archons. *Can fully strip Acolytes' armor, though they cannot have more than four Puncture status stacks at once. Not modeled"},{"n":"Deadhead","s":{"headshotMult":1.0},"note":"+100% Headshot Damage. - *The bonus stacks additively with other headshot multiplier bonuses such as the passive from . Conditional effects not modeled"},{"n":"Critical Parallel","s":{},"note":"Variant-dependent values; not modeled"}]},"/W/Phenmor":{"evo2":[{"n":"None","s":{}},{"n":"Void's Guidance","s":{},"note":"+50% Accuracy and +50% less Recoil while Aiming - Not modeled"},{"n":"Rapid Wrath","s":{"fr":0.2},"note":"+20% Fire Rate -"},{"n":"Swift Deliverance","s":{},"note":"+80% Projectile Speed - Not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Retribution's Vessel","s":{"mag":0.5},"note":"+50% Magazine Capacity * Does not affect Incarnon Form."},{"n":"Ready Retaliation","s":{},"note":"On Reload from Empty: +100% Reload Speed for 6 seconds * Affects untransformed Phenmor. Can affect transition into Incarnon form with a well-timed manual reload. Does not affect transition from Incarnon back to base form. Not modeled"},{"n":"Executioner's Fortune","s":{},"note":"On Headshot kill: 20% chance to instant Reload. * Does not affect Incarnon Form Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Survivor's Edge","s":{"flatCCAfter":0.1,"flatSCAfter":0.1},"note":"+10% Critical Chance * +10% Status Chance * Bonuses are added after mods as a flat value."},{"n":"Incarnon Efficiency","s":{},"note":"Headshots Build +50% more Incarnon Transmutation charge. * Reduces the number of weakpoint hits required to fully charge Transmutation to 8. ** Each weakpoint hit generates 51 charge, up from 34. Not modeled"},{"n":"Elemental Excess","s":{"flatCCAfter":-0.1,"flatSCAfter":0.2},"note":"+20% Status Chance * -10% Critical Chance * Bonuses are added after mods as a flat value."}],"evo5":[{"n":"None","s":{}},{"n":"Devouring Attrition","s":{"devouring":true},"note":"50% chance to deal +2000% damage on non-critical hits * Affects both forms. * Damage bonus is multiplicative to base damage bonuses such as . Conditional effects not modeled"},{"n":"Spiteful Defilement","s":{},"note":"Enemies suffering from fewer than 3 Status Effects will receive: +100% Critical Damage * Despite what the in-game description says, the bonus is a +1x flat bonus to critical damage, calculated after percentage modifiers, similarly to 's bonus. * Multiple instances of the same status effect are not counted separately, e.g. having 5 corrosive and 5 radiation status effects on a target will not disable this buff. Not modeled"},{"n":"Lingering Judgement","s":{},"note":"On 2 headshots within 2 seconds: +50% Headshot damage for 8 seconds. * Headshot damage bonus stacks additively with headshot damage bonus. Not modeled"}]},"/W/Felarx":{"evo2":[{"n":"None","s":{}},{"n":"Attuned Accuracy","s":{},"note":"+40% Accuracy when Aiming. - Not modeled"},{"n":"Kinetic Baffle","s":{},"note":"-50% Weapon Recoil * Only applies while aiming. Not modeled"},{"n":"Frictionless Flight","s":{},"note":"+50% Projectile Speed * Only applies while aiming. Not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Dual-Mode Chamber","s":{},"note":"Reload toggles the weapon between +100% Projectile Speed and +4m Punch Through. *Toggles for every shell loaded. For example, reloading all 6 shells will toggle 6 times, leaving it on the mode it started on. *\"Reload when holstered\" effects do toggle Dual-Mode Chamber. *Reloading via 's or 's does not switch chamber mode. *Affects Incarnon Form. Not modeled"},{"n":"Evolved Autoloader","s":{},"note":"+50% Magazine Reloaded/s when Holstered - Not modeled"},{"n":"Mounting Momentum","s":{},"note":"Conditional values; not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Brutal Edge","s":{"flatCCAfter":0.1,"flatSCAfter":0.025},"note":"+10% Critical Chance *+10% Status Chance *Bonuses are added after mods as a flat value. *Status Chance bonus is divided by the base multishot of 4, for only +2.5% Status Chance per pellet. Conditional effects not modeled"},{"n":"Incarnon Catalyst","s":{},"note":"Headshots Build +50% more Incarnon Transmutation charge. *Reduces the number of headshots required to fully charge Transmutation to 20. **Each headshotting-bullet generates 3 charge, up from 2. Not modeled"},{"n":"Racking Wrath","s":{"flatCCAfter":-0.1,"flatSCAfter":0.05},"note":"+20% Status Chance *-10% Critical Chance *Bonuses are added after mods as a flat value. *Status Chance bonus is divided by the base multishot of 4, for only +5% Status Chance per pellet. Conditional effects not modeled"}],"evo5":[{"n":"None","s":{}},{"n":"Devastating Attrition","s":{"devouring":true},"note":"50% chance to deal +2000% damage on ''non-critical'' hits * Affects both forms. * Damage bonus is multiplicative to base damage bonuses such as , and with . Conditional effects not modeled"},{"n":"Ruptured Plentitude","s":{},"note":"On Punch Through 3 enemies: +70% Ammo Efficiency for 20s - Not modeled"},{"n":"Agile Executor","s":{},"note":"Gain 50% Ammo Efficiency while Aim Gliding and Sliding - Not modeled"}]},"/W/SomaPrime":{"evo2":[{"n":"None","s":{}},{"n":"Fortress Salvo","s":{"flatDmg":12.0},"note":"Increase Base Damage by +12. *With Armor Over 450: +4 Punch Through. - *Damage increase is applied per pellet, giving Incarnon Form a total base damage increase of +96. Conditional effects not modeled"},{"n":"Fortifying Bloodshed","s":{"flatDmg":10.0},"note":"Increase Base Damage by +10. *On Status Kill: +100 Overshield. - *Damage increase is applied per pellet, giving Incarnon Form a total base damage increase of +80. * status kill grants shields, which can be overshields. Conditional effects not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Kinetic Battle","s":{},"note":"-50% Weapon Recoil. - - Not modeled"},{"n":"Practiced Grip","s":{},"note":"Increase Accuracy by +50%. - - Not modeled"},{"n":"Rapid Reinforcement","s":{"rel":0.5},"note":"+50% Reload Speed. - -"}],"evo4":[{"n":"None","s":{}},{"n":"Fresh Havoc","s":{},"note":"Conditional values; not modeled"},{"n":"Fatal Affliction","s":{},"note":"+40% Direct Damage per Status Type affecting the target. - - Not modeled"},{"n":"Zeroed In","s":{"flatCd":0.6},"note":"Increase Base Critical Damage Multiplier by +0.6x. - -"}]},"/W/Dread":{"evo2":[{"n":"None","s":{}},{"n":"Hitman's Opportunity","s":{"flatDmg":70.0},"note":"Increase Base Damage by +70. * +100% Damage to enemies below half Health - *The conditional damage bonus ignores the base damage increase from the same perk, the 2x damage from the charged shot (Primary Fire only) and damage bonus. Conditional effects not modeled"},{"n":"Stalker's Resentment","s":{},"note":"Conditional values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Swift Deliverance","s":{},"note":"+30% Projectile Speed - - Not modeled"},{"n":"Marksman's Focus","s":{},"note":"-30% Zoom - - Not modeled"},{"n":"Hitman's Hoard","s":{"magSet":144.0},"note":"Increase Base Ammo Capacity to 144 - * Does not affect the Incarnon form."}],"evo4":[{"n":"None","s":{}},{"n":"Survivor's Edge","s":{"flatCC":0.1,"flatSC":0.1},"note":"Increase Base Critical Chance by +10% * Increase Base Status Chance by +10% - -"},{"n":"Elemental Balance","s":{"flatSC":0.24},"note":"Increase Base Status Chance by +24% - -"},{"n":"Zeroed In","s":{"flatCd":1.0},"note":"Increase Base Critical Damage Multiplier by +1x - -"}]},"/W/ParisPrime":{"evo2":[{"n":"None","s":{}},{"n":"Deadly Pace","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Guardian's Might","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Ardent Trigger","s":{},"note":"On Punch Through Hit: +40% Fire Rate for 6s. - *The fire rate bonus stacks additively with fire rate mods such as but does not apply twice. *The bonus applies when hitting multiple enemies with either the normal or the Incarnon form as well as when hitting enemies through obstacles by adding punch through with mods such as . Not modeled"},{"n":"Markman's Focus","s":{},"note":"-30% Zoom. - - Not modeled"},{"n":"Swift Deliverance","s":{},"note":"+60% Projectile Speed. - - Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Vicious Promise","s":{},"note":"Increase Base Critical Chance by +40% on undamaged enemies. *Increase Base Critical Damage Multiplier by +2x on undamaged enemies. - *Enemies are undamaged as long as their health and shield have not been damaged. **Damaging is not taken into account. Not modeled"},{"n":"Elemental Balance","s":{"flatSC":0.6},"note":"Increase Base Status Chance by +60%. - -"},{"n":"Striking Succession","s":{},"note":"Conditional values; not modeled"}]},"/W/VectisPrime":{"evo2":[{"n":"None","s":{}},{"n":"Inciting Incident","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Lone Enforcer","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Rapid Reinforcement","s":{"rel":0.6},"note":"+60% Reload Speed. - -"},{"n":"Marksman's Hand","s":{},"note":"-60% Recoil. - - Not modeled"},{"n":"Silent Running","s":{},"note":"Reduce the chance an enemy will hear gunfire by 100%. - - Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Deadhead","s":{"headshotMult":0.25},"note":"+25% Headshot Damage. - * Bonus is additive with Vectis's Scope bonus, , , and similar bonuses. Conditional effects not modeled"},{"n":"Critical Parallel","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Survivor's Edge","s":{},"note":"Conditional values; not modeled"}]},"/W/BoltorPrime":{"evo2":[{"n":"None","s":{}},{"n":"Hunter's Mantra","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Crimson Overture","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Swift Deliverance","s":{},"note":"+60% Projectile Speed. - - Not modeled"},{"n":"Extended Volley","s":{"flatMag":20.0},"note":"Increase Base Magazine Capacity by +20. - -"},{"n":"Rapid Reinforcement","s":{"rel":0.6},"note":"+60% Reload Speed. - -"}],"evo4":[{"n":"None","s":{}},{"n":"Elemental Balance","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Survivor's Edge","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Commodore's Fortune","s":{},"note":"Variant-dependent values; not modeled"}]},"/W/Laetum":{"evo2":[{"n":"None","s":{}},{"n":"Marksman's Hand","s":{},"note":"-40% Recoil - Not modeled"},{"n":"Rapid Wrath","s":{"fr":0.2},"note":"+20% Fire Rate -"},{"n":"Raptor's Chase","s":{},"note":"+50% Movement Speed while Aiming - Not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Lethal Rearmament","s":{},"note":"Conditional values; not modeled"},{"n":"Awakened Readiness","s":{},"note":"30% Magazine Reloaded per second while Holstered * Only affects untransformed Laetum. Not modeled"},{"n":"Feather of Justice","s":{},"note":"Gain 60% Ammo Efficiency while Aim Gliding or Sliding. * Does not affect Incarnon Form Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Caput Mortuum","s":{"headshotMult":0.5},"note":"+50% Headshot damage * Affects both modes. * Bonus is additive with Headshot bonuses like . * Bonus is multiplicative to Weakpoint bonuses like and . Conditional effects not modeled"},{"n":"Incarnon Efficiency","s":{},"note":"Headshots Build +50% more Incarnon Transmutation charge. * Reduces the number of weakpoint hits required to fully charge Transmutation to 8. ** Each weakpoint hit generates 27 charge, up from 18. Not modeled"},{"n":"Elemental Excess","s":{"flatCCAfter":-0.1,"flatSCAfter":0.2},"note":"+20% Status Chance * -10% Critical Chance * Bonuses are added after mods as a flat value."}],"evo5":[{"n":"None","s":{}},{"n":"Devouring Attrition","s":{"devouring":true},"note":"50% chance to deal +2000% damage on non-critical hits * Affects both forms. * Damage bonus is multiplicative to base damage bonuses such as . * May not not trigger against Bosses. Conditional effects not modeled"},{"n":"Reaper's Plenty","s":{},"note":"On Headshot: +40% Ammo Efficiency for 6 seconds. * Does not affect Incarnon Form Not modeled"},{"n":"Overwhelming Attrition","s":{},"note":"Conditional values; not modeled"}]},"/W/DualToxocyst":{"evo2":[{"n":"None","s":{}},{"n":"Carnage Reign","s":{"flatDmg":60},"note":"Increase Base Damage by +60. +33% Direct Damage per Status Type affecting the target. With Energy Max >= 200. Not modeled"},{"n":"Fevered Frenzy","s":{"flatDmg":50},"note":"Conditional values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Ready Retaliation","s":{},"note":"On Reload from Empty: +100% Reload Speed. Currently does not work. Not modeled"},{"n":"Evolved Autoloader","s":{},"note":"+50% Magazine Reloaded/s when Holstered. Not modeled"},{"n":"Marksman's Hand","s":{},"note":"-50% Weapon Recoil. Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Commodore's Fortune","s":{"flatCC":0.2},"note":"Increase Base Critical Chance by +20%."},{"n":"Neurotoxin","s":{},"note":"On Headshot: +70% Toxin for 3s. Not modeled"},{"n":"Ripper Rounds","s":{},"note":"On Kill: +3 Punch Through for 7s. Not modeled"}]},"/W/Furis":{"evo2":[{"n":"None","s":{}},{"n":"Haven Foray","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Stormburst","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Practiced Grip","s":{},"note":"Increase Accuracy by +50% - - Not modeled"},{"n":"Extended Volley","s":{"flatMag":25.0},"note":"Increase Base Magazine Capacity by +25. - * The bonus does not apply to the Incarnon form."},{"n":"Executioner's Fortune","s":{},"note":"On Headshot: 10% chance for Instant Reload - - Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Headcracker","s":{},"note":"Conditional values; not modeled"},{"n":"Prelude of Might","s":{},"note":"With Critical Chance below 40%: Increase Base Critical Damage Multiplier by +3x. - * Condition is affected by the critical chance increase effect of status. Not modeled"},{"n":"Elemental Balance","s":{},"note":"Variant-dependent values; not modeled"}]},"/W/LexPrime":{"evo2":[{"n":"None","s":{}},{"n":"Hoplite Virtue","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Trusty Sidearm","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Lex Talionis","s":{},"note":"Conditional values; not modeled"},{"n":"Extended Volley","s":{"flatMag":10.0},"note":"Increase Base Magazine Capacity by +10. - -"},{"n":"Ready Retaliation","s":{},"note":"On Reload From Empty: +100% Reload Speed. - *No duration, applies only to the current reload. *Incarnon transformation done during a reload from empty receives the reload speed bonus. Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Executioner's Dawn","s":{},"note":"On Equip: +100% Headshot Damage for 4s. - *Does not work. Swapping weapons does not result in damage buff or UI indicator. Not modeled"},{"n":"Elemental Balance","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Critical Parallel","s":{},"note":"Variant-dependent values; not modeled"}]},"/W/Onos":{"evo2":[{"n":"None","s":{}},{"n":"Marksman's Hand","s":{},"note":"-30% Recoil - Not modeled"},{"n":"Rapid Wrath","s":{"fr":0.25},"note":"+25% Fire Rate -"},{"n":"Swift Deliverance","s":{},"note":"+50% Projectile Speed - Not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Extended Volley","s":{"flatMag":10.0},"note":"+10 Base Magazine Capacity * *Only affects untransformed Onos."},{"n":"Rapid Reinforcement","s":{"rel":0.3},"note":"+30% Reload Speed * Affects untransformed Onos and transformation into Incarnon mode."},{"n":"Hunter's Rearmament","s":{},"note":"On Kill: 10% chance to replenish 10 Ammo * Only affects untransformed Onos. * Ammo is replenished to the reserve pool, not to the magazine. Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Lethal Lance","s":{},"note":"On Kill: +2.5 Punch Through for 20s * Affects both modes. Not modeled"},{"n":"Incarnon Efficiency","s":{},"note":"Headshots Build +50% more Incarnon Transmutation charge. * Reduces the number of weakpoint hits required to fully charge Transmutation to 8. ** Each weakpoint hit generates 75 charge, up from 50. Not modeled"},{"n":"Elemental Excess","s":{"flatCCAfter":-0.1,"flatSCAfter":0.2},"note":"+20% Status Chance * -10% Critical Chance * Bonuses are added after mods as a flat value."}],"evo5":[{"n":"None","s":{}},{"n":"Sequential Skullbuster","s":{},"note":"Conditional values; not modeled"},{"n":"Impaler's Ferocity","s":{},"note":"On Punch Through Hit: +200% Damage for 10s. * Damage bonus is additive to other base damage mods like . Not modeled"},{"n":"Devastation Cascade","s":{},"note":"Conditional values; not modeled"}]},"/W/SicarusPrime":{"evo2":[{"n":"None","s":{}},{"n":"Feigned Retreat","s":{},"note":"Variant-dependent values; not modeled"},{"n":"King's Gambit","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Void's Guidance","s":{},"note":"+40% Accuracy. Not modeled"},{"n":"Rapid Reinforcement","s":{"rel":0.5},"note":"+50% Reload Speed."},{"n":"Extended Volley","s":{},"note":"Variant-dependent values; not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Commodore's Fortune","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Survivor's Edge","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Wiseman's Regard","s":{},"note":"Conditional values; not modeled"}]},"/W/VastoPrime":{"evo2":[{"n":"None","s":{}},{"n":"Lone Gun","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Deathtrap Trigger","s":{},"note":"Variant-dependent values; not modeled"}],"evo3":[{"n":"None","s":{}},{"n":"Extended Volley","s":{"flatMag":6.0},"note":"Increase Base Magazine Capacity by +6. - *Increased Base Magazine Capacity does not affect Incarnon Form."},{"n":"Marksman's Hand","s":{},"note":"-50% Weapon Recoil. - - Not modeled"},{"n":"Awakened Readiness","s":{},"note":"+20% Magazine Reloaded per second when Holstered. - *Does not apply to Incarnon Form's Magazine. Not modeled"}],"evo4":[{"n":"None","s":{}},{"n":"Commodore's Fortune","s":{},"note":"Variant-dependent values; not modeled"},{"n":"Survivor's Edge","s":{"flatCC":0.1,"flatSC":0.1},"note":"Increase Base Critical Chance by +10%. *Increase Base Status Chance by +10%. - *Status Chance increase for Incarnon Form is divided by the innate multishot. Conditional effects not modeled"},{"n":"Reaper's Plenty","s":{},"note":"On Headshot: Infinite Ammo for 2s. - *Does not apply to Incarnon Form. Not modeled"}]}};
 
 // ============================================================================
+const DATA_BUNDLE = {
+  schemaVersion: 1,
+  gamePatch: '45.0.5+5.1',
+  source: 'embedded',
+  syncedAt: null,
+  W, M, ARCANES, DEFAULT_BUFFS, INCARNON_EVOS
+};
+const BUNDLED_DATA_SNAPSHOT = deepClone({W, M, ARCANES, DEFAULT_BUFFS, INCARNON_EVOS, API_MODS});
+
 // 4. STATE & PERSISTENCE
 // ============================================================================
 const LS_KEY = 'wf_dps_lab_v2';
@@ -1292,6 +1428,9 @@ const state = {
   enemyId: 'corrupted_hg',
   enemyLvl: 9999,
   steelPath: true,
+  overguard: false,
+  shieldGate: false,
+  deviation: 'none',
   emeraldBonus: 0,
   extraStrip: 0,
   primerTypes: 0,
@@ -1320,7 +1459,7 @@ const state = {
 const ACTIVE_STATE_FIELDS = [
   'wId','modeIdx','slots','arcaneId','exilusId','guncoMode','weakpoint',
   'ocucorTendrils','ocucorRefill','evo2Idx','evo3Idx','evo4Idx','evo5Idx',
-  'enemyId','enemyLvl','steelPath','emeraldBonus','extraStrip','primerTypes',
+  'enemyId','enemyLvl','steelPath','overguard','shieldGate','deviation','emeraldBonus','extraStrip','primerTypes',
   'startStacksPct','fullBuffs','killRate','ammoReserve','ammoEffExtra',
   'prePrimed','vigilante','quantize','q','cat','modSearch','chartMode','buffSubTab','buffSearch'
 ];
@@ -1338,6 +1477,9 @@ function restoreActiveState(active){
     if (active[k] !== undefined) { state[k] = deepClone(active[k]); restored = true; }
   });
   if (!restored) return false;
+  if (active.overguard === undefined) state.overguard = false;
+  if (active.shieldGate === undefined) state.shieldGate = false;
+  if (active.deviation === undefined) state.deviation = 'none';
   if (!W.some(w => w.id === state.wId)) state.wId = '/W/Ocucor';
   if (!Array.isArray(state.slots)) state.slots = Array(8).fill(null);
   state.slots = Array(8).fill(null).map((_, i) => typeof state.slots[i] === 'string' ? state.slots[i] : null);
@@ -1400,7 +1542,7 @@ function seedDefaultBuild(){
 const WEAPON_BUILD_FIELDS = [
   'wId','modeIdx','slots','arcaneId','exilusId','guncoMode','weakpoint',
   'ocucorTendrils','ocucorRefill','evo2Idx','evo3Idx','evo4Idx','evo5Idx','enemyId','enemyLvl',
-  'steelPath','emeraldBonus','extraStrip','primerTypes',
+  'steelPath','overguard','shieldGate','deviation','emeraldBonus','extraStrip','primerTypes',
   'startStacksPct','fullBuffs','killRate','ammoReserve','ammoEffExtra',
   'prePrimed','vigilante','quantize','abilityStrengthPct','buffs','rivens'
 ];
@@ -1420,6 +1562,9 @@ function restoreWeaponBuild(build){
     if (k === 'slots' || k === 'buffs' || k === 'rivens') return;
     if (build[k] !== undefined) state[k] = deepClone(build[k]);
   });
+  if (build.overguard === undefined) state.overguard = false;
+  if (build.shieldGate === undefined) state.shieldGate = false;
+  if (build.deviation === undefined) state.deviation = 'none';
   if (Array.isArray(build.slots)) {
     state.slots = Array(8).fill(null).map((_, i) => typeof build.slots[i] === 'string' ? build.slots[i] : null);
   }
@@ -1452,9 +1597,37 @@ function renderSavedWeapons(){
 // ============================================================================
 // 5. CORE DAMAGE, ARMOR & ELEMENTAL ENGINE
 // ============================================================================
+function effectsToStats(effects){
+  const aliases={baseDamage:'dmg',damage:'dmg',multishot:'ms',criticalChance:'cc',criticalDamage:'cd',statusChance:'sc',statusDuration:'sd',statusDamage:'stdmg',fireRate:'fr',reloadSpeed:'rel',magazine:'mag',ammoEfficiency:'ammoEfficiency',punchThrough:'pt',weakPointDamage:'wpd',weakPointCriticalChance:'wpcc'};
+  const valid=new Set([...ALL_STATS.map(([key])=>key),...EL,...COMBINED_ELS,'tau','void']);
+  const stats={};
+  const add=(key,value)=>{
+    if(key.startsWith('fac_') || key.startsWith('fac:')){
+      const faction=key.slice(4), statsFac=stats.fac||(stats.fac={});
+      statsFac[faction]=(statsFac[faction]||0)+value;
+    }else if(valid.has(key)) stats[key]=(stats[key]||0)+value;
+  };
+  for(const effect of effects||[]){
+    const raw=String(effect.bucket||effect.target||effect.stat||'');
+    const key=aliases[raw]||raw, value=Number(effect.value??effect.amount??effect.val);
+    if(key && Number.isFinite(value)) add(key,value);
+  }
+  return stats;
+}
+function normalizeModRecord(mod){
+  if(!mod || !Array.isArray(mod.effects)) return mod;
+  const stats={...(mod.s||{})}, extra=effectsToStats(mod.effects);
+  for(const [key,value] of Object.entries(extra)){
+    if(key==='fac'){
+      stats.fac={...(stats.fac||{})};
+      for(const [faction,amount] of Object.entries(value)) stats.fac[faction]=(stats.fac[faction]||0)+amount;
+    }else stats[key]=(stats[key]||0)+value;
+  }
+  return {...mod,s:stats};
+}
 function getWeapon(id){ return W.find(w => w.id === id) || W[0]; }
 function getEnemy(id){ return ENEMIES.find(e => e.id === id) || ENEMIES[0]; }
-function allMods(){ return [...M, ...API_MODS]; }
+function allMods(){ return [...M, ...API_MODS].map(normalizeModRecord); }
 function findMod(id){ return allMods().find(m => m.id === id) || null; }
 function getModOrRiven(id){
   if (!id) return null;
@@ -1537,11 +1710,13 @@ function calcEnemyStats(enemyCfg, permStripSum, corrStacks, heatStripFraction=0)
   const heatStrip = clamp(Number(heatStripFraction) || 0, 0, 0.50);
 
   let effArmor = rawArmor * (1 - permStrip) * (1 - corrStrip) * (1 - heatStrip);
-  effArmor = clamp(effArmor, 0, 2700);
-  // Post–Jade Shadows armor DR uses the square-root curve up to the 2,700 armor cap.
-  const dr = effArmor > 0 ? 0.90 * Math.sqrt(effArmor / 2700) : 0;
+  effArmor = Math.max(0, effArmor);
+  const dr = enemyArmorDamageReduction(effArmor);
+  const overguard = enemyCfg.deviation === 'bolstered' || enemyCfg.overguard === true
+    ? hp * 0.5
+    : Math.max(0, Number(enemyCfg.overguardHp) || (typeof enemyCfg.overguard === 'number' ? enemyCfg.overguard : 0));
   return {
-    preset, effLvl, hp, shield, rawArmor, effArmor, dr,
+    preset, effLvl, hp, shield, overguard, rawArmor, effArmor, dr,
     armorMult: 1 - dr, permStrip, corrStrip, heatStrip, maxCorrStacks,
     damageResistances: preset.resist || {}
   };
@@ -1728,9 +1903,9 @@ function computeBuildStats(snap, opts={}){
   }).filter(Boolean));
 
   const eligibleArcaneIds = new Set(eligibleWeaponArcanes(w).map(a => a.id));
-  const requestedArcane = ARCANES.find(a => a.id === snap.arcaneId);
-  const arcane = requestedArcane && eligibleArcaneIds.has(requestedArcane.id) ? requestedArcane : ARCANES[0];
-  const exilus = EXILUS.find(e => e.id === snap.exilusId) || EXILUS[0];
+  const requestedArcane = normalizeModRecord(ARCANES.find(a => a.id === snap.arcaneId));
+  const arcane = requestedArcane && eligibleArcaneIds.has(requestedArcane.id) ? requestedArcane : normalizeModRecord(ARCANES[0]);
+  const exilus = normalizeModRecord(EXILUS.find(e => e.id === snap.exilusId)) || normalizeModRecord(EXILUS[0]);
 
   const S = {};
   const addS = (k, v) => { S[k] = (S[k] || 0) + v; };
@@ -1764,10 +1939,8 @@ function computeBuildStats(snap, opts={}){
       case 'shotgun_chipflip': {
         const chipflipRamp = snap.fullBuffs !== false ? 1 : clamp(Number(snap.startStacksPct || 0) / 100, 0, 1);
         const expectedPellets = lockMs ? baseMs : (baseMs + (S.flatMs || 0)) * (1 + (S.ms || 0) + (S.msRamp || 0) * (S.msStacks || 0) * chipflipRamp);
-        if (w.t === 'Shotgun' && expectedPellets >= 3) {
-          if (snap.weakpoint) addS('cc', 1.5);
-          else addS('cd', 1.5);
-        }
+        const chipflip=shotgunChipflipBonus(w.t,expectedPellets,snap.weakpoint);
+        if(chipflip) addS(chipflip.stat,chipflip.value);
         break;
       }
       case 'shotgun_vendetta': if (w.t === 'Shotgun') { addS('ms', 1.8); addS('rel', 0.75); } break;
@@ -1811,6 +1984,17 @@ function computeBuildStats(snap, opts={}){
   let ccFlat = 0, covenantCcFlat = 0, cdFlat = 0, cdMult = 1, extraPrimerBuff = 0;
   (snap.buffs || []).filter(b => b.on && !b.unsupported).forEach(b => {
     if (b.weaponClass && b.weaponClass !== w.c) return;
+    if(Array.isArray(b.effects)){
+      const stats=effectsToStats(b.effects);
+      for(const [key,value] of Object.entries(stats)){
+        if(key==='fac'){
+          for(const [faction,amount] of Object.entries(value)) if(enemyPreset.baneFaction===faction) baneBonus+=amount;
+        }else if(EL.includes(key) || COMBINED_ELS.includes(key) || key==='tau' || key==='void'){
+          buffElems.push({el:key,ratio:value,combine:!!b.combine,src:b.n});
+        }else addS(key,value);
+      }
+      return;
+    }
     const rawValue = buffBaseValue(b);
     const scalesWithStrength = buffScalesWithStrength(b);
     const v = (rawValue / 100) * (scalesWithStrength ? abilityStrengthMult : 1);
@@ -1941,12 +2125,12 @@ function computeBuildStats(snap, opts={}){
   const vigBonus = (snap.vigilante && vigCount > 0) ? Math.min(0.30, 0.05 * vigCount) : 0;
   const devouringBonus = S.devouring ? nonCritChance * 0.5 * 20 : 0;
   const criticalHitChance = Math.min(1, critChance);
-  const avgCrit = 1 + critChance * (cdFinal - 1) + devouringBonus + vigBonus * criticalHitChance * (cdFinal - 1);
+  const avgCrit = 1 + criticalExpectedTier(critChance) * (cdFinal - 1) + devouringBonus + vigBonus * criticalHitChance * (cdFinal - 1);
 
   const headcrit = !!enemyPreset.headcrit;
   const wpMult = snap.weakpoint ? (2.0 + (S.wpd || 0)) * 1.5 * (1 + (S.headshotMult || 0)) : 1;
   const weakpointAvgCrit = snap.weakpoint && headcrit
-    ? 1 + critChance * (2 * cdFinal - 1) + devouringBonus + vigBonus * criticalHitChance * (2 * cdFinal - 1)
+    ? 1 + criticalExpectedTier(critChance) * (2 * cdFinal - 1) + devouringBonus + vigBonus * criticalHitChance * (2 * cdFinal - 1)
     : avgCrit;
 
   // Multishot (Acuity locks MS to base!)
@@ -2053,6 +2237,99 @@ function beamRampPositionForDamage(value, start=0.20){
   const v = Number(value);
   return clamp(((Number.isFinite(v) ? v : s)-s)*(0.60/(1-s)),0,0.60);
 }
+function createDefenseTracker(enemy, options={}){
+  const initial = {
+    overguard: Math.max(0, Number(enemy.overguard) || 0),
+    shield: Math.max(0, Number(enemy.shield) || 0),
+    health: Math.max(0, Number(enemy.hp) || 0)
+  };
+  let overguard = initial.overguard, shield = initial.shield, health = initial.health;
+  let gateUntil = 0, killed = health <= 0, ttk = killed ? 0 : null;
+  let shotsToKill = 0, reloadsToKill = 0;
+  let counters = {shots:0, reloads:0};
+  const clearAt = {overguard:initial.overguard<=0?0:null, shield:initial.shield<=0?0:null, health:killed?0:null};
+  const hitSequence = [], layerBreaks = [];
+  const record = (t, layer, amount, type, weakpoint, kind) => {
+    hitSequence.push({t, layer, amount, type, kind:kind||'direct', weakpoint:!!weakpoint});
+  };
+  const breakLayer = (layer, t, amount) => {
+    if(clearAt[layer] !== null) return;
+    clearAt[layer] = t;
+    layerBreaks.push({t, layer, amount});
+  };
+  const add = (amount, meta={}) => {
+    const t = Number.isFinite(meta.t) ? meta.t : 0;
+    let incoming = Number(amount);
+    if(!Number.isFinite(incoming) || incoming<=0 || killed) return;
+    const type = meta.type || 'direct';
+    const weakpoint = !!meta.weakpoint;
+    const bypassShield = type==='toxin' || meta.bypassShield===true;
+    let overguardIncoming = Number.isFinite(meta.overguardAmount) ? Math.max(0, Number(meta.overguardAmount)) : incoming;
+    let healthIncoming = incoming;
+    if(options.deviation==='sealed' && !weakpoint){
+      overguardIncoming *= 0.1;
+      healthIncoming *= 0.1;
+    }
+    overguardIncoming *= options.overguardMultiplier || 1;
+    if(overguard>0 && overguardIncoming>0){
+      const fraction = clamp(overguard/overguardIncoming,0,1);
+      const used = overguardIncoming*fraction;
+      overguard = Math.max(0,overguard-used);
+      healthIncoming *= 1-fraction;
+      record(t,'overguard',used,type,weakpoint,meta.kind);
+      if(overguard<=1e-8){
+        overguard = 0;
+        breakLayer('overguard',t,used);
+      }
+    }
+    if(healthIncoming<=0) return;
+    if(shield>0 && !bypassShield){
+      const used = Math.min(shield,healthIncoming);
+      shield -= used;
+      healthIncoming -= used;
+      record(t,'shield',used,type,weakpoint,meta.kind);
+      if(shield<=1e-8){
+        shield = 0;
+        breakLayer('shield',t,used);
+        if(options.shieldGate) gateUntil = t+0.1;
+      }
+    }
+    if(healthIncoming>0){
+      if(options.shieldGate && t<gateUntil-1e-9 && !weakpoint) healthIncoming *= 0.05;
+      health -= healthIncoming;
+      record(t,'health',healthIncoming,type,weakpoint,meta.kind);
+      if(health<=1e-8){
+        health = 0;
+        killed = true;
+        ttk = t;
+        shotsToKill = counters.shots;
+        reloadsToKill = counters.reloads;
+        breakLayer('health',t,healthIncoming);
+      }
+    }
+  };
+  const result = () => {
+    const overguardStart = 0;
+    const shieldStart = clearAt.overguard || overguardStart;
+    const healthStart = clearAt.shield || shieldStart;
+    return {
+      ttk, shotsToKill, reloadsToKill, killed, notKilledWithin120:!killed,
+      ttkLayers:{
+        overguard:{initial:initial.overguard,remaining:overguard,clearedAt:clearAt.overguard,duration:clearAt.overguard===null?null:Math.max(0,clearAt.overguard-overguardStart)},
+        shield:{initial:initial.shield,remaining:shield,clearedAt:clearAt.shield,duration:clearAt.shield===null?null:Math.max(0,clearAt.shield-shieldStart)},
+        health:{initial:initial.health,remaining:health,clearedAt:clearAt.health,duration:ttk===null?null:Math.max(0,ttk-healthStart)}
+      },
+      layerBreaks, hitSequence
+    };
+  };
+  return {
+    add,
+    setCounters:(shots,reloads)=>{ counters={shots:Number(shots)||0,reloads:Number(reloads)||0}; },
+    result,
+    get overguard(){ return overguard; }
+  };
+}
+
 function simulateBuild(snap){
   const T_MAX = 120;
   const dt = 0.1;
@@ -2130,6 +2407,8 @@ function simulateBuild(snap){
   const instantWindowSteps = Math.max(1, Math.round(1 / dt));
   const instantRingDmg = [];
   const initialEnemy = computeBuildStats(snap,{rampFrac:1,corrStacks,heatActive:heatStacks>0,heatStrip:0,coldStacks}).enemy;
+  const fortifierOverguard = snap.arcaneId==='secondary_fortifier' && (w.c==='Secondary' || w.c==='Archgun') ? 8 : 1;
+  const ttkTracker = createDefenseTracker(initialEnemy,{shieldGate:!!snap.shieldGate,deviation:snap.deviation||'none',overguardMultiplier:fortifierOverguard});
   const armorSeries = [{t:0,remaining:Math.min(initialEnemy.rawArmor,2700)>0?initialEnemy.effArmor/Math.min(initialEnemy.rawArmor,2700)*100:0,dr:initialEnemy.dr*100}];
   let oneShotArcanePending = snap.fullBuffs !== false && (
     snap.arcaneId === 'secondary_surge' || (snap.arcaneId === 'longbow_sharpshot' && w.t === 'Bow' && snap.weakpoint)
@@ -2141,7 +2420,6 @@ function simulateBuild(snap){
   const ringDmg = [];
   let finalStatusTypes = 0;
   // Heat strip tracks remaining armor so partial ramps/recovery and re-procs are continuous.
-  const heatStripFactor = 0.8409; // Each ramp step removes 15.91% of remaining armor; four steps cap at 50%.
   const heatStripState = {remaining:snap.prePrimed?0.5:1, phase:'idle', elapsed:0};
   const advanceHeatStrip = (active, sdMult) => {
     const durationScale = Math.max(0.1, Number(sdMult)||1);
@@ -2152,7 +2430,7 @@ function simulateBuild(snap){
       heatStripState.elapsed += dt;
       while (heatStripState.elapsed >= rampStep - 1e-9 && heatStripState.remaining > 0.50001) {
         heatStripState.elapsed -= rampStep;
-        heatStripState.remaining = Math.max(0.5, heatStripState.remaining * heatStripFactor);
+        heatStripState.remaining = heatStripRemaining(heatStripState.remaining);
       }
       if (heatStripState.remaining <= 0.50001) { heatStripState.remaining=0.5; heatStripState.elapsed=0; }
     } else if (heatStripState.remaining < 1 - 1e-9) {
@@ -2160,7 +2438,7 @@ function simulateBuild(snap){
       heatStripState.elapsed += dt;
       while (heatStripState.elapsed >= recoveryStep - 1e-9 && heatStripState.remaining < 1 - 1e-9) {
         heatStripState.elapsed -= recoveryStep;
-        heatStripState.remaining = Math.min(1, heatStripState.remaining / heatStripFactor);
+        heatStripState.remaining = heatRecoveryRemaining(heatStripState.remaining);
       }
       if (heatStripState.remaining >= 0.99998) { heatStripState.remaining=1; heatStripState.phase='idle'; heatStripState.elapsed=0; }
     } else {
@@ -2284,6 +2562,7 @@ function simulateBuild(snap){
       shotsFired+=shots;
     }
 
+    ttkTracker.setCounters(shotsFired,reloadCount);
     let stepDmg=0;
     if (shots>1e-9) {
       let shotDamageMultiplier=1;
@@ -2301,6 +2580,13 @@ function simulateBuild(snap){
       totals.direct_ips+=directHit*ipsShare;
       totals.direct_elem+=directHit*(1-ipsShare);
       stepDmg+=directHit;
+      for(const [type,value] of Object.entries(c.out)){
+        if(!(value>0)) continue;
+        const resistance=Number(c.enemy.damageResistances[type]??1);
+        const amount=pellets*value*(Number.isFinite(resistance)?resistance:1)*c.directMult*shotDamageMultiplier*beamDamageMultiplier;
+        const overguardAmount=pellets*value*c.directMult/Math.max(c.enemy.armorMult,1e-9)*shotDamageMultiplier*beamDamageMultiplier*(type==='void'?1.5:1);
+        ttkTracker.add(amount,{t,type,weakpoint:snap.weakpoint,bypassShield:type==='toxin',overguardAmount});
+      }
 
       // Toxic Lash is a separate Toxin hit based on the fully modded weapon hit.
       // Faction Damage applies to the weapon hit, the Extra Hit, and the Toxin ticks.
@@ -2310,18 +2596,23 @@ function simulateBuild(snap){
         const lashDirect=pellets*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.viralMult*c.enemy.armorMult*toxinResist;
         totals.toxic_lash+=lashDirect;
         stepDmg+=lashDirect;
+        const overguardLash=pellets*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.viralMult;
+        ttkTracker.add(lashDirect,{t,type:'toxin',weakpoint:snap.weakpoint,bypassShield:true,overguardAmount:overguardLash});
         const lashDotRaw=0.50*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.factionBucket*c.statusDmgBucket*(1+c.toxinModSum)*pellets;
         toxinTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:lashDotRaw,type:'toxin',bypassArmor:false});
         addStatusType('toxin',pellets,t+6*c.statusDurMult);
         if(c.statusFlatDmg>0){
           const empoweredLash=pellets*c.statusFlatDmg*c.enemy.armorMult*c.viralMult*toxinResist;
           totals.cascadia_empowered+=empoweredLash; stepDmg+=empoweredLash;
+          ttkTracker.add(empoweredLash,{t,type:'toxin',weakpoint:snap.weakpoint,bypassShield:true,overguardAmount:pellets*c.statusFlatDmg*c.viralMult});
         }
       }
       if (c.xataPct>0) {
         const voidResist=Number(c.enemy.damageResistances.void??1);
         const xataDirect=pellets*c.rawDamagePerPellet*c.xataPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.wpMult*c.viralMult*c.enemy.armorMult*(Number.isFinite(voidResist)?voidResist:1);
         totals.xata+=xataDirect; stepDmg+=xataDirect;
+        const overguardXata=pellets*c.rawDamagePerPellet*c.xataPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.wpMult*c.viralMult*1.5;
+        ttkTracker.add(xataDirect,{t,type:'void',weakpoint:snap.weakpoint,overguardAmount:overguardXata});
         addStatusType('void',pellets*c.scFinal*(1+0.10*Math.min(10,tauStacks)),t+STATUS_BASE_DURATION.void*c.statusDurMult);
       }
 
@@ -2332,7 +2623,9 @@ function simulateBuild(snap){
         for (const [type,share] of Object.entries(c.shares)) {
           if (!(share>0)) continue;
           const typeResist=Number(c.enemy.damageResistances[type]??1);
-          empowered += procs*share*c.statusFlatDmg*c.enemy.armorMult*c.viralMult*(Number.isFinite(typeResist)?typeResist:1);
+          const typeEmpowered=procs*share*c.statusFlatDmg*c.enemy.armorMult*c.viralMult*(Number.isFinite(typeResist)?typeResist:1);
+          empowered += typeEmpowered;
+          ttkTracker.add(typeEmpowered,{t,type,weakpoint:snap.weakpoint,bypassShield:type==='toxin',overguardAmount:procs*share*c.statusFlatDmg*c.viralMult*(type==='void'?1.5:1)});
         }
         totals.cascadia_empowered+=empowered; stepDmg+=empowered;
       }
@@ -2380,7 +2673,7 @@ function simulateBuild(snap){
       }
       if (c.shares.slash) {
         const pSlash=procs*c.shares.slash;
-        if (pSlash>1e-8) slashTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:0.35*doTBaseRaw*pSlash,type:'slash',bypassArmor:true});
+        if (pSlash>1e-8) slashTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:slashTickRaw(doTBaseRaw,pSlash),type:'slash',bypassArmor:true});
       }
       if (c.shares.heat) {
         const pHeat=procs*c.shares.heat;
@@ -2425,14 +2718,17 @@ function simulateBuild(snap){
     };
     const dotMitigation=(instance)=>tickCalc.viralMult*(instance.bypassArmor?1:tickCalc.enemy.armorMult)*damageTypeMultiplier(instance.type||'toxin');
     let sD=0,txD=0,gD=0,eD=0;
+    const trackDot=(amount,instance)=>{
+      ttkTracker.add(amount,{t,type:instance.type||'toxin',kind:'dot',bypassShield:instance.type==='toxin',overguardAmount:instance.dpsRaw*tickCalc.viralMult*dt*(instance.type==='void'?1.5:1)});
+    };
     const tickIf=(arr,add)=>arr.filter(x=>{
-      if(x.exp>t+1e-9){if(x.start<=t+1e-9)add(x.dpsRaw*dotMitigation(x)*dt);return true;}
+      if(x.exp>t+1e-9){if(x.start<=t+1e-9){const amount=x.dpsRaw*dotMitigation(x)*dt;add(amount,x);}return true;}
       return false;
     });
-    slashTicks=tickIf(slashTicks,v=>sD+=v);
-    toxinTicks=tickIf(toxinTicks,v=>txD+=v);
-    gasTicks=tickIf(gasTicks,v=>gD+=v);
-    elecTicks=tickIf(elecTicks,v=>eD+=v);
+    slashTicks=tickIf(slashTicks,(v,x)=>{sD+=v;trackDot(v,x);});
+    toxinTicks=tickIf(toxinTicks,(v,x)=>{txD+=v;trackDot(v,x);});
+    gasTicks=tickIf(gasTicks,(v,x)=>{gD+=v;trackDot(v,x);});
+    elecTicks=tickIf(elecTicks,(v,x)=>{eD+=v;trackDot(v,x);});
 
     let hD=0;
     heatQueue=heatQueue.filter(x=>x.tickExp>t+1e-9&&x.n>1e-8);
@@ -2442,11 +2738,28 @@ function simulateBuild(snap){
     if(heatSnapshotDps>0){
       // Each Heat proc snapshots its offensive tick power; Viral and armor are dynamic at tick time.
       hD=heatSnapshotDps*tickCalc.viralMult*tickCalc.enemy.armorMult*damageTypeMultiplier('heat')*dt;
+      ttkTracker.add(hD,{t,type:'heat',kind:'dot',overguardAmount:heatSnapshotDps*tickCalc.viralMult*dt});
     }
-    let bD=0;
+    let bD=0,bDOverguard=0;
     const totalBlastN=blastStacks.reduce((sum,x)=>sum+x.n,0);
-    if(totalBlastN>=10){blastStacks.forEach(x=>bD+=x.n*0.30*x.dmg*tickCalc.viralMult*tickCalc.enemy.armorMult*damageTypeMultiplier('blast'));blastStacks=[];}
-    else blastStacks=blastStacks.filter(x=>{if(x.exp<=t){bD+=x.n*0.30*x.dmg*tickCalc.viralMult*tickCalc.enemy.armorMult*damageTypeMultiplier('blast');return false;}return true;});
+    if(totalBlastN>=10){
+      blastStacks.forEach(x=>{
+        const raw=blastDetonationRaw(x.n,x.dmg)*tickCalc.viralMult;
+        bD+=raw*tickCalc.enemy.armorMult*damageTypeMultiplier('blast');
+        bDOverguard+=raw;
+      });
+      blastStacks=[];
+    }
+    else blastStacks=blastStacks.filter(x=>{
+      if(x.exp<=t){
+        const raw=blastDetonationRaw(x.n,x.dmg)*tickCalc.viralMult;
+        bD+=raw*tickCalc.enemy.armorMult*damageTypeMultiplier('blast');
+        bDOverguard+=raw;
+        return false;
+      }
+      return true;
+    });
+    ttkTracker.add(bD,{t,type:'blast',kind:'detonation',overguardAmount:bDOverguard});
 
     totals.slash+=sD;totals.electricity+=eD;totals.heat+=hD;totals.toxin+=txD;totals.gas+=gD;totals.blast+=bD;
     stepDmg+=sD+hD+txD+gD+bD+eD;
@@ -2467,7 +2780,9 @@ function simulateBuild(snap){
   }
 
   const finalHeatStrip=1-heatStripState.remaining;
+  const ttkResult=ttkTracker.result();
   return {
+    ...ttkResult,
     bur2:dmg2s/2,sus15:dmg15s/15,dpsAt15s:dmgAt15s,sus120:cumDmg/T_MAX,
     steadyDps:steadyWindowDmg/steadyWindowSeconds,steadyWindowSeconds,rollingWindowSeconds,cum120:cumDmg,
     reloadPct:reloadTime/T_MAX*100,reloadCount,dryPct:dryTime/T_MAX*100,dryAt,shotsFired,ammoReserveLeft:reserveLeft,
@@ -2851,6 +3166,9 @@ function renderEnemyControls(){
   $('selEnemy').innerHTML = ENEMIES.map(e => `<option value="${e.id}" ${e.id===state.enemyId?'selected':''}>${e.n}</option>`).join('');
   $('inpEnemyLvl').value = state.enemyLvl;
   $('chkSteelPath').checked = state.steelPath;
+  $('chkOverguard').checked = !!state.overguard;
+  $('chkShieldGate').checked = !!state.shieldGate;
+  $('selDeviation').value = state.deviation || 'none';
   $('selEmerald').value = state.emeraldBonus;
   $('inpExtraStrip').value = state.extraStrip;
   $('inpPrimerTypes').value = state.primerTypes;
@@ -2892,7 +3210,7 @@ function recalculate(){
 
   $('resTitle').textContent = c.w.n;
   $('resSub').textContent = `${c.mode.n} · ${c.w.t} · Trigger: ${c.mode.tr || c.w.tr || 'Melee'}`;
-  $('pillArmorDR').textContent = `Armor DR: ${fx(c.enemy.dr*100,1)}% (${fx(c.enemy.effArmor)}/${fx(2700)})`;
+  $('pillArmorDR').textContent = `Armor DR: ${fx(c.enemy.dr*100,1)}% (${fx(c.enemy.effArmor)} net armor)`;
 
   $('resKPIs').innerHTML = `
     <div class="kpi k2"><div class="big">${fxShort(sim.bur2)}</div><div class="sub">2s Sim Burst DPS</div></div>
@@ -2902,9 +3220,13 @@ function recalculate(){
     <div class="kpi k3"><div class="big">${fxShort(sim.steadyDps)}</div><div class="sub">Steady-state DPS (last ${sim.steadyWindowSeconds}s)</div></div>
     <div class="kpi k4"><div class="big">${fxShort(c.hitDamagePerShot)}</div><div class="sub">Avg Damage / Shot</div></div>
     <div class="kpi k4"><div class="big">${fxShort(c.sheetSus)}</div><div class="sub">Sheet Sustained (end-state calc; no kill refills)</div></div>
+    <div class="kpi k4"><div class="big">${sim.killed ? fx(sim.ttk,2)+'s' : 'Not killed within 120s'}</div><div class="sub">TTK · ${sim.shotsToKill} shots / ${sim.reloadsToKill} reloads to kill</div></div>
     <div class="kpi k4"><div class="big">${fx(sim.reloadPct,1)}%</div><div class="sub">Time reloading (${sim.reloadCount} reloads · ${fx(c.relFinal,2)}s each${c.ammoEff>0?` · AE ${fx(c.ammoEff*100,0)}%`:''})</div></div>
     ${sim.dryAt !== null ? `<div class="kpi k4"><div class="big">${fx(sim.dryAt,0)}s</div><div class="sub">Out of ammo (no firing for ${fx(sim.dryPct,0)}% of the run)</div></div>` : ''}
   `;
+
+  const layerDuration = key => sim.ttkLayers[key].duration===null ? 'not cleared' : fx(sim.ttkLayers[key].duration,2)+'s';
+  $('ttkLayerSummary').textContent = `Defense layers: Overguard ${layerDuration('overguard')} · Shields ${layerDuration('shield')} · Health ${layerDuration('health')}${sim.notKilledWithin120?' · Target survives the full 120s window':''}`;
 
   const ents = Object.entries(c.out).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   const tot = c.moddedBaseShot || 1;
@@ -3161,12 +3483,12 @@ function addCompareSnapshot(){
       wId:state.wId, modeIdx:state.modeIdx, slots:state.slots, arcaneId:state.arcaneId, exilusId:state.exilusId,
       guncoMode:state.guncoMode, weakpoint:state.weakpoint, ocucorTendrils:state.ocucorTendrils, ocucorRefill:state.ocucorRefill,
       evo2Idx:state.evo2Idx, evo3Idx:state.evo3Idx, evo4Idx:state.evo4Idx, evo5Idx:state.evo5Idx, enemyId:state.enemyId, enemyLvl:state.enemyLvl,
-      steelPath:state.steelPath, emeraldBonus:state.emeraldBonus,
+      steelPath:state.steelPath, overguard:state.overguard, shieldGate:state.shieldGate, deviation:state.deviation, emeraldBonus:state.emeraldBonus,
       extraStrip:state.extraStrip, primerTypes:state.primerTypes, startStacksPct:state.startStacksPct, fullBuffs:state.fullBuffs,
       killRate:state.killRate, ammoReserve:state.ammoReserve, ammoEffExtra:state.ammoEffExtra, prePrimed:state.prePrimed, vigilante:state.vigilante, quantize:state.quantize,
       buffs:state.buffs, rivens:state.rivens, abilityStrengthPct:state.abilityStrengthPct
     }),
-    sim: {bur2: sim.bur2, sus120: sim.sus120, series: sim.series},
+    sim: {bur2: sim.bur2, sus120: sim.sus120, series: sim.series, ttk:sim.ttk, killed:sim.killed, ttkLayers:sim.ttkLayers},
     summary: {
       weapon: w.n, mode: (w.a[state.modeIdx]||w.a[0]).n,
       dr: sim.finalCalc.enemy.dr, buffsOn: state.buffs.filter(b=>b.on).length,
@@ -3231,6 +3553,246 @@ function renderCompareCharts(){
 // ============================================================================
 // 14. PUBLIC EXPORT CACHE (offline fallback)
 // ============================================================================
+const DATA_BUNDLE_CACHE_KEY = 'wf_dps_data_bundle_v1';
+const PUBLIC_EXPORT_MIRROR_BASE = 'https://raw.githubusercontent.com/calamity-inc/warframe-public-export/senpai/';
+let pendingDataBundle = null;
+
+function dataBundleForExport(){
+  return deepClone({
+    schemaVersion: DATA_BUNDLE.schemaVersion,
+    gamePatch: DATA_BUNDLE.gamePatch,
+    source: DATA_BUNDLE.source,
+    syncedAt: DATA_BUNDLE.syncedAt,
+    catalogs: {W, M, ARCANES, DEFAULT_BUFFS, INCARNON_EVOS, API_MODS}
+  });
+}
+
+function normalizeDataBundle(input){
+  if(!input || typeof input !== 'object') throw new Error('Data bundle must be a JSON object.');
+  const catalogs = input.catalogs || input;
+  for(const key of ['W','M','ARCANES','DEFAULT_BUFFS']){
+    if(!Array.isArray(catalogs[key])) throw new Error(`Data bundle catalog ${key} must be an array.`);
+  }
+  if(!catalogs.INCARNON_EVOS || typeof catalogs.INCARNON_EVOS !== 'object' || Array.isArray(catalogs.INCARNON_EVOS)){
+    throw new Error('Data bundle catalog INCARNON_EVOS must be an object.');
+  }
+  return {
+    schemaVersion: Number(input.schemaVersion) || 1,
+    gamePatch: String(input.gamePatch || DATA_BUNDLE.gamePatch),
+    source: String(input.source || 'imported'),
+    syncedAt: input.syncedAt ? String(input.syncedAt) : null,
+    catalogs: deepClone({
+      W: catalogs.W, M: catalogs.M, ARCANES: catalogs.ARCANES,
+      DEFAULT_BUFFS: catalogs.DEFAULT_BUFFS, INCARNON_EVOS: catalogs.INCARNON_EVOS,
+      API_MODS: Array.isArray(catalogs.API_MODS) ? catalogs.API_MODS : []
+    })
+  };
+}
+
+function diffDataItems(current, next){
+  const keyOf = item => String(item.id || item.n || '');
+  const currentByKey = new Map(current.map(item => [keyOf(item), item]));
+  const nextKeys = new Set(next.map(keyOf));
+  const added = [], modified = [];
+  for(const item of next){
+    const key = keyOf(item), previous = currentByKey.get(key);
+    if(!previous) added.push(item.n || key);
+    else if(JSON.stringify(previous) !== JSON.stringify(item)) modified.push(item.n || key);
+  }
+  const removed = current.filter(item => !nextKeys.has(keyOf(item))).map(item => item.n || keyOf(item));
+  return {added, modified, removed};
+}
+
+function diffDataBundles(current, next){
+  return {
+    weapons: diffDataItems(current.catalogs.W, next.catalogs.W),
+    mods: diffDataItems([...current.catalogs.M, ...current.catalogs.API_MODS], [...next.catalogs.M, ...next.catalogs.API_MODS]),
+    arcades: diffDataItems(current.catalogs.ARCANES, next.catalogs.ARCANES),
+    buffs: diffDataItems(current.catalogs.DEFAULT_BUFFS, next.catalogs.DEFAULT_BUFFS)
+  };
+}
+
+function renderDataDiff(diff){
+  const box = $('dataDiffPreview');
+  if(!box) return;
+  const section = (label, value) => {
+    const parts = [];
+    for(const kind of ['added','modified','removed']){
+      if(value[kind].length) parts.push(`${kind}: ${value[kind].slice(0,12).map(escapeApiText).join(', ')}${value[kind].length > 12 ? ` +${value[kind].length - 12} more` : ''}`);
+    }
+    return `<div><strong>${escapeApiText(label)}:</strong> ${parts.length ? parts.join('; ') : 'no changes'}</div>`;
+  };
+  box.innerHTML = `<strong>Preview only — apply is required.</strong>${section('Weapons', diff.weapons)}${section('Mods', diff.mods)}${section('Arcanes', diff.arcades)}${section('Buffs', diff.buffs)}`;
+  $('btnDataApply').disabled = false;
+}
+
+function setDataBundleStatus(message){
+  const box = $('dataBundleStatus');
+  if(box) box.textContent = message;
+}
+
+function previewDataBundle(input){
+  const next = normalizeDataBundle(input);
+  pendingDataBundle = next;
+  const diff = diffDataBundles(dataBundleForExport(), next);
+  renderDataDiff(diff);
+  setDataBundleStatus(`Previewing ${next.source} (${next.gamePatch}); current data has not changed.`);
+  return diff;
+}
+
+function applyDataBundle(input, options={}){
+  const next = normalizeDataBundle(input);
+  for(const key of ['W','M','ARCANES','DEFAULT_BUFFS']){
+    const target = key === 'W' ? W : key === 'M' ? M : key === 'ARCANES' ? ARCANES : DEFAULT_BUFFS;
+    target.splice(0, target.length, ...deepClone(next.catalogs[key]));
+  }
+  for(const key of Object.keys(INCARNON_EVOS)) delete INCARNON_EVOS[key];
+  Object.assign(INCARNON_EVOS, deepClone(next.catalogs.INCARNON_EVOS));
+  API_MODS = deepClone(next.catalogs.API_MODS);
+  if(!W.some(weapon=>weapon.id===state.wId) && W.length) state.wId=W[0].id;
+  DATA_BUNDLE.schemaVersion = next.schemaVersion;
+  DATA_BUNDLE.gamePatch = next.gamePatch;
+  DATA_BUNDLE.source = next.source;
+  DATA_BUNDLE.syncedAt = next.syncedAt;
+  pendingDataBundle = null;
+  $('btnDataApply').disabled = true;
+  if(options.persist !== false){
+    try{ localStorage.setItem(DATA_BUNDLE_CACHE_KEY, JSON.stringify(dataBundleForExport())); }
+    catch(err){ console.warn('Data bundle cache failed:', err); }
+  }
+  if(!options.silent){
+    renderWeaponList();
+    renderWeaponControls();
+    renderModSlots();
+    renderBuffsTab();
+    renderEnemyControls();
+    recalculate();
+    renderDataStatus();
+    setDataBundleStatus(`Applied ${next.source} (${next.gamePatch}).`);
+    toast('Data bundle applied');
+  }
+}
+
+function loadDataBundleCache(){
+  try{
+    const raw=localStorage.getItem(DATA_BUNDLE_CACHE_KEY);
+    if(raw) applyDataBundle(JSON.parse(raw),{persist:false,silent:true});
+  }catch(err){
+    console.warn('Data bundle cache could not be restored:',err);
+  }
+}
+
+function resetDataToBundled(){
+  const snapshot = normalizeDataBundle({
+    schemaVersion: 1, gamePatch: '45.0.5+5.1', source: 'embedded', syncedAt: null,
+    catalogs: BUNDLED_DATA_SNAPSHOT
+  });
+  applyDataBundle(snapshot, {persist:false});
+  for(const key of [DATA_BUNDLE_CACHE_KEY, API_MOD_CACHE_KEY, API_WEAPON_CACHE_KEY]){
+    try{ localStorage.removeItem(key); }catch(err){ console.warn('Cache reset failed:', err); }
+  }
+  setDataBundleStatus('Bundled snapshot restored; remote caches cleared.');
+}
+
+function recordsToDataBundle(weaponRecords, modRecords, source){
+  const next = normalizeDataBundle(dataBundleForExport());
+  applyApiWeaponRecords(weaponRecords, next.catalogs.W);
+  const mapped = [];
+  for(const record of modRecords || []){
+    try{
+      const mod = apiUpgradeToMod(record);
+      if(mod && !mapped.some(item => item.id === mod.id || item.n === mod.n)) mapped.push(mod);
+    }catch(err){ console.warn('Skipped Public Export mod:', err); }
+  }
+  next.catalogs.API_MODS = mapped;
+  next.source = source;
+  next.syncedAt = new Date().toISOString();
+  return next;
+}
+
+async function fetchDataBundleFromDE(){
+  const response = await fetch(ORIGIN_INDEX_URL, {cache:'no-store', credentials:'omit'});
+  if(!response.ok) throw new Error(`DE index returned HTTP ${response.status}`);
+  const indexText = await decompressPublicExportIndex(await response.arrayBuffer());
+  const weaponRecords = await fetchPublicManifest(indexText, 'ExportWeapons');
+  let modRecords = [];
+  try{ modRecords = await fetchPublicManifest(indexText, 'ExportUpgrades'); }
+  catch(err){ throw new Error(`DE mods manifest unavailable: ${err.message}`); }
+  return recordsToDataBundle(weaponRecords, modRecords, 'DE Public Export');
+}
+
+async function fetchDataBundleFromMirror(){
+  const names = ['ExportWeapons_en.json', 'ExportUpgrades_en.json'];
+  const responses = await Promise.all(names.map(name => fetch(PUBLIC_EXPORT_MIRROR_BASE + name, {cache:'no-store', credentials:'omit'})));
+  for(let i = 0; i < responses.length; i++){
+    if(!responses[i].ok) throw new Error(`Clean mirror ${names[i]} returned HTTP ${responses[i].status}`);
+  }
+  const [weapons, mods] = await Promise.all(responses.map(response => response.json()));
+  return recordsToDataBundle(weapons, mods, 'clean JSON mirror');
+}
+
+async function syncDataFromDE(){
+  setDataBundleStatus('Fetching DE Public Export…');
+  try{ previewDataBundle(await fetchDataBundleFromDE()); }
+  catch(deError){
+    console.warn('DE Public Export sync failed:', deError);
+    setDataBundleStatus(`DE sync failed (${deError.message}); trying clean mirror…`);
+    try{ previewDataBundle(await fetchDataBundleFromMirror()); }
+    catch(mirrorError){
+      console.warn('Clean mirror sync failed:', mirrorError);
+      setDataBundleStatus(`Sync unavailable: ${mirrorError.message}. Use Export/Import data JSON or reset to the bundled snapshot.`);
+      toast('Data sync failed; bundled data unchanged');
+    }
+  }
+}
+
+async function syncDataFromMirror(){
+  setDataBundleStatus('Fetching clean JSON mirror…');
+  try{ previewDataBundle(await fetchDataBundleFromMirror()); }
+  catch(err){
+    console.warn('Clean mirror sync failed:', err);
+    setDataBundleStatus(`Mirror unavailable: ${err.message}. Bundled data unchanged.`);
+    toast('Mirror fetch failed; bundled data unchanged');
+  }
+}
+
+function exportDataBundle(){
+  downloadJSON(dataBundleForExport(), 'warframe_dps_data_bundle.json');
+}
+
+const ASSUMPTION_NOTES = [
+  {name:'Arsenal 1/32 quantization', status:'needs', note:'Optional toggle; exact rounding behavior remains wiki verification.'},
+  {name:'Enemy shield gate', status:'needs', note:'5% leak and weakspot bypass are verified; the enemy 0.1s gate duration is not treated as verified.'},
+  {name:'Condition Overload', status:'needs', note:'Additive/multiplicative behavior is an assumption until an authoritative mechanic page is available.'},
+  {name:'Deep Archimedea deviations', status:'needs', note:'Only selectable mission deviations are supported; deviations are never universal presets.'},
+  {name:'Xata Overguard bonus', status:'needs', note:'Generic Overguard Void vulnerability is modeled; a separate Xata-specific Overguard bonus is not assumed.'},
+  {name:'Overguard crowd control', status:'needs', note:'Enemy CC immunity is not modeled; status DoTs and armor/shield stripping remain active while Overguard is present.'},
+  {name:'Evasive Recovery', status:'needs', note:'The 30 HP/s cap is patch-note verified but is not part of enemy damage modeling.'}
+];
+
+function renderAssumptionsPanel(){
+  const box = $('assumptionsPanel');
+  if(!box) return;
+  const groups = {verified:[], simulacrum:[], needs:[]};
+  for(const buff of DEFAULT_BUFFS){
+    const status = buff.simulacrum ? 'simulacrum' : (buff.wiki || buff.unsupported) ? 'needs' : 'verified';
+    groups[status].push(`${buff.n}${buff.desc ? ` — ${buff.desc}` : ''}`);
+  }
+  for(const arcane of ARCANES){
+    if(arcane.id === 'none') continue;
+    const needs = /not modeled|requires|assumes|conditional/i.test(arcane.hint || '');
+    groups[needs ? 'needs' : 'verified'].push(`${arcane.n}${arcane.hint ? ` — ${arcane.hint}` : ''}`);
+  }
+  for(const item of ASSUMPTION_NOTES) groups[item.status].push(`${item.name} — ${item.note}`);
+  const labels = {verified:'Wiki-Verified', simulacrum:'Simulacrum-Confirmed', needs:'Needs Verification'};
+  box.innerHTML = Object.keys(groups).map(status => `<div style="margin:6px 0"><strong>${labels[status]} (${groups[status].length})</strong><div>${groups[status].length ? groups[status].slice(0,80).map(escapeApiText).join('<br>') : 'No entries in this category.'}</div></div>`).join('');
+}
+
+function renderDataStatus(){
+  setDataBundleStatus(`${DATA_BUNDLE.source} · schema ${DATA_BUNDLE.schemaVersion} · ${DATA_BUNDLE.gamePatch}${DATA_BUNDLE.syncedAt ? ` · ${DATA_BUNDLE.syncedAt}` : ''}`);
+  renderAssumptionsPanel();
+}
+
 function setApiStatus(message, bad=false){
   const el = $('apiStatus');
   if (!el) return;
@@ -3384,7 +3946,7 @@ function apiUpgradeToMod(record){
   if (!name) return null;
   const group = apiModCompatibility(record);
   if (!group) return null;
-  const stats = {};
+  const stats = Array.isArray(record.effects) ? effectsToStats(record.effects) : {};
   for (const entry of (record.upgradeEntries || record.UpgradeEntries || [])) {
     const key = apiUpgradeStatKey(entry);
     const raw = apiUpgradeValue(entry);
@@ -3420,14 +3982,14 @@ function apiWeaponNumber(record,keys){
   for(const key of keys){if(record[key]===null||record[key]===undefined||record[key]==='')continue;const n=Number(record[key]);if(Number.isFinite(n))return n;}
   return null;
 }
-function applyApiWeaponRecords(records){
+function applyApiWeaponRecords(records, targetCatalog=W){
   let matched=0,updatedModes=0;
   const cachedRecords=[];
   const all=Array.isArray(records)?records:[];
   for(const record of all){
     const name=String(record.name||record.Name||'').trim();
     if(!name)continue;
-    const target=W.find(x=>normalizeApiWeaponName(x.n)===normalizeApiWeaponName(name));
+    const target=targetCatalog.find(x=>normalizeApiWeaponName(x.n)===normalizeApiWeaponName(name));
     if(!target)continue;
     const damage=apiWeaponDamageMap(record);
     const sp=apiWeaponNumber(record,['fireRate','FireRate']);
@@ -3470,12 +4032,427 @@ function loadCachedApiMods(){
   } catch(e) {}
   if (API_MODS.length || cachedWeaponCount) setApiStatus(`Public Export cache: ${API_MODS.length} mapped mods · ${cachedWeaponCount} matched weapon profiles`);
 }
+function selfTestSnapshot(overrides={}){
+  const base = {
+    ...deepClone(captureActiveState()), buffs:[], rivens:[], slots:Array(8).fill(null),
+    arcaneId:'none', exilusId:'none', enemyId:'corrupted_hg', enemyLvl:9999, steelPath:true,
+    fullBuffs:true, killRate:0, ammoReserve:0, prePrimed:false, vigilante:false,
+    quantize:false, overguard:false, shieldGate:false, deviation:'none'
+  };
+  return {...base,...deepClone(overrides)};
+}
+
+function selfTestAssert(condition,message){
+  if(!condition) throw new Error(message);
+}
+
+function selfTestClose(actual,expected,epsilon=1e-8){
+  selfTestAssert(Number.isFinite(actual) && Math.abs(actual-expected)<=epsilon,`expected ${expected}, got ${actual}`);
+}
+
+function selfTestSimulation(type){
+  const config = type==='blast'
+    ? {wId:'/W/StrunPrime',modeIdx:1,slots:['/M/SweepingSerration']}
+    : {wId:'/W/BratonPrime',modeIdx:2,slots:['/M/GalvanizedAptitude']};
+  return simulateBuild(selfTestSnapshot({...config,prePrimed:true}));
+}
+
+const SELFTEST_CASES = [
+  {name:'Critical tier below 100%',run:()=>{
+    const tiers=criticalTierChances(0.25);
+    selfTestClose(tiers[0].chance,0.75); selfTestClose(tiers[1].chance,0.25);
+    selfTestClose(criticalExpectedTier(0.25),0.25);
+  }},
+  {name:'Critical tier 1 guaranteed at 100%',run:()=>{
+    selfTestClose(criticalExpectedTier(1),1); selfTestAssert(criticalColorForTier(1)==='yellow','tier 1 must be yellow');
+  }},
+  {name:'Orange tier fractional at 150%',run:()=>{
+    const tiers=criticalTierChances(1.5);
+    selfTestClose(tiers[0].chance,0.5); selfTestClose(tiers[1].chance,0.5);
+    selfTestClose(criticalExpectedTier(1.5),1.5); selfTestAssert(criticalColorForTier(2)==='orange','tier 2 must be orange');
+  }},
+  {name:'Orange tier guaranteed at 200%',run:()=>selfTestClose(criticalExpectedTier(2),2)},
+  {name:'Red tier fractional at 250%',run:()=>{
+    selfTestClose(criticalExpectedTier(2.5),2.5); selfTestAssert(criticalColorForTier(3)==='red','tier 3 must be red');
+  }},
+  {name:'Super-red tier at 350%',run:()=>selfTestClose(criticalExpectedTier(3.5),3.5)},
+  {name:'Armor DR at zero',run:()=>selfTestClose(enemyArmorDamageReduction(0),0)},
+  {name:'Armor DR at 300',run:()=>selfTestClose(enemyArmorDamageReduction(300),0.3)},
+  {name:'Armor DR at 2700',run:()=>selfTestClose(enemyArmorDamageReduction(2700),0.9)},
+  {name:'Exceptional armor DR above cap',run:()=>selfTestClose(enemyArmorDamageReduction(3000),3000/3300)},
+  {name:'Slash tick formula',run:()=>selfTestClose(slashTickRaw(200,2),140)},
+  {name:'Blast detonation formula',run:()=>selfTestClose(blastDetonationRaw(10,200),600)},
+  {name:'1/32 Arsenal quantization',run:()=>{
+    selfTestClose(quantize16(10.4,32),10); selfTestClose(quantize16(10.6,32),11);
+  }},
+  {name:'GunCO additive versus multiplicative buckets',run:()=>{
+    const snap=selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2,slots:['/M/GalvanizedAptitude'],arcaneId:'none'});
+    const additive=computeBuildStats(snap,{rampFrac:1,activeStatusTypes:2});
+    const multiplicative=computeBuildStats({...snap,guncoMode:'multiplicative'},{rampFrac:1,activeStatusTypes:2});
+    selfTestClose(additive.guncoBonus,1.6); selfTestClose(additive.baseDmgBucket,2.6);
+    selfTestClose(multiplicative.baseDmgBucket,1); selfTestClose(multiplicative.multGunCO,2.6);
+  }},
+  {name:'IPS distribution sums to base damage',run:()=>{
+    const c=computeBuildStats(selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2}),{rampFrac:1});
+    const shares=Object.values(c.resistWeightedShares).reduce((a,b)=>a+b,0);
+    selfTestClose(shares,1); selfTestClose(Object.values(c.out).reduce((a,b)=>a+b,0),c.moddedBaseShot);
+  }},
+  {name:'Multishot relative bucket',run:()=>{
+    const c=computeBuildStats(selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2,slots:['/M/SplitChamber']}),{rampFrac:1});
+    selfTestClose(c.msFinal,c.baseMs*1.9);
+  }},
+  {name:'Slash starts after one-second delay',run:()=>{
+    const sim=selfTestSimulation('slash'), first=sim.hitSequence.find(hit=>hit.type==='slash'&&hit.kind==='dot');
+    selfTestAssert(first && first.t>=1,'slash tick occurred before one second'); selfTestAssert(sim.totals.slash>0,'slash DoT missing');
+  }},
+  {name:'Blast fuse and detonation damage',run:()=>{
+    const sim=selfTestSimulation('blast'), first=sim.hitSequence.find(hit=>hit.type==='blast'&&hit.kind==='detonation');
+    selfTestAssert(first && first.t>=1.5,'blast detonated before its fuse'); selfTestAssert(sim.totals.blast>0,'blast DoT missing');
+  }},
+  {name:'TTK consumes Overguard before Shield and Health',run:()=>{
+    const tracker=createDefenseTracker({hp:100,shield:50,overguard:20});
+    tracker.add(30,{t:1,type:'direct',overguardAmount:30});
+    const result=tracker.result();
+    selfTestClose(result.ttkLayers.overguard.remaining,0); selfTestClose(result.ttkLayers.shield.remaining,40);
+    selfTestClose(result.ttkLayers.health.remaining,100); selfTestClose(result.ttkLayers.overguard.clearedAt,1);
+  }},
+  {name:'Secondary Fortifier Overguard multiplier',run:()=>{
+    const tracker=createDefenseTracker({hp:100,shield:0,overguard:10},{overguardMultiplier:8});
+    tracker.add(10,{t:1,type:'direct',overguardAmount:10});
+    const result=tracker.result();
+    selfTestClose(result.ttkLayers.overguard.remaining,0); selfTestClose(result.ttkLayers.health.remaining,91.25);
+  }},
+  {name:'Toxin bypass and weakpoint shield-gate bypass',run:()=>{
+    const tracker=createDefenseTracker({hp:100,shield:50,overguard:0},{shieldGate:true});
+    tracker.add(50,{t:1,type:'direct',overguardAmount:50});
+    tracker.add(20,{t:1.05,type:'toxin',kind:'dot',overguardAmount:20});
+    tracker.add(10,{t:1.06,type:'direct',overguardAmount:10});
+    tracker.add(10,{t:1.07,type:'direct',weakpoint:true,overguardAmount:10});
+    const result=tracker.result();
+    selfTestClose(result.ttkLayers.shield.remaining,0); selfTestClose(result.ttkLayers.health.remaining,88.5);
+  }},
+  {name:'Heat gradual strip and recovery',run:()=>{
+    let remaining=1;
+    for(let i=0;i<4;i++) remaining=heatStripRemaining(remaining);
+    selfTestClose(remaining,0.5);
+    let recovered=remaining;
+    for(let i=0;i<4;i++) recovered=heatRecoveryRemaining(recovered);
+    selfTestClose(recovered,1); selfTestClose(heatRecoveryRemaining(1),1);
+  }},
+  {name:'Shotgun Chipflip official three-pellet threshold',run:()=>{
+    selfTestAssert(shotgunChipflipBonus('Shotgun',2.99,true)===null,'Chipflip triggered below three pellets');
+    selfTestClose(shotgunChipflipBonus('Shotgun',3,true).value,1.5);
+    selfTestAssert(shotgunChipflipBonus('Shotgun',3,true).stat==='cc','weakpoint Chipflip must raise CC');
+    selfTestAssert(shotgunChipflipBonus('Shotgun',3,false).stat==='cd','body Chipflip must raise CD');
+  }},
+  {name:'Data bundle normalization and diff',run:()=>{
+    const bundle=dataBundleForExport(), normalized=normalizeDataBundle(bundle), diff=diffDataBundles(bundle,normalized);
+    selfTestAssert(normalized.schemaVersion===1 && diff.weapons.added.length===0,'data bundle round trip failed');
+  }},
+  {name:'Data-driven effects normalize to buckets',run:()=>{
+    const mod=normalizeModRecord({id:'test',effects:[{bucket:'baseDamage',value:0.5},{bucket:'fac:Sentient',value:0.2}]});
+    selfTestClose(mod.s.dmg,0.5); selfTestClose(mod.s.fac.Sentient,0.2);
+  }},
+  {name:'Short-number carry formatting',run:()=>{
+    selfTestAssert(fxShort(999.6)==='1.0K','999.6 carry failed'); selfTestAssert(fxShort(999950)==='1.00M','million carry failed');
+  }},
+  {name:'Murmur Riven OCR alias',run:()=>{
+    const parsed=parseRivenStatsFromText('Dmg vs Murmur +55%');
+    selfTestAssert(parsed.pos.length===1 && parsed.pos[0].stat==='fac_Murmur','Murmur alias failed');
+  }},
+  {name:'Optimizer activation compatibility',run:()=>{
+    const sim={totals:{toxin:0,toxic_lash:0},finalCalc:{shares:{}}};
+    selfTestAssert(!optimizerActivationAllowed({requiresStatus:'toxin'},sim),'Primary Blight should be filtered without Toxin');
+    sim.totals.toxin=1; selfTestAssert(optimizerActivationAllowed({requiresStatus:'toxin'},sim),'Primary Blight should be allowed with Toxin');
+  }}
+];
+
+const STANDALONE_TESTS_SOURCE = "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport fs from 'node:fs';\nimport vm from 'node:vm';\n\nconst htmlPath = process.env.WARFRAME_HTML || new URL('./Warframe_DPS_Calc.html', import.meta.url);\nconst html = fs.readFileSync(htmlPath, 'utf8');\nconst scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];\nassert.ok(scripts.length, 'inline calculator script not found');\n\nfunction makeElement(tag = 'div') {\n  const el = {\n    tagName: tag.toUpperCase(), style: {}, dataset: {}, children: [], options: [], files: [],\n    value: '', checked: false, disabled: false, hidden: false, textContent: '', _innerHTML: '',\n    classList: {add() {}, remove() {}, toggle() {}, contains() { return false; }},\n    setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k]; },\n    addEventListener() {}, removeEventListener() {}, appendChild(c) { this.children.push(c); return c; },\n    removeChild() {}, remove() {}, click() {}, focus() {}, blur() {},\n    querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n    getContext() { return new Proxy({measureText() { return {width: 10}; }}, {\n      get(target, prop) { return prop in target ? target[prop] : () => {}; },\n      set(target, prop, value) { target[prop] = value; return true; }\n    }); },\n    getBoundingClientRect() { return {width: 800, height: 400, left: 0, top: 0}; },\n    closest() { return null; }, contains() { return false; }\n  };\n  Object.defineProperty(el, 'innerHTML', {get() { return this._innerHTML; }, set(value) { this._innerHTML = String(value); this.children = []; }});\n  el.parentElement = {hidden: false, style: {}, querySelectorAll() { return []; }};\n  return el;\n}\n\nconst document = {\n  elements: {},\n  getElementById(id) { if (!this.elements[id]) this.elements[id] = makeElement(); return this.elements[id]; },\n  querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n  createElement(tag) { return makeElement(tag); }, body: makeElement('body'), documentElement: makeElement('html')\n};\nconst store = new Map();\nconst context = {\n  console, document, navigator: {language: 'en-US', clipboard: {writeText: async () => {}}},\n  localStorage: {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear()},\n  sessionStorage: {getItem: () => null, setItem() {}, removeItem() {}},\n  location: {href: 'https://example.test/', hash: ''}, history: {replaceState() {}},\n  setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask,\n  URL, Blob, TextEncoder, TextDecoder, atob, btoa, performance,\n  fetch: async () => { throw new Error('network disabled in tests'); },\n  alert() {}, confirm: () => true, requestAnimationFrame: cb => setTimeout(cb, 0), cancelAnimationFrame: clearTimeout,\n  getComputedStyle: () => ({getPropertyValue: () => ''})\n};\ncontext.window = context; context.globalThis = context; context.self = context;\nvm.createContext(context);\nvm.runInContext(scripts.at(-1)[1], context, {filename: 'Warframe_DPS_Calc.inline.js'});\nvm.runInContext(`globalThis.__testApi = {\n  criticalTierChances, criticalExpectedTier, criticalColorForTier, enemyArmorDamageReduction,\n  slashTickRaw, blastDetonationRaw, quantize16, computeBuildStats, simulateBuild,\n  createDefenseTracker, selfTestSnapshot, dataBundleForExport, normalizeDataBundle,\n  diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests\n};`, context);\nconst api = context.__testApi;\nconst close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);\n\ntest('critical tier probabilities and colors', () => {\n  close(api.criticalExpectedTier(0.25), 0.25);\n  close(api.criticalExpectedTier(1.5), 1.5);\n  close(api.criticalExpectedTier(2), 2);\n  close(api.criticalExpectedTier(2.5), 2.5);\n  close(api.criticalExpectedTier(3.5), 3.5);\n  assert.equal(api.criticalColorForTier(1), 'yellow');\n  assert.equal(api.criticalColorForTier(2), 'orange');\n  assert.equal(api.criticalColorForTier(3), 'red');\n});\n\ntest('critical tier probability table', () => {\n  const tiers = api.criticalTierChances(1.25);\n  assert.equal(tiers.length, 2);\n  close(tiers[0].chance, 0.75);\n  close(tiers[1].chance, 0.25);\n});\n\ntest('full simulation exposes layered TTK results', () => {\n  const sim = api.simulateBuild(api.selfTestSnapshot());\n  assert.ok(sim.ttkLayers);\n  assert.ok(Array.isArray(sim.hitSequence));\n  assert.ok(Object.hasOwn(sim, 'ttk'));\n});\n\ntest('enemy armor DR curve including exceptional armor', () => {\n  close(api.enemyArmorDamageReduction(0), 0);\n  close(api.enemyArmorDamageReduction(300), 0.3);\n  close(api.enemyArmorDamageReduction(2700), 0.9);\n  close(api.enemyArmorDamageReduction(3000), 3000 / 3300);\n});\n\ntest('Slash and Blast raw tick formulas', () => {\n  close(api.slashTickRaw(200, 2), 140);\n  close(api.blastDetonationRaw(10, 200), 600);\n});\n\ntest('1/32 quantization', () => {\n  close(api.quantize16(10.4, 32), 10);\n  close(api.quantize16(10.6, 32), 11);\n});\n\ntest('GunCO additive and multiplicative buckets', () => {\n  const snap = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/GalvanizedAptitude'], arcaneId: 'none'});\n  const additive = api.computeBuildStats(snap, {rampFrac: 1, activeStatusTypes: 2});\n  const multiplicative = api.computeBuildStats({...snap, guncoMode: 'multiplicative'}, {rampFrac: 1, activeStatusTypes: 2});\n  close(additive.guncoBonus, 1.6); close(additive.baseDmgBucket, 2.6);\n  close(multiplicative.baseDmgBucket, 1); close(multiplicative.multGunCO, 2.6);\n});\n\ntest('IPS distribution and multishot', () => {\n  const base = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2}), {rampFrac: 1});\n  close(Object.values(base.resistWeightedShares).reduce((a, b) => a + b, 0), 1);\n  close(Object.values(base.out).reduce((a, b) => a + b, 0), base.moddedBaseShot);\n  const modded = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/SplitChamber']}), {rampFrac: 1});\n  close(modded.msFinal, modded.baseMs * 1.9);\n});\n\ntest('TTK layer order', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 20});\n  tracker.add(30, {t: 1, type: 'direct', overguardAmount: 30});\n  const result = tracker.result();\n  close(result.ttkLayers.overguard.remaining, 0);\n  close(result.ttkLayers.shield.remaining, 40);\n  close(result.ttkLayers.health.remaining, 100);\n});\n\ntest('Toxin bypass and weakpoint gate bypass', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 0}, {shieldGate: true});\n  tracker.add(50, {t: 1, type: 'direct', overguardAmount: 50});\n  tracker.add(20, {t: 1.05, type: 'toxin', overguardAmount: 20});\n  tracker.add(10, {t: 1.06, type: 'direct', overguardAmount: 10});\n  tracker.add(10, {t: 1.07, type: 'direct', weakpoint: true, overguardAmount: 10});\n  close(tracker.result().ttkLayers.health.remaining, 88.5);\n});\n\ntest('data bundle round trip', () => {\n  const bundle = api.dataBundleForExport();\n  const normalized = api.normalizeDataBundle(bundle);\n  const diff = api.diffDataBundles(bundle, normalized);\n  assert.equal(normalized.schemaVersion, 1);\n  assert.equal(diff.weapons.added.length, 0);\n});\n\ntest('number formatting carries into next unit', () => {\n  assert.equal(api.fxShort(999.6), '1.0K');\n  assert.equal(api.fxShort(999950), '1.00M');\n});\n\ntest('Murmur OCR alias', () => {\n  const parsed = api.parseRivenStatsFromText('Dmg vs Murmur +55%');\n  assert.equal(parsed.pos.length, 1);\n  assert.equal(parsed.pos[0].stat, 'fac_Murmur');\n});\n\ntest('optimizer activation compatibility', () => {\n  const sim = {totals: {toxin: 0, toxic_lash: 0}, finalCalc: {shares: {}}};\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), false);\n  sim.totals.toxin = 1;\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), true);\n});\n\ntest('complete in-app self-test suite', () => {\n  const results = api.runSelfTests();\n  assert.ok(results.length >= 15);\n  assert.equal(results.filter(result => !result.pass).length, 0);\n});\n";
+function exportStandaloneTests(){
+  const blob = new Blob([STANDALONE_TESTS_SOURCE], {type:'text/javascript'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'tests.mjs'; a.click();
+  URL.revokeObjectURL(a.href);
+  toast('tests.mjs exported');
+}
+
+function runSelfTests(){
+  const results=SELFTEST_CASES.map(test=>{
+    try{ test.run(); return {name:test.name,pass:true}; }
+    catch(err){ return {name:test.name,pass:false,error:err.message}; }
+  });
+  const passed=results.filter(result=>result.pass).length;
+  $('selfTestResults').innerHTML=`<strong>${passed}/${results.length} passed</strong><br>${results.map(result=>`<div>${result.pass?'PASS':'FAIL'} · ${escapeApiText(result.name)}${result.error?` — ${escapeApiText(result.error)}`:''}</div>`).join('')}`;
+  $('selfTestModal').hidden=false;
+  return results;
+}
+
+function createGoldenFixture(snap=state,sim=simulateBuild(snap)){
+  const c=sim.finalCalc;
+  const tiers=criticalTierChances(c.ccFinal);
+  return {
+    protocol:{source:'Warframe DPS Lab',simulacrum:{aiPaused:true,steelPath:!!snap.steelPath},changedVariable:'current build snapshot',confirmingReadingsRequired:2},
+    build:{wId:snap.wId,modeIdx:snap.modeIdx,slots:deepClone(snap.slots),arcaneId:snap.arcaneId,exilusId:snap.exilusId,guncoMode:snap.guncoMode,weakpoint:!!snap.weakpoint,buffs:deepClone(snap.buffs||[]),rivens:deepClone(snap.rivens||[])},
+    enemy:{id:snap.enemyId,level:snap.enemyLvl,steelPath:!!snap.steelPath,overguard:!!snap.overguard,shieldGate:!!snap.shieldGate,deviation:snap.deviation||'none',hp:c.enemy.hp,shield:c.enemy.shield,overguardAmount:c.enemy.overguard,armor:c.enemy.effArmor,dr:c.enemy.dr},
+    expected:{ttk:sim.ttk,shotsToKill:sim.shotsToKill,reloadsToKill:sim.reloadsToKill,layers:sim.ttkLayers,totals:sim.totals},
+    crit:{chance:c.ccFinal,damageMultiplier:c.cdFinal,tiers:tiers.map(entry=>({...entry,color:criticalColorForTier(entry.tier)}))},
+    layerBreaks:deepClone(sim.layerBreaks),hitSequence:deepClone(sim.hitSequence)
+  };
+}
+
+async function copyGoldenFixture(){
+  const fixture=createGoldenFixture();
+  const text=JSON.stringify(fixture,null,2);
+  try{
+    if(!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(text);
+    toast('Golden fixture copied');
+  }catch(err){ downloadJSON(fixture,'warframe_golden_fixture.json'); }
+}
+
+const optimizerLocks = {slots:Array(8).fill(false),arcane:false,exilus:false,helminth:false,compareRiven:false};
+let optimizerRun = 0, optimizerCancelled = false, optimizerRunning = false;
+let optimizerResults = [];
+
+function optimizerBaseState(){
+  return {...deepClone(captureActiveState()),buffs:deepClone(state.buffs),rivens:deepClone(state.rivens)};
+}
+
+function optimizerKey(snap){
+  return JSON.stringify({slots:snap.slots,arcaneId:snap.arcaneId,exilusId:snap.exilusId,buffs:(snap.buffs||[]).map(b=>[b.id,!!b.helminth])});
+}
+
+function optimizerFastScore(snap,metric){
+  const c = computeBuildStats(snap,{rampFrac:1});
+  if(metric==='bur2') return c.sheetBurst;
+  return c.sheetSus;
+}
+
+function optimizerFullScore(sim,metric){
+  if(metric==='ttk') return sim.killed ? 1/Math.max(0.1,sim.ttk) : 0;
+  return Number(sim[metric])||0;
+}
+
+function optimizerStatusPresent(sim,type){
+  if(!sim) return true;
+  if(type==='toxin') return (sim.totals.toxin||0)>0 || (sim.totals.toxic_lash||0)>0 || (sim.finalCalc.shares.toxin||0)>0;
+  return (sim.totals[type]||0)>0 || (sim.finalCalc.shares[type]||0)>0;
+}
+
+function optimizerActivationAllowed(item,statusSim){
+  return !item.requiresStatus || optimizerStatusPresent(statusSim,item.requiresStatus);
+}
+
+function optimizerGroupConflict(id,snap,slotIndex){
+  const group = exclusiveGroupForModId(id);
+  if(!group) return false;
+  return snap.slots.some((other,index)=>index!==slotIndex && other && exclusiveGroupForModId(other)===group);
+}
+
+function optimizerCandidates(snap,kind,index,metric,statusSim){
+  const w = getWeapon(snap.wId), mode = w.a[snap.modeIdx] || w.a[0];
+  let items;
+  if(kind==='slot') items = compatMods(w,mode);
+  else if(kind==='arcane') items = eligibleWeaponArcanes(w);
+  else items = EXILUS.filter(e=>!e.types || e.types.includes(w.c));
+  const current = kind==='slot' ? snap.slots[index] : snap[kind==='arcane'?'arcaneId':'exilusId'];
+  const scored = [];
+  for(const item of items){
+    if(!optimizerActivationAllowed(item,statusSim)) continue;
+    if(kind==='slot' && optimizerGroupConflict(item.id,snap,index)) continue;
+    if(kind==='slot' && snap.slots.some((other,i)=>i!==index && other===item.id)) continue;
+    const trial = deepClone(snap);
+    if(kind==='slot') trial.slots[index] = item.id;
+    else trial[kind==='arcane'?'arcaneId':'exilusId'] = item.id;
+    scored.push({id:item.id,score:optimizerFastScore(trial,metric)});
+  }
+  scored.sort((a,b)=>b.score-a.score);
+  const ids = [current,...scored.slice(0,10).map(x=>x.id),null];
+  return [...new Set(ids)].filter(id=>id===null || id===current || !optimizerGroupConflict(id,snap,index));
+}
+
+function optimizerConsider(map,snap,score){
+  const key = optimizerKey(snap), previous = map.get(key);
+  if(previous && previous.score>=score) return;
+  map.set(key,{snap:deepClone(snap),score});
+  if(map.size>30){
+    const kept = [...map.entries()].sort((a,b)=>b[1].score-a[1].score).slice(0,24);
+    map.clear();
+    kept.forEach(([k,v])=>map.set(k,v));
+  }
+}
+
+function optimizerYield(run){
+  if(run!==optimizerRun || optimizerCancelled) return Promise.reject(new Error('cancelled'));
+  return new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
+    if(run!==optimizerRun || optimizerCancelled) throw new Error('cancelled');
+  });
+}
+
+function setOptimizerProgress(value,text){
+  $('optProgress').value = clamp(value,0,100);
+  if(text) $('optStatus').textContent = text;
+}
+
+function renderOptimizerLocks(){
+  const w = getWeapon(state.wId);
+  $('optLocks').innerHTML = state.slots.map((id,index)=>{
+    const mod = id ? getModOrRiven(id) : null;
+    return `<label class="inline-check" style="margin:3px 10px 3px 0"><input type="checkbox" data-opt-lock="${index}" ${optimizerLocks.slots[index]?'checked':''}> Lock slot ${index+1}: ${escapeApiText(mod?mod.n:'Empty')}</label>`;
+  }).join('') + `<div class="note">Weapon: ${escapeApiText(w.n)} · ${state.slots.filter(Boolean).length}/8 slots filled</div>`;
+  $('optLocks').querySelectorAll('[data-opt-lock]').forEach(input=>{
+    input.onchange = () => { optimizerLocks.slots[+input.dataset.optLock] = input.checked; };
+  });
+}
+
+function renderOptimizerResults(baseSim,metric){
+  const box = $('optResults');
+  if(!optimizerResults.length){ box.innerHTML = ''; return; }
+  const metricNames = {bur2:'2s Burst DPS',sus15:'15s Sustained DPS',steadyDps:'Steady-State DPS',ttk:'TTK'};
+  box.innerHTML = `<div class="note">Top ${optimizerResults.length} distinct heuristic builds for ${metricNames[metric]}. Full simulation is used for these finalists.</div>` + optimizerResults.map((result,index)=>{
+    const sim = result.sim;
+    const value = metric==='ttk' ? (sim.killed?fx(sim.ttk,2)+'s':'Not killed within 120s') : fxShort(sim[metric]);
+    const baseValue = metric==='ttk' ? (baseSim.killed?baseSim.ttk:null) : baseSim[metric];
+    let delta = 'baseline';
+    if(metric==='ttk' && sim.killed && baseSim.killed) delta = `${fx((baseSim.ttk-sim.ttk)/Math.max(baseSim.ttk,0.1)*100,1)}% faster`;
+    else if(metric!=='ttk' && Number.isFinite(baseValue) && Math.abs(baseValue)>1e-9) delta = `${fx((sim[metric]-baseValue)/Math.abs(baseValue)*100,1)}% vs current`;
+    const names = result.snap.slots.map(id=>id?getModOrRiven(id)?.n:null).filter(Boolean).slice(0,4).join(', ');
+    return `<div class="box" style="margin:6px 0;padding:8px"><strong>#${index+1} ${value}</strong> <span class="note">${escapeApiText(delta)}</span><div class="note">${escapeApiText(names||'No mods')}</div><div class="row tight"><button class="btn" data-opt-apply="${index}">Apply</button><button class="btn" data-opt-compare="${index}">Send to Compare</button></div></div>`;
+  }).join('');
+  box.querySelectorAll('[data-opt-apply]').forEach(button=>button.onclick=()=>applyOptimizedBuild(+button.dataset.optApply,false));
+  box.querySelectorAll('[data-opt-compare]').forEach(button=>button.onclick=()=>applyOptimizedBuild(+button.dataset.optCompare,true));
+}
+
+function applySnapshotToState(snap){
+  for(const key of Object.keys(snap)){
+    if(key in state) state[key] = deepClone(snap[key]);
+  }
+}
+
+function applyOptimizedBuild(index,compareOnly){
+  const result = optimizerResults[index];
+  if(!result) return;
+  const current = optimizerBaseState();
+  applySnapshotToState(result.snap);
+  if(compareOnly){
+    addCompareSnapshot();
+    applySnapshotToState(current);
+    saveState();
+    toast('Optimized build sent to Compare');
+  }else{
+    saveState();
+    toast('Optimized build applied');
+    switchTab('builder');
+  }
+  renderWeaponList(); renderWeaponControls(); renderModSlots(); renderBuffsTab(); renderEnemyControls(); recalculate();
+}
+
+async function startOptimizer(){
+  if(optimizerRunning) return;
+  const run = ++optimizerRun;
+  optimizerCancelled = false;
+  optimizerRunning = true;
+  optimizerResults = [];
+  $('btnOptStart').disabled = true;
+  $('btnOptCancel').disabled = false;
+  $('optResults').innerHTML = '';
+  const metric = $('selOptMetric').value;
+  optimizerLocks.arcane = $('chkOptArcaneLock').checked;
+  optimizerLocks.exilus = $('chkOptExilusLock').checked;
+  optimizerLocks.helminth = $('chkOptHelminthLock').checked;
+  optimizerLocks.compareRiven = $('chkOptCompareRiven').checked;
+  const originalBase = optimizerBaseState();
+  const base = deepClone(originalBase);
+  const variants = [base];
+  if(optimizerLocks.compareRiven){
+    const equipped = base.slots.filter(id=>typeof id==='string' && id.startsWith('rv:'));
+    base.slots = base.slots.map(id=>typeof id==='string' && id.startsWith('rv:')?null:id);
+    base.rivenComparison = equipped;
+    variants.push(originalBase);
+  }
+  try{
+    const statusSim = simulateBuild(originalBase);
+    if(!optimizerLocks.helminth){
+      const toggled = deepClone(base);
+      toggled.buffs = toggled.buffs.map(buff=>buff.subsumable || buff.helminth!==undefined ? {...buff,helminth:!buff.helminth} : buff);
+      variants.push(toggled);
+    }
+    const finalists = new Map();
+    let completed = 0;
+    const estimated = Math.max(1,variants.length*2*8*12);
+    const consider = (snap,score) => { optimizerConsider(finalists,snap,score); completed++; };
+    consider(base,optimizerFastScore(base,metric));
+    for(const variant of variants){
+      let current = deepClone(variant);
+      let currentScore = optimizerFastScore(current,metric);
+      for(let pass=0;pass<2;pass++){
+        for(let slot=0;slot<8;slot++){
+          if(optimizerLocks.slots[slot]) continue;
+          const candidates = optimizerCandidates(current,'slot',slot,metric,statusSim);
+          let best = current, bestScore = currentScore;
+          for(const id of candidates){
+            const trial = deepClone(current);
+            trial.slots[slot] = id;
+            const score = optimizerFastScore(trial,metric);
+            consider(trial,score);
+            if(score>bestScore){ best=trial; bestScore=score; }
+            setOptimizerProgress(completed/estimated*90,`Searching slot ${slot+1} · pass ${pass+1} · ${completed} evaluations`);
+            await optimizerYield(run);
+          }
+          current = best; currentScore = bestScore;
+        }
+        for(const kind of ['arcane','exilus']){
+          if(optimizerLocks[kind]) continue;
+          const candidates = optimizerCandidates(current,kind,0,metric,statusSim);
+          let best = current, bestScore = currentScore;
+          for(const id of candidates){
+            const trial = deepClone(current);
+            trial[kind==='arcane'?'arcaneId':'exilusId'] = id;
+            const score = optimizerFastScore(trial,metric);
+            consider(trial,score);
+            if(score>bestScore){ best=trial; bestScore=score; }
+            setOptimizerProgress(completed/estimated*90,`Searching ${kind} · ${completed} evaluations`);
+            await optimizerYield(run);
+          }
+          current = best; currentScore = bestScore;
+        }
+      }
+      consider(current,currentScore);
+    }
+    const ranked = [...finalists.values()].sort((a,b)=>b.score-a.score).slice(0,12);
+    const full = [];
+    for(const entry of ranked){
+      const sim = simulateBuild(entry.snap);
+      full.push({snap:entry.snap,sim,score:optimizerFullScore(sim,metric)});
+      setOptimizerProgress(90+full.length/ranked.length*10,'Evaluating finalists with the full simulator');
+      await optimizerYield(run);
+    }
+    full.sort((a,b)=>b.score-a.score);
+    optimizerResults = full.slice(0,5);
+    const baseSim = simulateBuild(base);
+    renderOptimizerResults(baseSim,metric);
+    setOptimizerProgress(100,`Completed ${completed} fast evaluations · ${optimizerResults.length} finalists`);
+  }catch(err){
+    if(err.message==='cancelled') setOptimizerProgress(0,'Optimization cancelled; active build unchanged');
+    else{
+      console.error('Optimizer failed:',err);
+      setOptimizerProgress(0,`Optimizer failed: ${err.message}`);
+    }
+  }finally{
+    if(run===optimizerRun){
+      optimizerRunning = false;
+      $('btnOptStart').disabled = false;
+      $('btnOptCancel').disabled = true;
+    }
+  }
+}
+
 // ============================================================================
 // 15. TABS & EXPORT/IMPORT
 // ============================================================================
 function switchTab(name){
-  const map = {builder:'viewBuilder', buffs:'viewBuffs', rivens:'viewRivens', compare:'viewCompare'};
-  const btn = {builder:'tabBuilder', buffs:'tabBuffs', rivens:'tabRivens', compare:'tabCompare'};
+  const map = {builder:'viewBuilder', buffs:'viewBuffs', rivens:'viewRivens', compare:'viewCompare', optimizer:'viewOptimizer'};
+  const btn = {builder:'tabBuilder', buffs:'tabBuffs', rivens:'tabRivens', compare:'tabCompare', optimizer:'tabOptimizer'};
   for (const k in map) {
     $(map[k]).hidden = k !== name;
     $(btn[k]).setAttribute('aria-pressed', k === name);
@@ -3483,6 +4460,7 @@ function switchTab(name){
   if (name === 'buffs') renderBuffsTab();
   if (name === 'rivens') renderRivenBuilder();
   if (name === 'compare') renderCompareTab();
+  if (name === 'optimizer') renderOptimizerLocks();
 }
 
 function downloadJSON(obj, filename){
@@ -3512,6 +4490,13 @@ $('tabBuilder').onclick = () => switchTab('builder');
 $('tabBuffs').onclick = () => switchTab('buffs');
 $('tabRivens').onclick = () => switchTab('rivens');
 $('tabCompare').onclick = () => switchTab('compare');
+$('tabOptimizer').onclick = () => switchTab('optimizer');
+$('btnOptStart').onclick = () => startOptimizer();
+$('btnOptCancel').onclick = () => { optimizerCancelled = true; setOptimizerProgress(0,'Cancelling optimization…'); };
+$('btnSelfTests').onclick = () => runSelfTests();
+$('btnCloseSelfTests').onclick = () => { $('selfTestModal').hidden = true; };
+$('btnGoldenFixture').onclick = () => copyGoldenFixture();
+$('btnExportTests').onclick = () => exportStandaloneTests();
 
 $('btnTheme').onclick = () => {
   const cur = document.documentElement.getAttribute('data-theme');
@@ -3548,6 +4533,9 @@ $('btnClearMods').onclick = () => { state.slots = Array(8).fill(null); renderMod
 $('selEnemy').onchange = e => { state.enemyId = e.target.value; recalculate(); };
 $('inpEnemyLvl').oninput = e => { state.enemyLvl = +e.target.value; recalculate(); };
 $('chkSteelPath').onchange = e => { state.steelPath = e.target.checked; recalculate(); };
+$('chkOverguard').onchange = e => { state.overguard = e.target.checked; recalculate(); };
+$('chkShieldGate').onchange = e => { state.shieldGate = e.target.checked; recalculate(); };
+$('selDeviation').onchange = e => { state.deviation = e.target.value; recalculate(); };
 $('selEmerald').onchange = e => { state.emeraldBonus = +e.target.value; recalculate(); };
 $('inpExtraStrip').oninput = e => {
   const value = Number(e.target.value);
@@ -4006,8 +4994,21 @@ $('fileRivenScreenshot').onchange = e => {
   e.target.value = '';
 };
 
+$('btnDataSyncDE').onclick = () => syncDataFromDE();
+$('btnDataSyncMirror').onclick = () => syncDataFromMirror();
+$('btnDataExport').onclick = () => exportDataBundle();
+$('btnDataImport').onclick = () => $('fileDataBundle').click();
+$('fileDataBundle').onchange = e => {
+  const file = e.target.files[0];
+  if(file) handleImportFile(e.target, previewDataBundle);
+  e.target.value = '';
+};
+$('btnDataApply').onclick = () => { if(pendingDataBundle) applyDataBundle(pendingDataBundle); };
+$('btnDataReset').onclick = () => resetDataToBundled();
+
 // Boot
 const hasSavedActiveBuild = loadState();
+loadDataBundleCache();
 loadCachedApiMods();
 if (!hasSavedActiveBuild) seedDefaultBuild();
 renderCatChips();
@@ -4016,6 +5017,7 @@ renderWeaponControls();
 renderSavedWeapons();
 renderModSlots();
 renderEnemyControls();
+renderDataStatus();
 recalculate();
 </script>
 </body>

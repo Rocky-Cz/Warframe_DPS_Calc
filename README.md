@@ -21,6 +21,20 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 - **Rivens** — build custom Rivens with positive/negative stats
 - **Compare** — snapshot and compare multiple builds side by side
 - **Enemy presets** — faction-specific targets with armor, resistances, and vulnerabilities
+- **Data Sync** — versioned embedded catalogs, JSON import/export, DE Public Export and clean-mirror previews, and bundled reset
+- **Layered TTK** — Overguard, Shield and Health timing with Steel Path and selectable mission deviations
+- **Build Optimizer** — cancellable heuristic search with locks, compatibility filters, and Apply/Compare actions
+- **Regression tests** — 28 in-app self-tests, golden fixture export, and a standalone Node test suite
+
+## Tests
+
+Run the standalone suite from this directory with Node.js 22 or newer:
+
+```sh
+node --test tests.mjs
+```
+
+The HTML Math Inspector also provides **Run Self-Tests**, **Copy Golden Fixture JSON**, and **Export tests.mjs**.
 
 ## Usage
 
