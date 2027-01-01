@@ -1,6 +1,10 @@
 # Handover
 
-Updated: `2027-01-01T21:13:58Z`
+Updated: `2027-01-01T21:39:27Z`
+
+## Current work in progress
+
+- Branch `vibe/optimizer-pool-cards-c41736` (from `main` at `563dae2`) opens a draft PR: tri-state optimizer pool cards (any → included green → excluded red → any) and real pool enforcement — excluded/non-included mods are stripped from the optimizer base and never offered as candidates in either the main-thread search or the serialized worker. Also fixes the worker's Riven-comparison variants (the without-Riven variant now actually drops unlocked Rivens). Coverage: 39 in-app + 30 standalone tests. `README.md`, `CHANGELOG.md`, and this file are updated; `STANDALONE_TESTS_SOURCE` matches `tests.mjs`.
 
 ## Recorded status
 

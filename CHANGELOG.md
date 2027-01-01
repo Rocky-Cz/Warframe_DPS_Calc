@@ -35,5 +35,7 @@ Ocucor's mixed Puncture/Radiation/Toxin build also has Puncture-driven crit ramp
 - Expanded coverage to 36 in-app self-tests and 23 standalone Node tests.
 - Enforced one Riven per weapon across manual slot changes, saved/shared build restoration, damage calculation, and both optimizer candidate generators; equipping another Riven replaces the previous one.
 - Expanded current coverage to 37 in-app self-tests and 27 standalone Node tests, including serialized-worker Riven uniqueness.
+- Reworked the optimizer pool include/exclude UI into tri-state cards (click cycles any → included (green) → excluded (red) → any) and fixed pool enforcement: excluded or non-included mods are now stripped from the optimizer base and never offered as slot candidates, in both the main-thread search and the serialized worker. Also corrected the worker's Riven-comparison variants so the without-Riven variant actually drops unlocked Rivens.
+- Expanded coverage to 39 in-app self-tests and 30 standalone Node tests, including pool tri-state cycling and exclusion enforcement in candidates and the worker.
 
 Unverified mechanics remain labeled `VERIFY_WIKI` or behind explicit toggles. Frozen movement/duration and post-thaw behavior, exact random proc order, multi-enemy spread, and the enemy 0.1s gate duration are not claimed as fully modeled.
