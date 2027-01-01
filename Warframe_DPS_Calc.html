@@ -90,6 +90,9 @@ label.lbl{display:block;font-size:12px;color:var(--mute);margin-bottom:3px;font-
 .act.alt:hover{border-color:var(--acc)}
 .act.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 .act.sm{padding:4px 9px;font-size:12px}
+.btn{background:var(--acc);color:var(--accink);border:1px solid var(--acc);border-radius:6px;padding:7px 12px;font-weight:600;font-size:13px}
+.btn:hover{background:var(--acc2)}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 10px}
 .kpi{border-left:3px solid var(--acc);padding:2px 0 2px 10px;background:var(--panel2);border-radius:0 6px 6px 0}
 .kpi.k2{border-left-color:var(--warn)}
@@ -150,6 +153,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <span>Modding Simulator · Offline Public Export cache · Full-uptime buffs · DoT-aware 2s/120s Sim · Compare</span>
   </div>
   <div class="hdr-right">
+    <button class="act alt sm" id="btnShareBuild" title="Create an offline URL-hash build link">Share Build</button>
     <button class="act alt sm" id="btnExportAll" title="Export saved weapons, sets, Rivens, buff states, and Compare Snapshots as JSON">Export Data</button>
     <button class="act alt sm" id="btnImportAll" title="Import JSON data">Import Data</button>
     <input type="file" id="fileImportAll" accept=".json" hidden>
@@ -268,6 +272,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
               </select>
             </div>
           </div>
+          <div class="row tight" style="align-items:center">
+            <label class="inline-check"><input type="checkbox" id="chkAllowUncappedArmor"> Exceptional uncapped armor DR <span class="tag wiki">VERIFY_WIKI</span></label>
+            <label class="inline-check"><input type="checkbox" id="chkMagneticEnabled"> Magnetic vs Shields/Overguard <span class="tag wiki">VERIFY_WIKI</span></label>
+            <label class="lbl" for="inpMagneticStacks"> Magnetic stacks</label>
+            <input type="number" id="inpMagneticStacks" min="0" max="10" step="1" value="0" style="max-width:80px">
+          </div>
           <div class="row tight">
             <div>
               <label class="lbl" for="selEmerald">Emerald Shards (Corrosive max)</label>
@@ -288,6 +298,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
             <div>
               <label class="lbl" for="inpPrimerTypes">External Primer Status Types: <span id="lblPrimerTypes">0</span></label>
               <input type="range" id="inpPrimerTypes" min="0" max="10" step="1" value="0">
+              <input type="text" id="inpPrimerStatus" placeholder="Optional statuses: cold, toxin, heat..." title="Explicit primer status types used for stack-based Arcane eligibility">
             </div>
             <div>
               <label class="lbl" for="inpStartStacks">Arcane/Galv Start Stacks: <span id="lblStartStacks">100</span>%</label>
@@ -296,6 +307,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           </div>
           <div class="row tight">
             <label class="inline-check"><input type="checkbox" id="chkFullBuffs" checked> Max uptime: assume selected buffs and stack-based arcanes are fully active</label>
+            <label class="inline-check"><input type="checkbox" id="chkForceMaxArcaneStacks"> Force max arcane stacks <span class="tag wiki">OVERRIDE</span></label>
           </div>
           <div class="row tight">
             <div>
@@ -320,6 +332,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
             <label class="inline-check"><input type="checkbox" id="chkVigilante" checked> Vigilante crit upgrade</label>
             <label class="inline-check"><input type="checkbox" id="chkQuantize"> 1/32 Arsenal quantize <span class="tag wiki">VERIFY_WIKI</span></label>
           </div>
+          <div class="row tight">
+            <label class="inline-check"><input type="checkbox" id="chkBeamMsSquared"> Beam M² DoT/proc scaling <span class="tag wiki">VERIFY_WIKI</span></label>
+            <label class="inline-check"><input type="checkbox" id="chkHeatInherit"> Heat inherit first proc <span class="tag wiki">VERIFY_WIKI</span></label>
+            <label class="inline-check"><input type="checkbox" id="chkAlternativeAcuity"> Alternate Acuity formula <span class="tag wiki">VERIFY_WIKI</span></label>
+            <label class="inline-check"><input type="checkbox" id="chkSlashTrueDamage"> Slash resistance immunity <span class="tag wiki">VERIFY_WIKI</span></label>
+            <label class="inline-check"><input type="checkbox" id="chkHeatDurationAlternative"> Alternate Heat duration ramp <span class="tag wiki">VERIFY_WIKI</span></label>
+          </div>
         </details>
       </section>
 
@@ -337,8 +356,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <div class="row tight">
             <button class="btn" id="btnDataApply" disabled>Apply previewed data</button>
             <button class="btn danger" id="btnDataReset">Reset to bundled snapshot</button>
+            <label class="inline-check"><input type="checkbox" id="chkDataDowngrade"> Allow older game patch (downgrade)</label>
           </div>
           <div class="note" id="dataBundleStatus" style="margin-top:6px"></div>
+          <span class="pill" id="dataFreshnessBadge">Embedded snapshot</span>
           <div id="dataDiffPreview" class="note" style="margin-top:6px"></div>
         </details>
         <details class="box" style="margin-top:8px">
@@ -392,10 +413,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
             <button class="btn" id="btnSelfTests">Run Self-Tests</button>
             <button class="btn" id="btnGoldenFixture">Copy Golden Fixture JSON</button>
             <button class="btn" id="btnExportTests">Export tests.mjs</button>
+            <button class="btn" id="btnExportBaseline">Export baseline</button>
+            <button class="btn" id="btnImportBaseline">Import baseline</button>
+            <input type="file" id="fileBaseline" accept="application/json,.json" hidden>
+            <button class="btn" id="btnBaselineDiff">Run Baseline Diff</button>
           </div>
           <div id="selfTestModal" class="box" hidden style="margin:6px 0;padding:8px">
             <div class="row tight"><strong>Self-test results</strong><button class="btn" id="btnCloseSelfTests">Close</button></div>
             <div id="selfTestResults" class="note" style="margin-top:6px"></div>
+            <div id="baselineDiffResults" class="note" style="margin-top:6px"></div>
           </div>
           <div id="inspectorBody" style="margin-top:8px"></div>
         </details>
@@ -468,7 +494,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Added a versioned embedded data bundle with JSON export/import, diff preview before apply, DE Public Export sync, clean-mirror fallback, and bundled-snapshot reset.</li>
           <li>Added sequential Overguard, Shield and Health TTK tracking with layer timings, shots/reloads to kill, Steel Path scaling, selectable Overguard and Deep Archimedea scenarios.</li>
           <li>Added the cancellable heuristic Build Optimizer with locks, compatibility filters, top-five full-simulation finalists, Apply and Send to Compare actions.</li>
-          <li>Added 28 in-app self-tests, a 15-test standalone <code>tests.mjs</code> suite, and golden Simulacrum fixture export with layer-break hits and critical-tier colors.</li>
+          <li>Added 36 in-app self-tests, a 23-test standalone <code>tests.mjs</code> suite, and golden Simulacrum fixture export with layer-break hits and critical-tier colors.</li>
+        </ul>
+        <h3>Refactor: defense layers, worker optimizer and offline tooling</h3>
+        <ul>
+          <li>Corrected headcrit weak-point expected crit and Vigilante tier math; separated neutral Overguard/Shield inputs from Viral/armor-mitigated Health damage and fixed the next-tick shield-gate boundary.</li>
+          <li>Added optional Magnetic, Heat inheritance, alternate Acuity, Slash resistance-immunity, Heat-duration and beam M² toggles; default armor DR remains capped at 90%, with uncapped exceptional armor explicitly opt-in.</li>
+          <li>Added status-aware arcane gating, Archgun Secondary adapter support, per-mod ranks, fuzzy search, compact Compare snapshots, offline <code>#b=</code> sharing, Baseline Diff, and a Blob Worker optimizer with pools and CSV export.</li>
+          <li>Reference measurements and exact before/after values are recorded in <code>CHANGELOG.md</code>. Unverified mechanics remain behind labeled toggles; Frozen post-thaw behavior and exact random proc order remain unmodeled.</li>
         </ul>
         <p class="note"><b>Scope:</b> Cascadia Empowered is evaluated as an expected flat hit of the corresponding proc damage type; random status generation and enemy-specific proc immunities are not simulated. Conditional arcanes still require their stated trigger assumptions. Ammo-capacity perks and Exilus ammo-capacity bonuses are not applied because the simulator uses a user-supplied starting reserve rather than a weapon reserve-capacity model. The simulator remains an expected-value single-target model. The TTK tracker consumes deterministic expected-value damage components in layer order; the enemy 0.1s shield-gate duration is explicitly unverified, and exact random procs, multi-enemy spread, and every conditional Arcane trigger remain outside the model.</p>
       </section>
@@ -633,9 +666,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <label class="inline-check"><input type="checkbox" id="chkOptCompareRiven"> Compare with vs. without current Riven</label>
     </div>
     <div id="optLocks" class="note" style="margin:8px 0"></div>
+    <details class="box" style="margin:8px 0">
+      <summary>Optimizer Pool & Helminth Choices</summary>
+      <div id="optPool" class="note" style="margin-top:6px"></div>
+      <div id="optHelminth" class="row tight" style="margin-top:6px"></div>
+    </details>
     <div class="row tight">
       <button class="btn" id="btnOptStart">Start optimization</button>
       <button class="btn danger" id="btnOptCancel" disabled>Cancel</button>
+      <button class="btn" id="btnOptCSV" disabled>Export CSV</button>
     </div>
     <progress id="optProgress" max="100" value="0" style="width:100%;margin-top:8px"></progress>
     <div id="optStatus" class="note" style="margin-top:6px"></div>
@@ -749,16 +788,20 @@ function criticalTierChances(ccFinal){
 function criticalExpectedTier(ccFinal){
   return criticalTierChances(ccFinal).reduce((sum,entry)=>sum+entry.tier*entry.chance,0);
 }
+function weakpointCriticalAverage(critChance,cdFinal,vigBonus=0,devouringBonus=0){
+  const critTier=criticalExpectedTier(critChance),pCrit=Math.min(1,critChance);
+  return 1+pCrit+2*critTier*(cdFinal-1)+devouringBonus+vigBonus*pCrit*2*(cdFinal-1);
+}
 function criticalColorForTier(tier){
   if(tier<=0) return 'white';
   if(tier===1) return 'yellow';
   if(tier===2) return 'orange';
   return 'red';
 }
-function enemyArmorDamageReduction(armor){
+function enemyArmorDamageReduction(armor, allowUncappedArmor=false){
   const net = Math.max(0,Number(armor)||0);
-  if(net>2700) return net/(net+300);
-  return net>0 ? 0.90*Math.sqrt(net/2700) : 0;
+  if(net>2700 && allowUncappedArmor) return net/(net+300);
+  return net>0 ? Math.min(0.90,0.90*Math.sqrt(net/2700)) : 0;
 }
 function slashTickRaw(base,procs){
   return 0.35*base*procs;
@@ -1170,8 +1213,8 @@ const ARCANES = [
   {id:'merciless',group:'Primary',n:'Primary Merciless (+360% Damage, +30% Reload)',s:{dmgRamp:0.30,dmgStacks:12,rel:0.30},hint:'Ceiling: 12 kill stacks.'},
   {id:'deadhead',group:'Primary',n:'Primary Deadhead (+360% Damage, +30% Headshot Multiplier)',s:{dmgRamp:1.20,dmgStacks:3,headshotMult:0.30},hint:'Ceiling: 3 weakpoint-kill stacks; the +30% applies to the Headshot Multiplier, not generic Weakpoint Damage.'},
   {id:'dexterity',group:'Primary',n:'Primary Dexterity (+360% Damage)',s:{dmgRamp:0.60,dmgStacks:6},hint:'Ceiling: 6 melee-kill stacks.'},
-  {id:'frostbite',group:'Primary',n:'Primary Frostbite (max: +120% CD, +90% MS)',s:{cdRamp:0.03,cdStacks:40,msRamp:0.0225,msStacks:40},hint:'Assumes 40 Cold-status stacks.'},
-  {id:'blight',group:'Primary',n:'Primary Blight (max: +144% CD, +72% MS)',s:{cdRamp:0.036,cdStacks:40,msRamp:0.018,msStacks:40},requiresStatus:'toxin',hint:'Corrected to +1.8% Multishot per Toxin stack; assumes 40 stacks.'},
+  {id:'frostbite',group:'Primary',n:'Primary Frostbite (max: +120% CD, +90% MS)',s:{cdRamp:0.03,cdStacks:40,msRamp:0.0225,msStacks:40},requiresStatus:'cold',hint:'Assumes 40 Cold-status stacks; no free maximum stacks without a Cold source or the override.'},
+  {id:'blight',group:'Primary',n:'Primary Blight (max: +144% CD, +72% MS)',s:{cdRamp:0.036,cdStacks:40,msRamp:0.018,msStacks:40},requiresStatus:'toxin',hint:'Corrected to +1.8% Multishot per Toxin stack; assumes 40 stacks and requires a Toxin source or the override.'},
   {id:'primary_crux',group:'Primary',n:'Primary Crux (+300% Status Chance, +60% Ammo Efficiency)',s:{},hint:'Assumes 10 weakpoint-hit stacks: +300% Status Chance and +60% Ammo Efficiency. A weak-point hit triggers the buff for later body shots; Full Buffs assumes it is active.'},
   {id:'primary_darkshot',group:'Primary',n:'Primary Darkshot (+300% Crit Chance)',s:{},hint:'Assumes invisibility and the Overguard-damage trigger are active.'},
   {id:'primary_bulwark',group:'Primary',n:'Primary Bulwark (+500% Damage cap)',s:{},hint:'Full-rank ceiling assumes at least 1,500 player Armor: +1% damage per Armor point above 1,000, capped at +500%.'},
@@ -1189,16 +1232,16 @@ const ARCANES = [
   {id:'secondary_merciless',group:'Secondary',n:'Secondary Merciless (+360% Damage, +30% Reload)',s:{dmgRamp:0.30,dmgStacks:12,rel:0.30},hint:'Ceiling: 12 kill stacks.'},
   {id:'secondary_deadhead',group:'Secondary',n:'Secondary Deadhead (+360% Damage, +30% Headshot Multiplier)',s:{dmgRamp:1.20,dmgStacks:3,headshotMult:0.30},hint:'Ceiling: 3 weakpoint-kill stacks; the +30% applies to the Headshot Multiplier, not generic Weakpoint Damage.'},
   {id:'secondary_dexterity',group:'Secondary',n:'Secondary Dexterity (+360% Damage)',s:{dmgRamp:0.60,dmgStacks:6},hint:'Ceiling: 6 melee-kill stacks.'},
-  {id:'flare',group:'Secondary',n:'Cascadia Flare (+480% Damage)',s:{dmgRamp:0.12,dmgStacks:40},hint:'Ceiling: 40 Heat-status stacks.'},
+  {id:'flare',group:'Secondary',n:'Cascadia Flare (+480% Damage)',s:{dmgRamp:0.12,dmgStacks:40},requiresStatus:'heat',hint:'Ceiling: 40 Heat-status stacks; requires a Heat source or the override.'},
   {id:'cascadia_accuracy',group:'Secondary',n:'Cascadia Accuracy (+300% Crit Chance)',s:{},hint:'Weak Point mode only: assumes the roll-triggered 4-second buff is active; body-shot mode has no effect.'},
   {id:'cascadia_overcharge',group:'Secondary',n:'Cascadia Overcharge (+300% Crit Chance)',s:{},hint:'Assumes Overshields are active.'},
   {id:'cascadia_empowered',group:'Secondary',n:'Cascadia Empowered (+750 flat per Status)',s:{},hint:'Adds 750 flat damage per expected weapon Status proc; uses the triggering Status damage type, target armor and matching damage-type resistance.'},
-  {id:'secondary_shiver',group:'Secondary',n:'Secondary Shiver (+45% enemy damage taken per Cold stack)',s:{shiver:0.45},hint:'Damage-taken/vulnerability multiplier: +45% per active Cold Status stack, up to 10. Full Buffs mode assumes 10 Cold stacks at start; it is not Base Damage.'},
+  {id:'secondary_shiver',group:'Secondary',n:'Secondary Shiver (+45% enemy damage taken per Cold stack)',s:{shiver:0.45},requiresStatus:'cold',hint:'Damage-taken/vulnerability multiplier: +45% per active Cold Status stack, up to 10. Full Buffs mode assumes 10 Cold stacks only when a Cold source is present; it is not Base Damage.'},
   {id:'secondary_enervate',group:'Secondary',n:'Secondary Enervate (dynamic Critical Chance)',s:{},hint:'On-hit CC stacks/reset depend on Super Critical Hits; the evolving stack counter is not simulated.'},
   {id:'secondary_encumber',group:'Secondary',n:'Secondary Encumber (extra random Status chance)',s:{},hint:'Not scored: random extra proc selection is not simulated; use External Primer Types for a deliberate primer assumption.'},
   {id:'secondary_surge',group:'Secondary',n:'Secondary Surge (next shot up to ×8)',s:{},hint:'Scored as a ×8 next-shot multiplier with max uptime enabled; the ability-cast trigger is assumed.'},
   {id:'secondary_cryogenic',group:'Secondary',n:'Secondary Cryogenic (+3 Cold on Puncture)',s:{},hint:'Adds 3 Cold stacks per Puncture proc in the simulation; nearby-enemy spread is not counted.'},
-  {id:'conjunction_voltage',group:'Secondary',n:'Conjunction Voltage (max: +120% MS, +60% Reload)',s:{},hint:'Full Buffs mode assumes 40 Electricity-proc stacks.'},
+  {id:'conjunction_voltage',group:'Secondary',n:'Conjunction Voltage (max: +120% MS, +60% Reload)',s:{},requiresStatus:'electricity',hint:'Full Buffs mode assumes 40 Electricity-proc stacks only with an Electricity source or the override.'},
   {id:'secondary_outburst',group:'Secondary',n:'Secondary Outburst (+260% CC and CD at 13×)',s:{},hint:'Assumes a 13× combo multiplier is consumed on swap; max rank grants +20% Critical Chance and Critical Damage per consumed combo multiplier.'},
   {id:'secondary_fortifier',group:'Secondary',n:'Secondary Fortifier (×8 vs Overguard)',s:{},hint:'TTK applies up to 8x Overguard damage for Secondary and Archgun weapons; the regular DPS sheet excludes this conditional bonus.'},
   {id:'secondary_irradiate',group:'Secondary',n:'Secondary Irradiate (Radiation AoE)',s:{},hint:'Requires 10 Radiation stacks and nearby enemies; no single-target splash score.'},
@@ -1415,6 +1458,7 @@ const state = {
   wId: '/W/Ocucor',
   modeIdx: 0,
   slots: Array(8).fill(null), // mod id or riven id ('rv:...')
+  modRanks: {},
   arcaneId: 'none',
   exilusId: 'none',
   guncoMode: 'additive',
@@ -1434,6 +1478,7 @@ const state = {
   emeraldBonus: 0,
   extraStrip: 0,
   primerTypes: 0,
+  primerStatusTypes: [],
   startStacksPct: 100,
   killRate: 2.0,
   abilityStrengthPct: 100,
@@ -1442,6 +1487,15 @@ const state = {
   prePrimed: false,
   vigilante: true,
   quantize: false,
+  allowUncappedArmor: false,
+  beamMsSquared: false,
+  magneticEnabled: false,
+  magneticStacks: 0,
+  heatInherit: false,
+  alternativeAcuity: false,
+  slashTrueDamage: false,
+  heatDurationAlternative: false,
+  forceMaxArcaneStacks: false,
   fullBuffs: true, // Treat selected buffs and stack-based weapon arcanes as fully active from t=0
   modSearch: '',
   chartMode: 'dps', // 'dps' | 'cum'
@@ -1457,12 +1511,20 @@ const state = {
 };
 
 const ACTIVE_STATE_FIELDS = [
-  'wId','modeIdx','slots','arcaneId','exilusId','guncoMode','weakpoint',
+  'wId','modeIdx','slots','modRanks','arcaneId','exilusId','guncoMode','weakpoint',
   'ocucorTendrils','ocucorRefill','evo2Idx','evo3Idx','evo4Idx','evo5Idx',
-  'enemyId','enemyLvl','steelPath','overguard','shieldGate','deviation','emeraldBonus','extraStrip','primerTypes',
+  'enemyId','enemyLvl','steelPath','overguard','shieldGate','deviation','emeraldBonus','extraStrip','primerTypes','primerStatusTypes',
   'startStacksPct','fullBuffs','killRate','ammoReserve','ammoEffExtra',
-  'prePrimed','vigilante','quantize','q','cat','modSearch','chartMode','buffSubTab','buffSearch'
+  'prePrimed','vigilante','quantize','allowUncappedArmor','beamMsSquared','magneticEnabled','magneticStacks','heatInherit','alternativeAcuity','slashTrueDamage','heatDurationAlternative','forceMaxArcaneStacks','q','cat','modSearch','chartMode','buffSubTab','buffSearch'
 ];
+
+const MECHANIC_DEFAULTS = {
+  allowUncappedArmor:false,beamMsSquared:false,magneticEnabled:false,magneticStacks:0,
+  heatInherit:false,alternativeAcuity:false,slashTrueDamage:false,heatDurationAlternative:false,forceMaxArcaneStacks:false
+};
+function restoreMechanicDefaults(source){
+  for(const [key,value] of Object.entries(MECHANIC_DEFAULTS)) if(source[key]===undefined) state[key]=value;
+}
 
 function captureActiveState(){
   const active = {};
@@ -1480,8 +1542,11 @@ function restoreActiveState(active){
   if (active.overguard === undefined) state.overguard = false;
   if (active.shieldGate === undefined) state.shieldGate = false;
   if (active.deviation === undefined) state.deviation = 'none';
+  restoreMechanicDefaults(active);
   if (!W.some(w => w.id === state.wId)) state.wId = '/W/Ocucor';
   if (!Array.isArray(state.slots)) state.slots = Array(8).fill(null);
+  if (!Array.isArray(state.primerStatusTypes)) state.primerStatusTypes = [];
+  if (!state.modRanks || typeof state.modRanks!=='object' || Array.isArray(state.modRanks)) state.modRanks = {};
   state.slots = Array(8).fill(null).map((_, i) => typeof state.slots[i] === 'string' ? state.slots[i] : null);
   const weapon = getWeapon(state.wId);
   state.modeIdx = clamp(Math.round(Number(state.modeIdx) || 0), 0, weapon.a.length - 1);
@@ -1540,11 +1605,11 @@ function seedDefaultBuild(){
 }
 
 const WEAPON_BUILD_FIELDS = [
-  'wId','modeIdx','slots','arcaneId','exilusId','guncoMode','weakpoint',
+  'wId','modeIdx','slots','modRanks','arcaneId','exilusId','guncoMode','weakpoint',
   'ocucorTendrils','ocucorRefill','evo2Idx','evo3Idx','evo4Idx','evo5Idx','enemyId','enemyLvl',
-  'steelPath','overguard','shieldGate','deviation','emeraldBonus','extraStrip','primerTypes',
+  'steelPath','overguard','shieldGate','deviation','emeraldBonus','extraStrip','primerTypes','primerStatusTypes',
   'startStacksPct','fullBuffs','killRate','ammoReserve','ammoEffExtra',
-  'prePrimed','vigilante','quantize','abilityStrengthPct','buffs','rivens'
+  'prePrimed','vigilante','quantize','allowUncappedArmor','beamMsSquared','magneticEnabled','magneticStacks','heatInherit','alternativeAcuity','slashTrueDamage','heatDurationAlternative','forceMaxArcaneStacks','abilityStrengthPct','buffs','rivens'
 ];
 
 function captureWeaponBuild(){
@@ -1565,6 +1630,7 @@ function restoreWeaponBuild(build){
   if (build.overguard === undefined) state.overguard = false;
   if (build.shieldGate === undefined) state.shieldGate = false;
   if (build.deviation === undefined) state.deviation = 'none';
+  restoreMechanicDefaults(build);
   if (Array.isArray(build.slots)) {
     state.slots = Array(8).fill(null).map((_, i) => typeof build.slots[i] === 'string' ? build.slots[i] : null);
   }
@@ -1626,9 +1692,38 @@ function normalizeModRecord(mod){
   return {...mod,s:stats};
 }
 function getWeapon(id){ return W.find(w => w.id === id) || W[0]; }
+function isSecondaryWeaponClass(value){ return value==='Secondary'||value==='Arch-Gun'||value==='Archgun'; }
+function isMeleeWeaponClass(value){ return value==='Melee'||value==='Arch-Melee'; }
 function getEnemy(id){ return ENEMIES.find(e => e.id === id) || ENEMIES[0]; }
-function allMods(){ return [...M, ...API_MODS].map(normalizeModRecord); }
+let normalizedModsCache = null;
+function invalidateNormalizedMods(){ normalizedModsCache = null; }
+function allMods(){
+  if(!normalizedModsCache) normalizedModsCache=[...M,...API_MODS].map(normalizeModRecord);
+  return normalizedModsCache;
+}
 function findMod(id){ return allMods().find(m => m.id === id) || null; }
+function modMaxRank(mod){
+  return clamp(Math.round(Number(mod&&(mod.maxRank||mod.rank))||5),1,5);
+}
+function modRankScale(id,mod){
+  const max=modMaxRank(mod),raw=state.modRanks&&state.modRanks[id];
+  const rank=raw===undefined?max:clamp(Math.round(Number(raw)||0),0,max);
+  return max?rank/max:1;
+}
+function scaleModRecordForRank(mod,scale){
+  if(scale===1) return mod;
+  const scaleValue=(key,value)=>{
+    if(typeof value==='boolean'||['lockMs','lockFr','sentientSurge','devouring','guncoStacks','dmgStacks','msStacks','cdStacks'].includes(key)) return value;
+    return typeof value==='number'?value*scale:value;
+  };
+  const stats={};
+  for(const [key,value] of Object.entries(mod.s||{})){
+    if(key==='fac'&&value&&typeof value==='object'){
+      stats.fac={};for(const [faction,amount] of Object.entries(value)) stats.fac[faction]=amount*scale;
+    }else stats[key]=scaleValue(key,value);
+  }
+  return {...mod,s:stats};
+}
 function getModOrRiven(id){
   if (!id) return null;
   if (id.startsWith('rv:')) {
@@ -1701,7 +1796,9 @@ function calcEnemyStats(enemyCfg, permStripSum, corrStacks, heatStripFraction=0)
   const shield = preset.baseShield * ((1-S)*shLow + S*shHigh) * spSH;
   // Enemy Armor has a 200-point minimum for armored enemies and no armor floor for unarmored targets.
   const scaledArmor = preset.baseArmor * ((1-S)*arLow + S*arHigh) * spAR;
-  const rawArmor = preset.baseArmor > 0 ? clamp(scaledArmor, 200, 2700) : 0;
+  const rawArmor = preset.baseArmor > 0
+    ? enemyCfg.allowUncappedArmor===true ? Math.max(200, scaledArmor) : clamp(scaledArmor, 200, 2700)
+    : 0;
 
   const permStrip = clamp(permStripSum, 0, 1);
   const maxCorrStacks = Math.min(16, 10 + Number(enemyCfg.emeraldBonus || 0));
@@ -1711,7 +1808,7 @@ function calcEnemyStats(enemyCfg, permStripSum, corrStacks, heatStripFraction=0)
 
   let effArmor = rawArmor * (1 - permStrip) * (1 - corrStrip) * (1 - heatStrip);
   effArmor = Math.max(0, effArmor);
-  const dr = enemyArmorDamageReduction(effArmor);
+  const dr = enemyArmorDamageReduction(effArmor, enemyCfg.allowUncappedArmor===true);
   const overguard = enemyCfg.deviation === 'bolstered' || enemyCfg.overguard === true
     ? hp * 0.5
     : Math.max(0, Number(enemyCfg.overguardHp) || (typeof enemyCfg.overguard === 'number' ? enemyCfg.overguard : 0));
@@ -1882,6 +1979,26 @@ function filterExclusiveMods(mods){
   });
 }
 
+function snapshotProvidesStatus(snap,mode,modStats,type){
+  if(snap.forceMaxArcaneStacks) return true;
+  const explicit = [snap.primerStatusTypes,snap.primerStatus,snap.primerStatusType].flatMap(value=>Array.isArray(value)?value:String(value||'').split(/[,|\s]+/));
+  if(explicit.some(value=>String(value).toLowerCase()===type)) return true;
+  if((mode&&mode.d&&Number(mode.d[type])>0)||Number(modStats[type])>0) return true;
+  if(type==='heat'&&snap.prePrimed) return true;
+  return (snap.buffs||[]).some(buff=>{
+    if(!buff||!buff.on||buff.unsupported) return false;
+    if(buff.bucket===`elem_${type}`||buff.bucket===type) return true;
+    if(buff.bucket==='thermodynamic'&&(type==='heat'||type==='cold')) return true;
+    if(buff.bucket==='voltShield'&&type==='electricity') return true;
+    if(buff.bucket==='noncomb_viral'&&type==='viral') return true;
+    if(Array.isArray(buff.effects)){
+      const stats=effectsToStats(buff.effects);
+      return Number(stats[type])>0;
+    }
+    return false;
+  });
+}
+
 function computeBuildStats(snap, opts={}){
   const w = getWeapon(snap.wId);
   const mode = w.a[snap.modeIdx] || w.a[0];
@@ -1899,7 +2016,8 @@ function computeBuildStats(snap, opts={}){
       return rv ? rivenToMod(rv) : null;
     }
     const mod = findMod(id);
-    return modMatchesWeapon(mod, w, mode) ? mod : null;
+    if(!modMatchesWeapon(mod, w, mode)) return null;
+    return scaleModRecordForRank(mod,modRankScale(id,mod));
   }).filter(Boolean));
 
   const eligibleArcaneIds = new Set(eligibleWeaponArcanes(w).map(a => a.id));
@@ -1926,18 +2044,26 @@ function computeBuildStats(snap, opts={}){
     }
   });
   // Arcane & Exilus. Weapon Arcane eligibility is restricted to the selected weapon adapter.
-  for (const k in arcane.s) addS(k, arcane.s[k]);
-  const assumeArcaneCeiling = snap.fullBuffs !== false;
-  if (assumeArcaneCeiling || arcane.id === 'primary_crux') {
+  const arcaneStatusRequired = arcane.requiresStatus || null;
+  const arcaneStatusReady = !arcaneStatusRequired || snapshotProvidesStatus(snap,mode,S,arcaneStatusRequired);
+  const arcaneStacksAllowed = arcaneStatusReady || !!snap.forceMaxArcaneStacks;
+  for (const k in arcane.s) {
+    if(arcaneStatusRequired && !arcaneStacksAllowed && /Ramp|Stacks/.test(k)) continue;
+    addS(k, arcane.s[k]);
+  }
+  const assumeArcaneCeiling = (snap.fullBuffs !== false || !!snap.forceMaxArcaneStacks) && arcaneStacksAllowed;
+  const arcaneRamp = snap.forceMaxArcaneStacks ? 1 : snap.fullBuffs !== false ? 1 : clamp(Number(snap.startStacksPct || 0) / 100, 0, 1);
+  const primaryCruxRamp = snap.forceMaxArcaneStacks ? 1 : snap.fullBuffs !== false ? 1 : snap.weakpoint ? arcaneRamp : 0;
+  if (assumeArcaneCeiling || (arcane.id === 'primary_crux' && primaryCruxRamp>0) || (arcane.id === 'conjunction_voltage' && arcaneStacksAllowed && arcaneRamp>0)) {
     switch (arcane.id) {
-      case 'primary_crux': if (snap.weakpoint || assumeArcaneCeiling) { addS('sc', 3.0); addS('ammoEfficiency', 0.60); } break; // 10 × (+30% SC, +6% Ammo Efficiency)
+      case 'primary_crux': if(primaryCruxRamp>0) { addS('sc', 3.0*primaryCruxRamp); addS('ammoEfficiency', 0.60*primaryCruxRamp); } break; // 10 × (+30% SC, +6% Ammo Efficiency)
       case 'primary_darkshot': addS('cc', 3.0); break;
       case 'primary_bulwark': addS('dmg', 5.0); break; // +500% at the 1,500 player Armor cap
       case 'primary_overcharge': addS('ms', 3.5); break; // +350% cap
       case 'cascadia_accuracy': if (snap.weakpoint) addS('cc', 3.0); break;
       case 'cascadia_overcharge': addS('cc', 3.0); break;
       case 'shotgun_chipflip': {
-        const chipflipRamp = snap.fullBuffs !== false ? 1 : clamp(Number(snap.startStacksPct || 0) / 100, 0, 1);
+        const chipflipRamp = arcaneRamp;
         const expectedPellets = lockMs ? baseMs : (baseMs + (S.flatMs || 0)) * (1 + (S.ms || 0) + (S.msRamp || 0) * (S.msStacks || 0) * chipflipRamp);
         const chipflip=shotgunChipflipBonus(w.t,expectedPellets,snap.weakpoint);
         if(chipflip) addS(chipflip.stat,chipflip.value);
@@ -1945,7 +2071,7 @@ function computeBuildStats(snap, opts={}){
       }
       case 'shotgun_vendetta': if (w.t === 'Shotgun') { addS('ms', 1.8); addS('rel', 0.75); } break;
       case 'secondary_dauntless': addS('dmg', 36.0); break; // 18 Overguard × 200%
-      case 'conjunction_voltage': addS('ms', 1.20); addS('rel', 0.60); break; // 40 stacks
+      case 'conjunction_voltage': addS('ms', 1.20*arcaneRamp); addS('rel', 0.60*arcaneRamp); break; // 40 stacks
       case 'secondary_outburst': addS('cc', 2.60); addS('cd', 2.60); break; // 13× combo × 20% to CC and CD
     }
   }
@@ -2023,9 +2149,9 @@ function computeBuildStats(snap, opts={}){
         break;
       case 'fr': addS('fr', v); break;
       case 'primaryFR': if (w.c === 'Primary' && w.t !== 'Shotgun') addS('fr', v); break;
-      case 'secondaryFR': if (w.c === 'Secondary') addS('fr', v); break;
-      case 'meleeDmg': if (w.c === 'Melee') addS('dmg', v * (b.id === 'aug_furious_javelin' ? Math.max(1, Number(b.hits || 1)) : 1)); break;
-      case 'secondaryWeakpointDmg': if (w.c === 'Secondary' && snap.weakpoint) addS('dmg', v); break;
+      case 'secondaryFR': if (isSecondaryWeaponClass(w.c)) addS('fr', v); break;
+      case 'meleeDmg': if (isMeleeWeaponClass(w.c)) addS('dmg', v * (b.id === 'aug_furious_javelin' ? Math.max(1, Number(b.hits || 1)) : 1)); break;
+      case 'secondaryWeakpointDmg': if (isSecondaryWeaponClass(w.c) && snap.weakpoint) addS('dmg', v); break;
       case 'wpDmg': addS('wpd', v); break;
       case 'chipflipWp': if (w.t === 'Shotgun' && snap.weakpoint) addS('wpd', v); break;
       case 'chipflipSc': if (w.t === 'Shotgun' && !snap.weakpoint) addS('sc', v); break;
@@ -2068,7 +2194,7 @@ function computeBuildStats(snap, opts={}){
 
   const hasColdSource = (mode.d.cold || 0) > 0 || (S.cold || 0) > 0 || buffElems.some(x=>x.el==='cold' && Number(x.ratio||0)>0);
   const shiverStacks = opts.coldStacks !== undefined ? clamp(Number(opts.coldStacks) || 0, 0, 10)
-    : (snap.fullBuffs !== false && arcane.id === 'secondary_shiver' && hasColdSource ? 10 : 0);
+    : ((snap.fullBuffs !== false || snap.forceMaxArcaneStacks) && arcane.id === 'secondary_shiver' && (hasColdSource || snap.forceMaxArcaneStacks) ? 10 : 0);
   const shiverBonus = (S.shiver || 0) * shiverStacks;
   const baseDmgBucket = Math.max(0.05, 1 + (S.dmg || 0) + dmgRampBonus + (snap.guncoMode === 'additive' ? guncoBonus : 0));
   const multGunCO = snap.guncoMode === 'multiplicative' ? (1 + guncoBonus) : 1;
@@ -2124,13 +2250,14 @@ function computeBuildStats(snap, opts={}){
   const cdFinal = Math.max(1, ((mode.cm + (S.flatCd || 0)) * (1 + (S.cd || 0) + cdRampBonus) + cdFlat + coldCD) * cdMult);
   const vigBonus = (snap.vigilante && vigCount > 0) ? Math.min(0.30, 0.05 * vigCount) : 0;
   const devouringBonus = S.devouring ? nonCritChance * 0.5 * 20 : 0;
-  const criticalHitChance = Math.min(1, critChance);
-  const avgCrit = 1 + criticalExpectedTier(critChance) * (cdFinal - 1) + devouringBonus + vigBonus * criticalHitChance * (cdFinal - 1);
+  const critTier = criticalExpectedTier(critChance);
+  const pCrit = Math.min(1, critChance);
+  const avgCrit = 1 + critTier * (cdFinal - 1) + devouringBonus + vigBonus * pCrit * (cdFinal - 1);
 
   const headcrit = !!enemyPreset.headcrit;
-  const wpMult = snap.weakpoint ? (2.0 + (S.wpd || 0)) * 1.5 * (1 + (S.headshotMult || 0)) : 1;
+  const wpMult = snap.weakpoint ? (snap.alternativeAcuity ? 3.0*(1+(S.wpd||0)) : (2.0+(S.wpd||0))*1.5)*(1+(S.headshotMult||0)) : 1;
   const weakpointAvgCrit = snap.weakpoint && headcrit
-    ? 1 + criticalExpectedTier(critChance) * (2 * cdFinal - 1) + devouringBonus + vigBonus * criticalHitChance * (2 * cdFinal - 1)
+    ? weakpointCriticalAverage(critChance,cdFinal,vigBonus,devouringBonus)
     : avgCrit;
 
   // Multishot (Acuity locks MS to base!)
@@ -2156,7 +2283,8 @@ function computeBuildStats(snap, opts={}){
   const resistWeightedShares = {};
   for (const [type, value] of Object.entries(resistanceWeightedParts)) resistWeightedShares[type] = resistanceWeightedBase > 0 ? value / resistanceWeightedBase : 0;
   const rawDamagePerPellet = moddedBaseShot * multGunCO * totalDmgBucket * factionBucket * vulnBucket * weakpointAvgCrit * wpMult; // Pre-target-resistance weapon hit basis for separate Toxic Lash damage.
-  const directMult = multGunCO * totalDmgBucket * factionBucket * vulnBucket * weakpointAvgCrit * wpMult * viralMult * enemy.armorMult;
+  const directBaseMult = multGunCO * totalDmgBucket * factionBucket * vulnBucket * weakpointAvgCrit * wpMult;
+  const directMult = directBaseMult * viralMult * enemy.armorMult;
   const hitDamagePerPellet = resistanceWeightedBase * directMult;
   const hitDamagePerShot = hitDamagePerPellet * msFinal;
 
@@ -2179,7 +2307,7 @@ function computeBuildStats(snap, opts={}){
   return {
     w, mode, enemy, out, chain, totalBase, moddedBaseShot, standaloneDetails, primarySequence, tauCombination,
     // Toxic Lash is a separate Toxin hit/proc, not an element mixed into the weapon's FIFO recipe.
-    toxicLashExtraPct: toxicLashPct * (w.c === 'Melee' ? 2 : 1),
+    toxicLashExtraPct: toxicLashPct * (isMeleeWeaponClass(w.c) ? 2 : 1),
     baseDmgBucket, multGunCO, totalDmgBucket, factionBucket, vulnBucket, statusDmgBucket,
     baneBonus, roarVal, eclipseVal, guncoBonus, activeStatusTypes,
     ccFinal, ccBuildFinal, punctCC, punctCap, cdFinal, avgCrit, weakpointAvgCrit, wpMult,
@@ -2188,12 +2316,39 @@ function computeBuildStats(snap, opts={}){
     ammoEff, ammoPerShot, // Ammo Efficiency is capped at 75% in-game
 
     viralMult, toxicLashPct, xataPct, tendrilMult, statusFlatDmg,
-    directMult, rawDamagePerPellet, resistanceWeightedBase, resistWeightedShares, hitDamagePerPellet, hitDamagePerShot,
+    directMult, directBaseMult, rawDamagePerPellet, resistanceWeightedBase, resistWeightedShares, hitDamagePerPellet, hitDamagePerShot,
     sheetBurst, sheetSus, shares, abilityStrengthMult, hasSentientSurge,
     heatModSum: (S.heat || 0) + buffElems.filter(x=>x.el==='heat').reduce((sum,x)=>sum+Number(x.ratio||0),0),
     toxinModSum: (S.toxin || 0) + buffElems.filter(x=>x.el==='toxin').reduce((sum,x)=>sum+Number(x.ratio||0),0),
     elecModSum: (S.electricity || 0) + buffElems.filter(x=>x.el==='electricity').reduce((sum,x)=>sum+Number(x.ratio||0),0)
   };
+}
+
+function mergeQueueByExpiry(queue,dt=0.1){
+  const groups=new Map();
+  for(const entry of queue||[]){
+    if(!entry) continue;
+    const raw=Number(entry.tickExp??entry.exp??entry.end??0);
+    const key=Math.round(raw/dt);
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(entry);
+  }
+  return [...groups.entries()].map(([key,entries])=>{
+    if(entries.length===1) return entries[0];
+    const first={...entries[0]},expiry=key*dt;
+    if(entries.some(entry=>entry.tickExp!==undefined)){
+      first.tickExp=expiry;
+      if(entries.some(entry=>entry.exp!==undefined)) first.exp=expiry-((Number(entries[0].tickExp)||0)-(Number(entries[0].exp)||0));
+    }else if(entries.some(entry=>entry.exp!==undefined)) first.exp=expiry;
+    if(entries.some(entry=>entry.n!==undefined)) first.n=entries.reduce((sum,entry)=>sum+Math.max(0,Number(entry.n)||0),0);
+    if(entries.some(entry=>entry.dpsRaw!==undefined)) first.dpsRaw=entries.reduce((sum,entry)=>sum+Math.max(0,Number(entry.dpsRaw)||0),0);
+    if(entries.some(entry=>entry.dmg!==undefined)){
+      const weight=entries.reduce((sum,entry)=>sum+Math.max(0,Number(entry.n)||0),0)||1;
+      first.dmg=entries.reduce((sum,entry)=>sum+(Number(entry.dmg)||0)*Math.max(0,Number(entry.n)||0),0)/weight;
+    }
+    if(entries.some(entry=>entry.start!==undefined)) first.start=Math.min(...entries.map(entry=>Number(entry.start)||0));
+    return first;
+  });
 }
 
 function addExpiringStacks(queue, amount, expiry, capValue){
@@ -2209,11 +2364,13 @@ function addExpiringStacks(queue, amount, expiry, capValue){
   }
 }
 
-function applyHeatProc(queue, t, statusDurMult, amount, dpsRaw){
+function applyHeatProc(queue, t, statusDurMult, amount, dpsRaw, inherit=false){
   const exp = t + 6 * statusDurMult;
   const tickExp = t + 1 + 6 * statusDurMult;
-  const next = queue.map(x => x.exp > t + 1e-9 && x.n > 1e-8 ? {...x, exp, tickExp} : x);
-  next.push({exp, tickExp, n:amount, dpsRaw, start:t + 1});
+  const active=queue.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
+  const inherited=inherit&&active.length?active[0].dpsRaw:null;
+  const next = active.map(x => ({...x, exp, tickExp}));
+  next.push({exp, tickExp, n:amount, dpsRaw:inherited===null?dpsRaw:inherited, start:t + 1});
   return next;
 }
 
@@ -2244,89 +2401,116 @@ function createDefenseTracker(enemy, options={}){
     health: Math.max(0, Number(enemy.hp) || 0)
   };
   let overguard = initial.overguard, shield = initial.shield, health = initial.health;
-  let gateUntil = 0, killed = health <= 0, ttk = killed ? 0 : null;
+  let killed = health<=0, ttk = killed?0:null;
   let shotsToKill = 0, reloadsToKill = 0;
-  let counters = {shots:0, reloads:0};
-  const clearAt = {overguard:initial.overguard<=0?0:null, shield:initial.shield<=0?0:null, health:killed?0:null};
+  let counters = {shots:0,reloads:0};
+  let gateRemaining = 0, gateStartedAt = null, gateEndedAt = null, gateActive = false;
+  const clearAt = {overguard:initial.overguard<=0?0:null,shield:initial.shield<=0?0:null,health:killed?0:null};
   const hitSequence = [], layerBreaks = [];
-  const record = (t, layer, amount, type, weakpoint, kind) => {
-    hitSequence.push({t, layer, amount, type, kind:kind||'direct', weakpoint:!!weakpoint});
+  const record = (t,layer,amount,type,weakpoint,kind) => {
+    hitSequence.push({t,layer,amount,type,kind:kind||'direct',weakpoint:!!weakpoint});
   };
-  const breakLayer = (layer, t, amount) => {
-    if(clearAt[layer] !== null) return;
+  const breakLayer = (layer,t,amount) => {
+    if(clearAt[layer]!==null) return;
     clearAt[layer] = t;
-    layerBreaks.push({t, layer, amount});
+    layerBreaks.push({t,layer,amount});
   };
-  const add = (amount, meta={}) => {
-    const t = Number.isFinite(meta.t) ? meta.t : 0;
-    let incoming = Number(amount);
-    if(!Number.isFinite(incoming) || incoming<=0 || killed) return;
-    const type = meta.type || 'direct';
-    const weakpoint = !!meta.weakpoint;
-    const bypassShield = type==='toxin' || meta.bypassShield===true;
-    let overguardIncoming = Number.isFinite(meta.overguardAmount) ? Math.max(0, Number(meta.overguardAmount)) : incoming;
-    let healthIncoming = incoming;
-    if(options.deviation==='sealed' && !weakpoint){
-      overguardIncoming *= 0.1;
-      healthIncoming *= 0.1;
+  const magneticMultiplier = () => {
+    if(!options.magneticEnabled) return 1;
+    const stacks = clamp(Math.round(Number(options.magneticStacks)||0),0,10);
+    return stacks ? Math.min(4.25,2+0.25*(stacks-1)) : 1;
+  };
+  const beginStep = t => {
+    if(gateStartedAt!==null && gateEndedAt!==null){
+      gateActive = t>gateStartedAt+1e-9 && t<=gateEndedAt+1e-9;
+      gateRemaining = Math.max(0,gateEndedAt-t);
+    }else{
+      gateActive = false;
+      gateRemaining = 0;
     }
-    overguardIncoming *= options.overguardMultiplier || 1;
-    if(overguard>0 && overguardIncoming>0){
-      const fraction = clamp(overguard/overguardIncoming,0,1);
-      const used = overguardIncoming*fraction;
+  };
+  const add = (amount,meta={}) => {
+    const t = Number.isFinite(meta.t)?meta.t:0;
+    beginStep(t);
+    let healthAmount = Number.isFinite(meta.healthAmount)?Math.max(0,Number(meta.healthAmount)):Math.max(0,Number(amount)||0);
+    let shieldAmount = Number.isFinite(meta.shieldAmount)?Math.max(0,Number(meta.shieldAmount)):healthAmount;
+    let overguardAmount = Number.isFinite(meta.overguardAmount)?Math.max(0,Number(meta.overguardAmount)):shieldAmount;
+    if(!healthAmount && !shieldAmount && !overguardAmount || killed) return;
+    const type = meta.type||'direct', weakpoint = !!meta.weakpoint;
+    const bypassShield = type==='toxin' || meta.bypassShield===true;
+    const magnetic = magneticMultiplier();
+    shieldAmount *= magnetic;
+    overguardAmount *= magnetic*(options.overguardMultiplier||1);
+    if(options.deviation==='sealed' && !weakpoint){
+      healthAmount *= 0.1;
+      shieldAmount *= 0.1;
+      overguardAmount *= 0.1;
+    }
+    let remaining = 1;
+    if(overguard>0 && overguardAmount>0){
+      const currentOverguardAmount=overguardAmount*remaining;
+      const fraction = clamp(overguard/currentOverguardAmount,0,1);
+      const used = currentOverguardAmount*fraction;
       overguard = Math.max(0,overguard-used);
-      healthIncoming *= 1-fraction;
+      remaining *= 1-fraction;
       record(t,'overguard',used,type,weakpoint,meta.kind);
       if(overguard<=1e-8){
         overguard = 0;
         breakLayer('overguard',t,used);
       }
     }
-    if(healthIncoming<=0) return;
-    if(shield>0 && !bypassShield){
-      const used = Math.min(shield,healthIncoming);
-      shield -= used;
-      healthIncoming -= used;
+    if(remaining<=0) return;
+    if(shield>0 && !bypassShield && shieldAmount>0){
+      const currentShieldAmount=shieldAmount*remaining;
+      const fraction = clamp(shield/currentShieldAmount,0,1);
+      const used = currentShieldAmount*fraction;
+      shield = Math.max(0,shield-used);
+      remaining *= 1-fraction;
       record(t,'shield',used,type,weakpoint,meta.kind);
       if(shield<=1e-8){
         shield = 0;
         breakLayer('shield',t,used);
-        if(options.shieldGate) gateUntil = t+0.1;
+        if(options.shieldGate){
+          gateRemaining = 0.1;
+          gateStartedAt = t;
+          gateEndedAt = t + 0.1;
+          gateActive = false;
+        }
       }
     }
-    if(healthIncoming>0){
-      if(options.shieldGate && t<gateUntil-1e-9 && !weakpoint) healthIncoming *= 0.05;
-      health -= healthIncoming;
-      record(t,'health',healthIncoming,type,weakpoint,meta.kind);
-      if(health<=1e-8){
-        health = 0;
-        killed = true;
-        ttk = t;
-        shotsToKill = counters.shots;
-        reloadsToKill = counters.reloads;
-        breakLayer('health',t,healthIncoming);
-      }
+    if(remaining<=0) return;
+    let healthDamage = healthAmount*remaining;
+    if(options.shieldGate && gateActive && !weakpoint) healthDamage *= 0.05;
+    health -= healthDamage;
+    record(t,'health',healthDamage,type,weakpoint,meta.kind);
+    if(health<=1e-8){
+      health = 0;
+      killed = true;
+      ttk = t;
+      shotsToKill = counters.shots;
+      reloadsToKill = counters.reloads;
+      breakLayer('health',t,healthDamage);
     }
   };
   const result = () => {
-    const overguardStart = 0;
-    const shieldStart = clearAt.overguard || overguardStart;
-    const healthStart = clearAt.shield || shieldStart;
+    const shieldStart = clearAt.overguard||0;
+    const healthStart = clearAt.shield||shieldStart;
     return {
-      ttk, shotsToKill, reloadsToKill, killed, notKilledWithin120:!killed,
+      ttk,shotsToKill,reloadsToKill,killed,notKilledWithin120:!killed,
+      shieldGateRemaining:gateRemaining,shieldGateActive:gateActive,
       ttkLayers:{
-        overguard:{initial:initial.overguard,remaining:overguard,clearedAt:clearAt.overguard,duration:clearAt.overguard===null?null:Math.max(0,clearAt.overguard-overguardStart)},
+        overguard:{initial:initial.overguard,remaining:overguard,clearedAt:clearAt.overguard,duration:clearAt.overguard===null?null:Math.max(0,clearAt.overguard)},
         shield:{initial:initial.shield,remaining:shield,clearedAt:clearAt.shield,duration:clearAt.shield===null?null:Math.max(0,clearAt.shield-shieldStart)},
         health:{initial:initial.health,remaining:health,clearedAt:clearAt.health,duration:ttk===null?null:Math.max(0,ttk-healthStart)}
       },
-      layerBreaks, hitSequence
+      layerBreaks,hitSequence
     };
   };
   return {
-    add,
-    setCounters:(shots,reloads)=>{ counters={shots:Number(shots)||0,reloads:Number(reloads)||0}; },
+    add,beginStep,
+    setCounters:(shots,reloads)=>{counters={shots:Number(shots)||0,reloads:Number(reloads)||0};},
     result,
-    get overguard(){ return overguard; }
+    get overguard(){return overguard;}
   };
 }
 
@@ -2366,13 +2550,14 @@ function simulateBuild(snap){
     statusQueues[type].push({exp:expiry,n:amount});
   };
   const expireStatusTypes = t => {
-    for (const type of Object.keys(statusQueues)) statusQueues[type] = statusQueues[type].filter(x=>x.exp>t+1e-9 && x.n>1e-8);
+    for (const type of Object.keys(statusQueues)) statusQueues[type] = mergeQueueByExpiry(statusQueues[type].filter(x=>x.exp>t+1e-9 && x.n>1e-8),dt);
   };
   const activeStatusTypeCount = () => Object.keys(statusQueues).reduce((n,k)=>n+(statusQueues[k].some(x=>x.n>1e-8)?1:0),0);
 
   const baseStatusDurForPrime = initialCalc.statusDurMult || 1;
   let viralQueue = snap.prePrimed ? [{exp:6*baseStatusDurForPrime,n:10}] : [];
   let viralStacks = snap.prePrimed ? 10 : 0;
+  let peakViralStacks = viralStacks;
   let punctQueue = [];
   const punctCap = initialCalc.punctCap;
   const maxCorr = Math.min(16, 10 + Number(snap.emeraldBonus || 0));
@@ -2383,8 +2568,9 @@ function simulateBuild(snap){
   const initialHeatTickRaw = 0.50*(initialCalc.totalBase*initialCalc.baseDmgBucket*initialCalc.multGunCO*initialCalc.totalDmgBucket*initialCalc.vulnBucket)*initialCalc.weakpointAvgCrit*initialCalc.wpMult*initialCalc.factionBucket*initialCalc.factionBucket*initialCalc.statusDmgBucket*(1+initialCalc.heatModSum);
   let heatQueue = snap.prePrimed ? [{exp:6*baselineStatusDuration,tickExp:1+6*baselineStatusDuration,n:1,dpsRaw:initialHeatTickRaw,start:1.0}] : [];
   let heatStacks = snap.prePrimed ? 1 : 0;
-  const shiverFullPrime = snap.fullBuffs !== false && snap.arcaneId === 'secondary_shiver' && initialCalc.out.cold > 0;
+  const shiverFullPrime = (snap.fullBuffs !== false || snap.forceMaxArcaneStacks) && snap.arcaneId === 'secondary_shiver' && (initialCalc.out.cold > 0 || snap.forceMaxArcaneStacks);
   let coldStacks = shiverFullPrime ? 10 : 0, punctStacks = 0, tauStacks = 0;
+  let peakColdStacks = 0;
   let coldStackExpiries = [];
   let tauStackExpiries = [];
   let peakTauStacks = tauStacks;
@@ -2407,8 +2593,9 @@ function simulateBuild(snap){
   const instantWindowSteps = Math.max(1, Math.round(1 / dt));
   const instantRingDmg = [];
   const initialEnemy = computeBuildStats(snap,{rampFrac:1,corrStacks,heatActive:heatStacks>0,heatStrip:0,coldStacks}).enemy;
-  const fortifierOverguard = snap.arcaneId==='secondary_fortifier' && (w.c==='Secondary' || w.c==='Archgun') ? 8 : 1;
-  const ttkTracker = createDefenseTracker(initialEnemy,{shieldGate:!!snap.shieldGate,deviation:snap.deviation||'none',overguardMultiplier:fortifierOverguard});
+  const fortifierOverguard = snap.arcaneId==='secondary_fortifier' && isSecondaryWeaponClass(w.c) ? 8 : 1;
+  const ttkTracker = createDefenseTracker(initialEnemy,{shieldGate:!!snap.shieldGate,deviation:snap.deviation||'none',overguardMultiplier:fortifierOverguard,magneticEnabled:!!snap.magneticEnabled,magneticStacks:snap.magneticStacks});
+  peakColdStacks=ttkTracker.overguard>0?Math.min(4,coldStacks):coldStacks;
   const armorSeries = [{t:0,remaining:Math.min(initialEnemy.rawArmor,2700)>0?initialEnemy.effArmor/Math.min(initialEnemy.rawArmor,2700)*100:0,dr:initialEnemy.dr*100}];
   let oneShotArcanePending = snap.fullBuffs !== false && (
     snap.arcaneId === 'secondary_surge' || (snap.arcaneId === 'longbow_sharpshot' && w.t === 'Bow' && snap.weakpoint)
@@ -2423,8 +2610,8 @@ function simulateBuild(snap){
   const heatStripState = {remaining:snap.prePrimed?0.5:1, phase:'idle', elapsed:0};
   const advanceHeatStrip = (active, sdMult) => {
     const durationScale = Math.max(0.1, Number(sdMult)||1);
-    const rampStep = 0.5 * durationScale;
-    const recoveryStep = 1.5 * durationScale;
+    const rampStep = (snap.heatDurationAlternative?0.5/durationScale:0.5*durationScale);
+    const recoveryStep = (snap.heatDurationAlternative?1.5/durationScale:1.5*durationScale);
     if (active) {
       if (heatStripState.phase !== 'ramp') { heatStripState.phase='ramp'; heatStripState.elapsed=0; }
       heatStripState.elapsed += dt;
@@ -2449,21 +2636,24 @@ function simulateBuild(snap){
   for (let i=1;i<=steps;i++) {
     const t = +(i*dt).toFixed(4);
     expireStatusTypes(t);
-    viralQueue = viralQueue.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
+    viralQueue = mergeQueueByExpiry(viralQueue.filter(x=>x.exp>t+1e-9&&x.n>1e-8),dt);
     viralStacks = Math.min(10,viralQueue.reduce((sum,x)=>sum+x.n,0));
-    punctQueue = punctQueue.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
+    peakViralStacks=Math.max(peakViralStacks,viralStacks);
+    punctQueue = mergeQueueByExpiry(punctQueue.filter(x=>x.exp>t+1e-9&&x.n>1e-8),dt);
     punctStacks = Math.min(punctCap,punctQueue.reduce((sum,x)=>sum+x.n,0));
-    heatQueue = heatQueue.filter(x=>x.tickExp>t+1e-9&&x.n>1e-8);
+    heatQueue = mergeQueueByExpiry(heatQueue.filter(x=>x.tickExp>t+1e-9&&x.n>1e-8),dt);
     heatStacks = heatQueue.reduce((sum,x)=>sum+(x.exp>t+1e-9?x.n:0),0);
-    corrStackExpiries = corrStackExpiries.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
+    corrStackExpiries = mergeQueueByExpiry(corrStackExpiries.filter(x=>x.exp>t+1e-9&&x.n>1e-8),dt);
     corrStacks = Math.min(maxCorr,corrStackExpiries.reduce((sum,x)=>sum+x.n,0));
-    tauStackExpiries = tauStackExpiries.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
+    tauStackExpiries = mergeQueueByExpiry(tauStackExpiries.filter(x=>x.exp>t+1e-9&&x.n>1e-8),dt);
     tauStacks = Math.min(10,tauStackExpiries.reduce((sum,x)=>sum+x.n,0));
     if (shiverFullPrime) coldStacks=10;
     else {
-      coldStackExpiries = coldStackExpiries.filter(x=>x.exp>t+1e-9&&x.n>1e-8);
+      coldStackExpiries = mergeQueueByExpiry(coldStackExpiries.filter(x=>x.exp>t+1e-9&&x.n>1e-8),dt);
       coldStacks = Math.min(10,coldStackExpiries.reduce((sum,x)=>sum+x.n,0));
     }
+    if(ttkTracker.overguard>0) coldStacks=Math.min(4,coldStacks);
+    peakColdStacks=Math.max(peakColdStacks,coldStacks);
     advanceHeatStrip(heatStacks > 1e-8, baselineStatusDuration);
     const estKills = Number(snap.killRate||0)*t;
     const rampFrac = snap.fullBuffs!==false ? 1 : clamp(Number(snap.startStacksPct||0)/100 + estKills*0.08,0,1);
@@ -2573,6 +2763,8 @@ function simulateBuild(snap){
       }
       const beamDamageMultiplier=beamMode&&firingSeconds>0?beamRampArea/firingSeconds:1;
       const pellets=shots*c.msFinal;
+      const beamDotMsMultiplier=beamMode&&snap.beamMsSquared?c.msFinal:1;
+      const dotPellets=pellets*beamDotMsMultiplier;
       const dotDuration=Math.max(0.1,6*c.statusDurMult);
       const directHit=pellets*c.hitDamagePerPellet*shotDamageMultiplier*beamDamageMultiplier;
       let ipsShare=0;
@@ -2583,49 +2775,56 @@ function simulateBuild(snap){
       for(const [type,value] of Object.entries(c.out)){
         if(!(value>0)) continue;
         const resistance=Number(c.enemy.damageResistances[type]??1);
-        const amount=pellets*value*(Number.isFinite(resistance)?resistance:1)*c.directMult*shotDamageMultiplier*beamDamageMultiplier;
-        const overguardAmount=pellets*value*c.directMult/Math.max(c.enemy.armorMult,1e-9)*shotDamageMultiplier*beamDamageMultiplier*(type==='void'?1.5:1);
-        ttkTracker.add(amount,{t,type,weakpoint:snap.weakpoint,bypassShield:type==='toxin',overguardAmount});
+        const neutral=pellets*value*c.directBaseMult*shotDamageMultiplier*beamDamageMultiplier;
+        const shieldAmount=neutral*(Number.isFinite(resistance)?resistance:1);
+        const healthAmount=shieldAmount*c.viralMult*c.enemy.armorMult;
+        const overguardAmount=neutral*(type==='void'?1.5:1);
+        ttkTracker.add(healthAmount,{t,type,weakpoint:snap.weakpoint,bypassShield:type==='toxin',healthAmount,shieldAmount,overguardAmount});
       }
 
       // Toxic Lash is a separate Toxin hit based on the fully modded weapon hit.
       // Faction Damage applies to the weapon hit, the Extra Hit, and the Toxin ticks.
       if (c.toxicLashPct>0) {
-        const lashPct=c.toxicLashPct*(w.c==='Melee'?2:1);
+        const lashPct=c.toxicLashPct*(isMeleeWeaponClass(w.c)?2:1);
         const toxinResist=Number(c.enemy.damageResistances.toxin??1);
         const lashDirect=pellets*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.viralMult*c.enemy.armorMult*toxinResist;
         totals.toxic_lash+=lashDirect;
         stepDmg+=lashDirect;
-        const overguardLash=pellets*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.viralMult;
-        ttkTracker.add(lashDirect,{t,type:'toxin',weakpoint:snap.weakpoint,bypassShield:true,overguardAmount:overguardLash});
-        const lashDotRaw=0.50*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.factionBucket*c.statusDmgBucket*(1+c.toxinModSum)*pellets;
+        const neutralLash=pellets*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket;
+        const shieldLash=neutralLash*toxinResist;
+        ttkTracker.add(lashDirect,{t,type:'toxin',weakpoint:snap.weakpoint,bypassShield:true,healthAmount:lashDirect,shieldAmount:shieldLash,overguardAmount:neutralLash});
+        const lashDotRaw=0.50*c.rawDamagePerPellet*lashPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.factionBucket*c.statusDmgBucket*(1+c.toxinModSum)*dotPellets;
         toxinTicks.push({start:t+1,exp:t+1+dotDuration,dpsRaw:lashDotRaw,type:'toxin',bypassArmor:false});
-        addStatusType('toxin',pellets,t+6*c.statusDurMult);
+        addStatusType('toxin',dotPellets,t+6*c.statusDurMult);
         if(c.statusFlatDmg>0){
           const empoweredLash=pellets*c.statusFlatDmg*c.enemy.armorMult*c.viralMult*toxinResist;
           totals.cascadia_empowered+=empoweredLash; stepDmg+=empoweredLash;
-          ttkTracker.add(empoweredLash,{t,type:'toxin',weakpoint:snap.weakpoint,bypassShield:true,overguardAmount:pellets*c.statusFlatDmg*c.viralMult});
+          const neutralEmpoweredLash=pellets*c.statusFlatDmg;
+          ttkTracker.add(empoweredLash,{t,type:'toxin',weakpoint:snap.weakpoint,bypassShield:true,healthAmount:empoweredLash,shieldAmount:neutralEmpoweredLash*toxinResist,overguardAmount:neutralEmpoweredLash});
         }
       }
       if (c.xataPct>0) {
         const voidResist=Number(c.enemy.damageResistances.void??1);
         const xataDirect=pellets*c.rawDamagePerPellet*c.xataPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.wpMult*c.viralMult*c.enemy.armorMult*(Number.isFinite(voidResist)?voidResist:1);
         totals.xata+=xataDirect; stepDmg+=xataDirect;
-        const overguardXata=pellets*c.rawDamagePerPellet*c.xataPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.wpMult*c.viralMult*1.5;
-        ttkTracker.add(xataDirect,{t,type:'void',weakpoint:snap.weakpoint,overguardAmount:overguardXata});
-        addStatusType('void',pellets*c.scFinal*(1+0.10*Math.min(10,tauStacks)),t+STATUS_BASE_DURATION.void*c.statusDurMult);
+        const neutralXata=pellets*c.rawDamagePerPellet*c.xataPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.wpMult;
+        const shieldXata=neutralXata*(Number.isFinite(voidResist)?voidResist:1);
+        ttkTracker.add(xataDirect,{t,type:'void',weakpoint:snap.weakpoint,healthAmount:xataDirect,shieldAmount:shieldXata,overguardAmount:neutralXata*1.5});
+        addStatusType('void',dotPellets*c.scFinal*(1+0.10*Math.min(10,tauStacks)),t+STATUS_BASE_DURATION.void*c.statusDurMult);
       }
 
       // Expected status applications; Tau increases Status Chance by 10% per active stack (up to 10).
-      const procs=pellets*c.scFinal*(1+0.10*Math.min(10,tauStacks));
+      const procs=dotPellets*c.scFinal*(1+0.10*Math.min(10,tauStacks));
       if (c.statusFlatDmg>0&&procs>0) {
         let empowered=0;
         for (const [type,share] of Object.entries(c.shares)) {
           if (!(share>0)) continue;
           const typeResist=Number(c.enemy.damageResistances[type]??1);
-          const typeEmpowered=procs*share*c.statusFlatDmg*c.enemy.armorMult*c.viralMult*(Number.isFinite(typeResist)?typeResist:1);
-          empowered += typeEmpowered;
-          ttkTracker.add(typeEmpowered,{t,type,weakpoint:snap.weakpoint,bypassShield:type==='toxin',overguardAmount:procs*share*c.statusFlatDmg*c.viralMult*(type==='void'?1.5:1)});
+          const neutralEmpowered=procs*share*c.statusFlatDmg;
+          const shieldEmpowered=neutralEmpowered*(Number.isFinite(typeResist)?typeResist:1);
+          const healthEmpowered=shieldEmpowered*c.enemy.armorMult*c.viralMult;
+          empowered += healthEmpowered;
+          ttkTracker.add(healthEmpowered,{t,type,weakpoint:snap.weakpoint,bypassShield:type==='toxin',healthAmount:healthEmpowered,shieldAmount:shieldEmpowered,overguardAmount:neutralEmpowered*(type==='void'?1.5:1)});
         }
         totals.cascadia_empowered+=empowered; stepDmg+=empowered;
       }
@@ -2649,6 +2848,7 @@ function simulateBuild(snap){
         const pViral=procs*c.shares.viral;
         addExpiringStacks(viralQueue,pViral,t+6*c.statusDurMult,10);
         viralStacks=Math.min(10,viralQueue.reduce((sum,x)=>sum+x.n,0));
+        peakViralStacks=Math.max(peakViralStacks,viralStacks);
       }
       if (c.shares.corrosive) {
         const pCorr=procs*c.shares.corrosive;
@@ -2658,17 +2858,19 @@ function simulateBuild(snap){
       }
       if (c.shares.cold&&!shiverFullPrime) {
         const pCold=procs*c.shares.cold;
-        addExpiringStacks(coldStackExpiries,pCold,t+6*c.statusDurMult,10);
-        coldStacks=Math.min(10,coldStackExpiries.reduce((sum,x)=>sum+x.n,0));
+        const coldCap=ttkTracker.overguard>0?4:10;
+        addExpiringStacks(coldStackExpiries,pCold,t+6*c.statusDurMult,coldCap);
+        coldStacks=Math.min(coldCap,coldStackExpiries.reduce((sum,x)=>sum+x.n,0));
       }
       if (c.shares.puncture) {
         const pPuncture=procs*c.shares.puncture;
         addExpiringStacks(punctQueue,pPuncture,t+10*c.statusDurMult,punctCap);
         punctStacks=Math.min(punctCap,punctQueue.reduce((sum,x)=>sum+x.n,0));
         if (snap.arcaneId==='secondary_cryogenic') {
-          addExpiringStacks(coldStackExpiries,pPuncture*3,t+6*c.statusDurMult,10);
+          const coldCap=ttkTracker.overguard>0?4:10;
+          addExpiringStacks(coldStackExpiries,pPuncture*3,t+6*c.statusDurMult,coldCap);
           addStatusType('cold',pPuncture*3,t+6*c.statusDurMult);
-          if (!shiverFullPrime) coldStacks=Math.min(10,coldStackExpiries.reduce((sum,x)=>sum+x.n,0));
+          if (!shiverFullPrime) coldStacks=Math.min(coldCap,coldStackExpiries.reduce((sum,x)=>sum+x.n,0));
         }
       }
       if (c.shares.slash) {
@@ -2679,7 +2881,7 @@ function simulateBuild(snap){
         const pHeat=procs*c.shares.heat;
         if (pHeat>1e-8) {
           const addedHeatRaw=0.50*doTBaseRaw*(1+c.heatModSum)*pHeat;
-          heatQueue=applyHeatProc(heatQueue,t,c.statusDurMult,pHeat,addedHeatRaw);
+          heatQueue=applyHeatProc(heatQueue,t,c.statusDurMult,pHeat,addedHeatRaw,!!snap.heatInherit);
           heatStacks=heatQueue.reduce((sum,x)=>sum+(x.exp>t+1e-9?x.n:0),0);
         }
       }
@@ -2710,56 +2912,65 @@ function simulateBuild(snap){
     }
 
     const heatStripForTick=1-heatStripState.remaining;
+    peakColdStacks=Math.max(peakColdStacks,coldStacks);
     const tickTypes=activeStatusTypeCount();
     const tickCalc=computeBuildStats(snap,{rampFrac,activeStatusTypes:Math.min(15,tickTypes+Math.max(0,Number(snap.primerTypes||0))),viralStacks,corrStacks,heatActive:heatStacks>=1,heatStrip:heatStripForTick,coldStacks,punctStacks,tauStacks});
     const damageTypeMultiplier=(type)=>{
+      if(snap.slashTrueDamage && type==='slash') return 1;
       const value=Number(tickCalc.enemy.damageResistances[type]??1);
       return Number.isFinite(value)?value:1;
     };
     const dotMitigation=(instance)=>tickCalc.viralMult*(instance.bypassArmor?1:tickCalc.enemy.armorMult)*damageTypeMultiplier(instance.type||'toxin');
     let sD=0,txD=0,gD=0,eD=0;
     const trackDot=(amount,instance)=>{
-      ttkTracker.add(amount,{t,type:instance.type||'toxin',kind:'dot',bypassShield:instance.type==='toxin',overguardAmount:instance.dpsRaw*tickCalc.viralMult*dt*(instance.type==='void'?1.5:1)});
+      const type=instance.type||'toxin';
+      const neutral=instance.dpsRaw*dt;
+      const shieldAmount=neutral*damageTypeMultiplier(type);
+      const overguardAmount=neutral*(type==='void'?1.5:1);
+      ttkTracker.add(amount,{t,type,kind:'dot',bypassShield:type==='toxin',healthAmount:amount,shieldAmount,overguardAmount});
     };
-    const tickIf=(arr,add)=>arr.filter(x=>{
+    const tickIf=(arr,add)=>{
+      arr=mergeQueueByExpiry(arr,dt);
+      return arr.filter(x=>{
       if(x.exp>t+1e-9){if(x.start<=t+1e-9){const amount=x.dpsRaw*dotMitigation(x)*dt;add(amount,x);}return true;}
       return false;
-    });
+      });
+    };
     slashTicks=tickIf(slashTicks,(v,x)=>{sD+=v;trackDot(v,x);});
     toxinTicks=tickIf(toxinTicks,(v,x)=>{txD+=v;trackDot(v,x);});
     gasTicks=tickIf(gasTicks,(v,x)=>{gD+=v;trackDot(v,x);});
     elecTicks=tickIf(elecTicks,(v,x)=>{eD+=v;trackDot(v,x);});
 
     let hD=0;
-    heatQueue=heatQueue.filter(x=>x.tickExp>t+1e-9&&x.n>1e-8);
+    heatQueue=mergeQueueByExpiry(heatQueue.filter(x=>x.tickExp>t+1e-9&&x.n>1e-8),dt);
     heatStacks=heatQueue.reduce((sum,x)=>sum+(x.exp>t+1e-9?x.n:0),0);
     // Heat status expiry controls armor stripping; the separate tick window continues for its full 6x duration.
     const heatSnapshotDps=heatQueue.reduce((sum,x)=>sum+(x.start<=t+1e-9&&x.tickExp>t+1e-9?(x.dpsRaw||0):0),0);
     if(heatSnapshotDps>0){
       // Each Heat proc snapshots its offensive tick power; Viral and armor are dynamic at tick time.
       hD=heatSnapshotDps*tickCalc.viralMult*tickCalc.enemy.armorMult*damageTypeMultiplier('heat')*dt;
-      ttkTracker.add(hD,{t,type:'heat',kind:'dot',overguardAmount:heatSnapshotDps*tickCalc.viralMult*dt});
+      const neutralHeat=heatSnapshotDps*dt;
+      ttkTracker.add(hD,{t,type:'heat',kind:'dot',healthAmount:hD,shieldAmount:neutralHeat*damageTypeMultiplier('heat'),overguardAmount:neutralHeat});
     }
-    let bD=0,bDOverguard=0;
+    let bD=0,bDShield=0,bDOverguard=0;
+    blastStacks=mergeQueueByExpiry(blastStacks,dt);
     const totalBlastN=blastStacks.reduce((sum,x)=>sum+x.n,0);
+    const accumulateBlast=x=>{
+      const neutral=blastDetonationRaw(x.n,x.dmg);
+      const resistance=damageTypeMultiplier('blast');
+      bDShield+=neutral*resistance;
+      bDOverguard+=neutral;
+      bD+=neutral*tickCalc.viralMult*tickCalc.enemy.armorMult*resistance;
+    };
     if(totalBlastN>=10){
-      blastStacks.forEach(x=>{
-        const raw=blastDetonationRaw(x.n,x.dmg)*tickCalc.viralMult;
-        bD+=raw*tickCalc.enemy.armorMult*damageTypeMultiplier('blast');
-        bDOverguard+=raw;
-      });
+      blastStacks.forEach(accumulateBlast);
       blastStacks=[];
     }
     else blastStacks=blastStacks.filter(x=>{
-      if(x.exp<=t){
-        const raw=blastDetonationRaw(x.n,x.dmg)*tickCalc.viralMult;
-        bD+=raw*tickCalc.enemy.armorMult*damageTypeMultiplier('blast');
-        bDOverguard+=raw;
-        return false;
-      }
+      if(x.exp<=t){accumulateBlast(x);return false;}
       return true;
     });
-    ttkTracker.add(bD,{t,type:'blast',kind:'detonation',overguardAmount:bDOverguard});
+    ttkTracker.add(bD,{t,type:'blast',kind:'detonation',healthAmount:bD,shieldAmount:bDShield,overguardAmount:bDOverguard});
 
     totals.slash+=sD;totals.electricity+=eD;totals.heat+=hD;totals.toxin+=txD;totals.gas+=gD;totals.blast+=bD;
     stepDmg+=sD+hD+txD+gD+bD+eD;
@@ -2787,12 +2998,51 @@ function simulateBuild(snap){
     steadyDps:steadyWindowDmg/steadyWindowSeconds,steadyWindowSeconds,rollingWindowSeconds,cum120:cumDmg,
     reloadPct:reloadTime/T_MAX*100,reloadCount,dryPct:dryTime/T_MAX*100,dryAt,shotsFired,ammoReserveLeft:reserveLeft,
     peakTauStacks,finalTauStacks:tauStacks,tauStatusChanceMultiplier:1+0.10*Math.min(10,peakTauStacks),
+    peakViralStacks,finalViralStacks:viralStacks,
     peakCorrStacks,finalCorrStacks:corrStacks,maxCorrStacks:maxCorr,
+    peakColdStacks,finalColdStacks:coldStacks,
     finalCorrStrip:corrStacks>=1?Math.min(1,0.26+0.06*(corrStacks-1)):0,
     finalHeatStrip,activeStatusTypes:finalStatusTypes,totals,series,burstSeries,armorSeries,
     finalCalc:computeBuildStats(snap,{rampFrac:1,viralStacks,corrStacks,heatActive:heatStacks>=1,heatStrip:finalHeatStrip,coldStacks,punctStacks,tauStacks,activeStatusTypes:Math.min(15,finalStatusTypes+Math.max(0,Number(snap.primerTypes||0)))})
   };
 }
+function optimizerEstimatedStatusTypes(snap,calc){
+  const own=Object.keys(calc.shares||{}).filter(type=>STATUS_BASE_DURATION[type]&&Number(calc.shares[type])>0);
+  const explicit=[snap.primerStatusTypes,snap.primerStatus,snap.primerStatusType].flatMap(value=>Array.isArray(value)?value:String(value||'').split(/[,|\s]+/)).filter(Boolean);
+  return Math.min(15,own.length+explicit.length+Math.max(0,Number(snap.primerTypes)||0));
+}
+
+function optimizerSurrogateScore(snap,metric){
+  const dt=0.25,steps=60;
+  const initial=computeBuildStats(snap,{rampFrac:1,activeStatusTypes:0});
+  const statusTypes=optimizerEstimatedStatusTypes(snap,initial);
+  const c=computeBuildStats(snap,{rampFrac:1,activeStatusTypes:statusTypes,viralStacks:snap.prePrimed?10:0,corrStacks:snap.prePrimed?10:0,heatActive:!!snap.prePrimed,heatStrip:snap.prePrimed?0.5:0});
+  const directRate=c.hitDamagePerShot*c.frFinal;
+  let dotRate=0;
+  for(const [type,share] of Object.entries(c.shares||{})){
+    if(!(share>0)||!STATUS_BASE_DURATION[type]) continue;
+    const procRate=c.frFinal*c.msFinal*c.scFinal*share;
+    const resistance=Number(c.enemy.damageResistances[type]??1);
+    const mitigation=c.viralMult*c.enemy.armorMult*(Number.isFinite(resistance)?resistance:1);
+    const raw=c.moddedBaseShot*c.directBaseMult*share*mitigation;
+    if(type==='slash') dotRate+=procRate*raw*0.35;
+    else if(type==='blast') dotRate+=procRate*raw*0.30*Math.min(1,c.scFinal*4);
+    else if(['toxin','electricity','heat','gas'].includes(type)) dotRate+=procRate*raw*0.50;
+  }
+  let total=0,burst=0;
+  for(let i=1;i<=steps;i++){
+    const amount=(directRate+dotRate)*dt;
+    total+=amount;
+    if(i*dt<=2+1e-9) burst+=amount;
+  }
+  if(metric==='bur2') return burst/2;
+  if(metric==='ttk'){
+    const pool=Math.max(1,c.enemy.hp+c.enemy.shield+c.enemy.overguard);
+    return 1/Math.max(0.1,pool/Math.max(1e-9,directRate+dotRate));
+  }
+  return total/15;
+}
+
 // ============================================================================
 // 7. COMPATIBILITY, BEST ORDER & AUTO-BUILD
 // ============================================================================
@@ -2959,11 +3209,13 @@ function renderCatChips(){
 }
 
 function renderWeaponList(){
-  const q = state.q.toLowerCase();
-  const list = W.filter(w => (!state.cat || w.c === state.cat) && w.n.toLowerCase().includes(q));
+  const q = state.q.toLowerCase().trim();
+  const tokens=q.split(/\s+/).filter(Boolean);
+  const list = W.filter(w => (!state.cat || w.c === state.cat) && tokens.every(token=>fuzzyIncludes(`${w.n} ${w.t} ${w.id}`,token)));
   $('weaponList').innerHTML = list.map(w => `<button data-id="${w.id}" aria-pressed="${w.id===state.wId}">${w.n}<span>${w.t}</span></button>`).join('') || '<p class="note" style="padding:8px">No weapons match.</p>';
   $('weaponList').querySelectorAll('button').forEach(b => b.onclick = () => {
     state.wId = b.dataset.id; state.modeIdx = 0; state.evo2Idx = 0; state.evo3Idx = 0; state.evo4Idx = 0; state.evo5Idx = 0;
+    optimizerLocks.slots = Array(8).fill(false);
     state.slots = Array(8).fill(null);
     renderWeaponList(); renderWeaponControls(); renderModSlots(); recalculate();
   });
@@ -2972,8 +3224,8 @@ function renderWeaponList(){
 function eligibleWeaponArcanes(w){
   // Match the actual Arcane adapter: never mix Primary and Secondary options.
   const allowedGroups = w.c === 'Primary' ? ['Primary']
-    : w.c === 'Secondary' ? ['Secondary']
-    : w.c === 'Melee' ? ['Melee'] : [];
+    : isSecondaryWeaponClass(w.c) ? ['Secondary']
+    : isMeleeWeaponClass(w.c) ? ['Melee'] : [];
   return ARCANES.filter(a => a.id === 'none'
     || allowedGroups.includes(a.group)
     || (w.c === 'Primary' && w.t === 'Bow' && a.group === 'Bow only')
@@ -2982,23 +3234,31 @@ function eligibleWeaponArcanes(w){
 
 function renderWeaponControls(){
   const w = getWeapon(state.wId);
+  const mode = w.a[state.modeIdx] || w.a[0];
   $('selMode').innerHTML = w.a.map((a,i) => `<option value="${i}" ${i===state.modeIdx?'selected':''}>${a.n} (${a.tr||w.tr||'Melee'})</option>`).join('');
   const eligibleArcanes = eligibleWeaponArcanes(w);
   if (!eligibleArcanes.some(a => a.id === state.arcaneId)) state.arcaneId = 'none';
   const arcaneGroups = [...new Set(eligibleArcanes.map(a => a.group || 'General'))];
   $('selArcane').innerHTML = arcaneGroups.map(group => `<optgroup label="${group}">${eligibleArcanes.filter(a => (a.group || 'General') === group).map(a => `<option value="${a.id}" ${a.id===state.arcaneId?'selected':''}>${a.n}</option>`).join('')}</optgroup>`).join('');
   const chosenArcane = eligibleArcanes.find(a => a.id === state.arcaneId) || ARCANES[0];
-  const adapterLabel = w.c === 'Primary' ? 'Primary adapter' : w.c === 'Secondary' ? 'Secondary adapter' : w.c === 'Melee' ? 'Melee adapter' : 'no supported weapon-Arcane adapter';
+  const adapterLabel = w.c === 'Primary' ? 'Primary adapter' : isSecondaryWeaponClass(w.c) ? 'Secondary adapter' : isMeleeWeaponClass(w.c) ? 'Melee adapter' : 'no supported weapon-Arcane adapter';
   $('arcaneSlotBadge').textContent = adapterLabel;
   $('arcaneHint').textContent = chosenArcane.hint || '';
   const eligibleExilus = EXILUS.filter(e => !e.types || e.types.includes(w.c));
   if (!eligibleExilus.some(e => e.id === state.exilusId)) state.exilusId = 'none';
   $('selExilus').innerHTML = eligibleExilus.map(e => `<option value="${e.id}" ${e.id===state.exilusId?'selected':''}>${e.n}</option>`).join('');
   $('selGunCO').value = state.guncoMode;
-  if ($('guncoControl')) $('guncoControl').hidden = w.c === 'Melee';
+  if ($('guncoControl')) $('guncoControl').hidden = isMeleeWeaponClass(w.c);
   $('chkWeakpoint').checked = state.weakpoint;
 
   let spHtml = '';
+  const capabilityNotes=[];
+  if(w.unmodeled) capabilityNotes.push(w.unmodeled);
+  if(mode.isBeam) capabilityNotes.push('Held-beam ramp and expected procs are modeled; exact random proc order is not.');
+  if(mode.isAoE) capabilityNotes.push('AoE coverage is approximate; multi-enemy spread and secondary targets are not simulated.');
+  if(/incarnon/i.test(mode.n)) capabilityNotes.push('Incarnon conditional perks and transformation timing remain mode-dependent assumptions.');
+  if(['Melee','Arch-Melee'].includes(w.c)) capabilityNotes.push('Heavy attacks, finishers, parries and companion-specific melee effects are not scored.');
+  if(capabilityNotes.length) spHtml+=`<div class="note"><b>${escapeApiText(w.n)} capability notes:</b> ${escapeApiText(capabilityNotes.join(' '))}</div>`;
   if (w.id === '/W/Ocucor') {
     spHtml += `<div class="chain" id="ocucorControls" ${state.slots.includes('/M/SentientSurge')?'':'hidden'} style="margin-top:8px">
       <div class="row tight" style="margin:0;align-items:center">
@@ -3019,7 +3279,7 @@ function renderWeaponControls(){
     }).join('');
     spHtml += `<div class="chain" style="margin-top:8px">
       <div class="row tight" style="margin:0">${tierHtml}</div>
-      <div class="note">Hover a tier selector for perk details. Conditional and variant-dependent effects are not included in damage.</div>
+      <div class="note">Hover a tier selector for perk details. Conditional and variant-dependent effects are not included in damage. Ammo-capacity (magSet) perks affect reserve capacity only; this simulator uses the user-supplied reserve and does not change magazine size.</div>
     </div>`;
   }
   $('specialsArea').innerHTML = spHtml;
@@ -3054,6 +3314,15 @@ function modStatText(m){
   return parts.join(', ');
 }
 
+function fuzzyIncludes(haystack,needle){
+  const text=String(haystack||'').toLowerCase(),query=String(needle||'').toLowerCase();
+  if(!query) return true;
+  if(text.includes(query)) return true;
+  let index=0;
+  for(const char of text) if(char===query[index]) index++;
+  return index===query.length;
+}
+
 function modMatchesSearch(mod, query){
   const tokens = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length) return true;
@@ -3075,7 +3344,7 @@ function modMatchesSearch(mod, query){
   };
   const stats = Object.keys(mod.s || {}).map(k => `${k} ${aliases[k] || ''}`).join(' ');
   const haystack = `${mod.n} ${mod.g} ${mod.id} ${stats} ${modStatText(mod)}`.toLowerCase();
-  return tokens.every(token => haystack.includes(token));
+  return tokens.every(token => fuzzyIncludes(haystack,token));
 }
 
 function renderModSlots(){
@@ -3112,6 +3381,7 @@ function renderModSlots(){
         ${slotOpts.map(o => `<option value="${escapeApiText(o.id)}" ${o.id===id?'selected':''}>${escapeApiText(o.n)}${o.id===id && !compatible?' (incompatible)':''}</option>`).join('')}
       </select>
       <div class="slot-btns">
+        ${m&&!id.startsWith('rv:')?`<select data-rank="${i}" aria-label="Rank for ${escapeApiText(m.n)}" title="Mod rank">${Array.from({length:modMaxRank(m)+1},(_,rank)=>`<option value="${rank}" ${(state.modRanks[id]??modMaxRank(m))===rank?'selected':''}>R${rank}</option>`).join('')}</select>`:''}
         <button class="ib" data-up="${i}" title="Move up">▲</button>
         <button class="ib" data-dn="${i}" title="Move down">▼</button>
       </div>
@@ -3140,7 +3410,7 @@ function renderModSlots(){
     }
   }
 
-  $('modSlots').querySelectorAll('select').forEach(s => s.onchange = () => {
+  $('modSlots').querySelectorAll('select[data-slot]').forEach(s => s.onchange = () => {
     const i = +s.dataset.slot, next = s.value || null;
     if (next && state.slots.some((v,j)=>j!==i && v===next)) {
       toast('A mod or Riven can only be equipped once.');
@@ -3152,6 +3422,10 @@ function renderModSlots(){
     }
     state.slots[i] = next;
     renderModSlots(); recalculate();
+  });
+  $('modSlots').querySelectorAll('[data-rank]').forEach(select=>select.onchange=()=>{
+    const id=state.slots[+select.dataset.rank];if(!id)return;
+    state.modRanks[id]=+select.value;renderModSlots();recalculate();
   });
   $('modSlots').querySelectorAll('[data-up],[data-dn]').forEach(b => b.onclick = () => {
     const i = +(b.dataset.up ?? b.dataset.dn);
@@ -3172,6 +3446,7 @@ function renderEnemyControls(){
   $('selEmerald').value = state.emeraldBonus;
   $('inpExtraStrip').value = state.extraStrip;
   $('inpPrimerTypes').value = state.primerTypes;
+  $('inpPrimerStatus').value = (state.primerStatusTypes||[]).join(', ');
   $('lblPrimerTypes').textContent = state.primerTypes;
   $('inpStartStacks').value = state.startStacksPct;
   $('lblStartStacks').textContent = state.startStacksPct;
@@ -3186,6 +3461,15 @@ function renderEnemyControls(){
   $('chkFullBuffs').checked = state.fullBuffs !== false;
   $('chkVigilante').checked = state.vigilante;
   $('chkQuantize').checked = state.quantize;
+  $('chkAllowUncappedArmor').checked = !!state.allowUncappedArmor;
+  $('chkMagneticEnabled').checked = !!state.magneticEnabled;
+  $('inpMagneticStacks').value = state.magneticStacks || 0;
+  $('chkBeamMsSquared').checked = !!state.beamMsSquared;
+  $('chkHeatInherit').checked = !!state.heatInherit;
+  $('chkAlternativeAcuity').checked = !!state.alternativeAcuity;
+  $('chkSlashTrueDamage').checked = !!state.slashTrueDamage;
+  $('chkHeatDurationAlternative').checked = !!state.heatDurationAlternative;
+  $('chkForceMaxArcaneStacks').checked = !!state.forceMaxArcaneStacks;
   $('modSearch').value = state.modSearch || '';
 }
 
@@ -3293,8 +3577,15 @@ function recalculate(){
         <tr><td>Status Damage</td><td class="n">×${fx(c.statusDmgBucket,3)}</td><td>Elementalist / Riven Status Dmg</td></tr>
         <tr><td>Enemy Armor DR</td><td class="n">×${fx(c.enemy.armorMult,4)}</td><td>Raw ${fxShort(c.enemy.rawArmor)} → Eff ${fx(c.enemy.effArmor)} → ${fx(c.enemy.dr*100,2)}% DR</td></tr>
         <tr><td>Strip Breakdown</td><td class="n">—</td><td>Remaining armor: Perm ${fx((1-c.enemy.permStrip)*100)}% × Corr ${fx((1-c.enemy.corrStrip)*100)}% × Heat ${fx((1-c.enemy.heatStrip)*100)}%</td></tr>
+        <tr><td>Direct hit equation</td><td class="n">${fxShort(c.hitDamagePerShot)}</td><td>resistance-weighted base × direct buckets × Viral × armor × Multishot; Overguard and Shields use separate neutral inputs</td></tr>
+        <tr><td>Defense layers</td><td class="n">O/S/H</td><td>Overguard: neutral × Void 1.5× × fortifier/Magnetic; Shields: neutral × type resistance; Health: Shield × Viral × armor</td></tr>
+        <tr><td>DoT equation</td><td class="n">tick</td><td>application snapshot × expected procs × current Viral/armor/type resistance; Slash can bypass armor when enabled</td></tr>
+        <tr><td>Slash / Toxin / Electricity</td><td class="n">DoT</td><td>0.35× Slash or 0.50× Toxin/Electricity snapshot × proc share; Toxin bypasses Shields</td></tr>
+        <tr><td>Heat / Gas / Blast</td><td class="n">DoT</td><td>Heat uses refreshed proc pools; Gas caps at 10 stacks; Blast detonates at 10 stacks or fuse expiry</td></tr>
+        ${c.tendrilMult>1?`<tr><td>Ocucor tendril coverage</td><td class="n">×${fx(c.tendrilMult,2)}</td><td>AoE coverage indicator only; not a single-target damage multiplier</td></tr>`:''}
       </tbody>
     </table>
+    <details class="box" style="margin-top:8px"><summary>Math FAQ / equation notes</summary><div class="note"><b>Why are layers separate?</b> Armor and Viral mitigate Health, not Overguard or Shields. <b>Why can crit chance exceed 100%?</b> Higher tiers are fractional expected tiers, not a probability cap. <b>What is unverified?</b> Random proc order, Frozen post-thaw behavior, exact enemy gate duration, and conditional Arcane triggers remain labeled assumptions.</div></details>
   `;
 
   renderNavBadges();
@@ -3471,6 +3762,12 @@ function rivenStatsAreUnique(rv){
 // ============================================================================
 // 12. COMPARE TRAY
 // ============================================================================
+function downsampleCompareSeries(series,maxPoints=240){
+  if(!Array.isArray(series)||series.length<=maxPoints) return deepClone(series||[]);
+  const step=(series.length-1)/(maxPoints-1);
+  return Array.from({length:maxPoints},(_,index)=>deepClone(series[Math.round(index*step)]));
+}
+
 function addCompareSnapshot(){
   const w = getWeapon(state.wId);
   const sim = simulateBuild(state);
@@ -3479,16 +3776,8 @@ function addCompareSnapshot(){
     name: `${w.n} #${state.compare.length + 1}`,
     visible: true,
     color: CMP_COLORS[state.compare.length % CMP_COLORS.length],
-    state: deepClone({
-      wId:state.wId, modeIdx:state.modeIdx, slots:state.slots, arcaneId:state.arcaneId, exilusId:state.exilusId,
-      guncoMode:state.guncoMode, weakpoint:state.weakpoint, ocucorTendrils:state.ocucorTendrils, ocucorRefill:state.ocucorRefill,
-      evo2Idx:state.evo2Idx, evo3Idx:state.evo3Idx, evo4Idx:state.evo4Idx, evo5Idx:state.evo5Idx, enemyId:state.enemyId, enemyLvl:state.enemyLvl,
-      steelPath:state.steelPath, overguard:state.overguard, shieldGate:state.shieldGate, deviation:state.deviation, emeraldBonus:state.emeraldBonus,
-      extraStrip:state.extraStrip, primerTypes:state.primerTypes, startStacksPct:state.startStacksPct, fullBuffs:state.fullBuffs,
-      killRate:state.killRate, ammoReserve:state.ammoReserve, ammoEffExtra:state.ammoEffExtra, prePrimed:state.prePrimed, vigilante:state.vigilante, quantize:state.quantize,
-      buffs:state.buffs, rivens:state.rivens, abilityStrengthPct:state.abilityStrengthPct
-    }),
-    sim: {bur2: sim.bur2, sus120: sim.sus120, series: sim.series, ttk:sim.ttk, killed:sim.killed, ttkLayers:sim.ttkLayers},
+    state: captureWeaponBuild(),
+    sim: {bur2: sim.bur2, sus15:sim.sus15, sus120: sim.sus120, steadyDps:sim.steadyDps, series: downsampleCompareSeries(sim.series), ttk:sim.ttk, killed:sim.killed, ttkLayers:sim.ttkLayers},
     summary: {
       weapon: w.n, mode: (w.a[state.modeIdx]||w.a[0]).n,
       dr: sim.finalCalc.enemy.dr, buffsOn: state.buffs.filter(b=>b.on).length,
@@ -3499,6 +3788,14 @@ function addCompareSnapshot(){
   state.compare.push(snap);
   saveState(); renderNavBadges(); renderCompareTab();
   toast(`Saved snapshot: ${snap.name}`);
+}
+
+function refreshCompareSnapshot(snapshot){
+  if(!snapshot||!snapshot.state) return;
+  const sim=simulateBuild(snapshot.state),w=getWeapon(snapshot.state.wId);
+  snapshot.sim={...snapshot.sim,bur2:sim.bur2,sus15:sim.sus15,sus120:sim.sus120,steadyDps:sim.steadyDps,series:downsampleCompareSeries(sim.series),ttk:sim.ttk,killed:sim.killed,ttkLayers:sim.ttkLayers};
+  snapshot.summary={...snapshot.summary,weapon:w.n,mode:(w.a[snapshot.state.modeIdx]||w.a[0]).n,dr:sim.finalCalc.enemy.dr,avgShot:sim.finalCalc.hitDamagePerShot,cc:sim.finalCalc.ccFinal,cd:sim.finalCalc.cdFinal,sc:sim.finalCalc.scFinal,chain:sim.finalCalc.chain.join(', ')||'None'};
+  saveState();renderCompareTab();toast(`Refreshed snapshot: ${snapshot.name}`);
 }
 
 function renderCompareTab(){
@@ -3520,7 +3817,7 @@ function renderCompareTab(){
         <td class="n"><b>${fxShort(c.sim.sus120)}</b></td>
         <td class="n">${fxShort(c.summary.avgShot)}<div class="note">CC ${fx(c.summary.cc*100,1)}% · CD ${fx(c.summary.cd,2)}× · SC ${fx(c.summary.sc*100,1)}%</div></td>
         <td style="font-size:11.5px;color:var(--mute)">${escapeApiText(c.summary.chain)}</td>
-        <td><button class="ib" data-cdel="${escapeApiText(c.id)}" title="Delete">✕</button></td>
+        <td><button class="ib" data-crefresh="${escapeApiText(c.id)}" title="Re-simulate from saved build">↻</button> <button class="ib" data-cdel="${escapeApiText(c.id)}" title="Delete">✕</button></td>
       </tr>`).join('')}
     </tbody>
   </table>`;
@@ -3530,6 +3827,9 @@ function renderCompareTab(){
   });
   $('compareTableWrap').querySelectorAll('[data-cren]').forEach(el => el.onchange = () => {
     const c = state.compare.find(x => x.id === el.dataset.cren); if (c) { c.name = el.value; saveState(); renderCompareCharts(); }
+  });
+  $('compareTableWrap').querySelectorAll('[data-crefresh]').forEach(el => el.onclick = () => {
+    refreshCompareSnapshot(state.compare.find(x => x.id === el.dataset.crefresh));
   });
   $('compareTableWrap').querySelectorAll('[data-cdel]').forEach(el => el.onclick = () => {
     state.compare = state.compare.filter(x => x.id !== el.dataset.cdel); saveState(); renderNavBadges(); renderCompareTab();
@@ -3581,6 +3881,8 @@ function normalizeDataBundle(input){
     gamePatch: String(input.gamePatch || DATA_BUNDLE.gamePatch),
     source: String(input.source || 'imported'),
     syncedAt: input.syncedAt ? String(input.syncedAt) : null,
+    remoteGamePatch: input.remoteGamePatch ? String(input.remoteGamePatch) : null,
+    downgradeWarning: input.downgradeWarning ? String(input.downgradeWarning) : null,
     catalogs: deepClone({
       W: catalogs.W, M: catalogs.M, ARCANES: catalogs.ARCANES,
       DEFAULT_BUFFS: catalogs.DEFAULT_BUFFS, INCARNON_EVOS: catalogs.INCARNON_EVOS,
@@ -3607,8 +3909,9 @@ function diffDataBundles(current, next){
   return {
     weapons: diffDataItems(current.catalogs.W, next.catalogs.W),
     mods: diffDataItems([...current.catalogs.M, ...current.catalogs.API_MODS], [...next.catalogs.M, ...next.catalogs.API_MODS]),
-    arcades: diffDataItems(current.catalogs.ARCANES, next.catalogs.ARCANES),
-    buffs: diffDataItems(current.catalogs.DEFAULT_BUFFS, next.catalogs.DEFAULT_BUFFS)
+    arcanes: diffDataItems(current.catalogs.ARCANES, next.catalogs.ARCANES),
+    buffs: diffDataItems(current.catalogs.DEFAULT_BUFFS, next.catalogs.DEFAULT_BUFFS),
+    downgrade: !!next.downgradeWarning
   };
 }
 
@@ -3622,8 +3925,10 @@ function renderDataDiff(diff){
     }
     return `<div><strong>${escapeApiText(label)}:</strong> ${parts.length ? parts.join('; ') : 'no changes'}</div>`;
   };
-  box.innerHTML = `<strong>Preview only — apply is required.</strong>${section('Weapons', diff.weapons)}${section('Mods', diff.mods)}${section('Arcanes', diff.arcades)}${section('Buffs', diff.buffs)}`;
-  $('btnDataApply').disabled = false;
+  const downgradeAllowed=$('chkDataDowngrade')?.checked===true;
+  const warning=diff.downgrade?`<div style="color:var(--warn);font-weight:700;margin:6px 0">DOWNGRADE WARNING: ${escapeApiText(pendingDataBundle?.downgradeWarning||'Remote patch is older than the bundled patch.')}</div>`:'';
+  box.innerHTML = `<strong>Preview only — apply is required.</strong>${warning}${section('Weapons', diff.weapons)}${section('Mods', diff.mods)}${section('Arcanes', diff.arcanes)}${section('Buffs', diff.buffs)}`;
+  $('btnDataApply').disabled = !!diff.downgrade && !downgradeAllowed;
 }
 
 function setDataBundleStatus(message){
@@ -3642,6 +3947,7 @@ function previewDataBundle(input){
 
 function applyDataBundle(input, options={}){
   const next = normalizeDataBundle(input);
+  if(next.downgradeWarning && !options.allowDowngrade && $('chkDataDowngrade')?.checked!==true) throw new Error('Downgrade requires explicit approval.');
   for(const key of ['W','M','ARCANES','DEFAULT_BUFFS']){
     const target = key === 'W' ? W : key === 'M' ? M : key === 'ARCANES' ? ARCANES : DEFAULT_BUFFS;
     target.splice(0, target.length, ...deepClone(next.catalogs[key]));
@@ -3649,6 +3955,20 @@ function applyDataBundle(input, options={}){
   for(const key of Object.keys(INCARNON_EVOS)) delete INCARNON_EVOS[key];
   Object.assign(INCARNON_EVOS, deepClone(next.catalogs.INCARNON_EVOS));
   API_MODS = deepClone(next.catalogs.API_MODS);
+  invalidateNormalizedMods();
+  const previousBuffs=Array.isArray(state.buffs)?state.buffs:[];
+  const previousById=new Map(previousBuffs.filter(buff=>buff&&buff.id).map(buff=>[buff.id,buff]));
+  state.buffs=deepClone(next.catalogs.DEFAULT_BUFFS).map(buff=>{
+    const previous=previousById.get(buff.id);
+    if(!previous) return buff;
+    const merged={...buff};
+    for(const key of ['on','helminth','val','nativeVal','hits','combine']) if(previous[key]!==undefined) merged[key]=deepClone(previous[key]);
+    return merged;
+  });
+  state.buffs.push(...deepClone(previousBuffs.filter(buff=>buff&&(buff.custom||buff.type==='custom')&&!next.catalogs.DEFAULT_BUFFS.some(nextBuff=>nextBuff&&nextBuff.id===buff.id))));
+  for(const key of [API_MOD_CACHE_KEY,API_WEAPON_CACHE_KEY]){
+    try{ localStorage.removeItem(key); }catch(err){ console.warn('API cache invalidation failed:',err); }
+  }
   if(!W.some(weapon=>weapon.id===state.wId) && W.length) state.wId=W[0].id;
   DATA_BUNDLE.schemaVersion = next.schemaVersion;
   DATA_BUNDLE.gamePatch = next.gamePatch;
@@ -3694,11 +4014,53 @@ function resetDataToBundled(){
   setDataBundleStatus('Bundled snapshot restored; remote caches cleared.');
 }
 
+function compareGamePatches(left,right){
+  const a=String(left||'').match(/\d+/g)?.map(Number)||[];
+  const b=String(right||'').match(/\d+/g)?.map(Number)||[];
+  for(let i=0;i<3;i++){
+    const av=a[i]||0,bv=b[i]||0;
+    if(av!==bv) return av<bv?-1:1;
+  }
+  return 0;
+}
+
+function remotePatchFromPayload(payload,records){
+  const candidates=[];
+  if(payload&&typeof payload==='object'&&!Array.isArray(payload)){
+    for(const key of ['gamePatch','gameVersion','patchVersion']) if(payload[key]) candidates.push(payload[key]);
+  }
+  for(const record of records.slice(0,50)){
+    for(const key of ['gamePatch','gameVersion','patchVersion']) if(record&&record[key]) candidates.push(record[key]);
+  }
+  return candidates.find(value=>/\d+/.test(String(value)))||null;
+}
+
 function recordsToDataBundle(weaponRecords, modRecords, source){
+  let rawWeaponPayload=weaponRecords,rawModPayload=modRecords;
+  const wrapped=weaponRecords&&typeof weaponRecords==='object'&&!Array.isArray(weaponRecords)&&(weaponRecords.ExportWeapons||weaponRecords.ExportUpgrades);
+  if(wrapped&&(modRecords==null||typeof modRecords==='string')&&source===undefined){
+    if(typeof modRecords==='string') source=modRecords;
+    modRecords=undefined;
+  }
+  if(modRecords==null&&wrapped){
+    modRecords=weaponRecords.ExportUpgrades;
+    weaponRecords=weaponRecords.ExportWeapons;
+    rawModPayload=modRecords;
+  }
   const next = normalizeDataBundle(dataBundleForExport());
-  applyApiWeaponRecords(weaponRecords, next.catalogs.W);
+  const weapons=exportArray(weaponRecords,'ExportWeapons').filter(record=>{
+    if(!record||typeof record!=='object'||record.isWeapon===false||record.weapon===false) return false;
+    if(record.behaviours!==undefined){
+      if(Array.isArray(record.behaviours)) return record.behaviours.length>0;
+      if(record.behaviours&&typeof record.behaviours==='object') return Object.keys(record.behaviours).length>0;
+      return false;
+    }
+    return record.damagePerShot!==undefined||record.damage!==undefined||record.DamagePerShot!==undefined;
+  });
+  const mods=exportArray(modRecords,'ExportUpgrades').filter(record=>record&&typeof record==='object'&&!record.isStarter&&!record.isFrivilous&&!record.excludeFromCodex);
+  applyApiWeaponRecords(weapons, next.catalogs.W);
   const mapped = [];
-  for(const record of modRecords || []){
+  for(const record of mods){
     try{
       const mod = apiUpgradeToMod(record);
       if(mod && !mapped.some(item => item.id === mod.id || item.n === mod.n)) mapped.push(mod);
@@ -3707,6 +4069,12 @@ function recordsToDataBundle(weaponRecords, modRecords, source){
   next.catalogs.API_MODS = mapped;
   next.source = source;
   next.syncedAt = new Date().toISOString();
+  const remotePatch=remotePatchFromPayload(rawWeaponPayload,weapons)||remotePatchFromPayload(rawModPayload,mods);
+  next.remoteGamePatch=remotePatch?String(remotePatch):null;
+  if(remotePatch){
+    next.gamePatch=String(remotePatch);
+    if(compareGamePatches(remotePatch,DATA_BUNDLE.gamePatch)<0) next.downgradeWarning=`Remote game patch ${remotePatch} is older than bundled ${DATA_BUNDLE.gamePatch}; apply only with explicit downgrade approval.`;
+  }
   return next;
 }
 
@@ -3790,6 +4158,12 @@ function renderAssumptionsPanel(){
 
 function renderDataStatus(){
   setDataBundleStatus(`${DATA_BUNDLE.source} · schema ${DATA_BUNDLE.schemaVersion} · ${DATA_BUNDLE.gamePatch}${DATA_BUNDLE.syncedAt ? ` · ${DATA_BUNDLE.syncedAt}` : ''}`);
+  const badge=$('dataFreshnessBadge');
+  if(badge){
+    const time=DATA_BUNDLE.syncedAt?Date.parse(DATA_BUNDLE.syncedAt):NaN;
+    badge.textContent=Number.isFinite(time)?`Freshness: synced ${new Date(time).toLocaleString()}`:`Freshness: embedded ${DATA_BUNDLE.gamePatch} snapshot`;
+    badge.className=`pill ${DATA_BUNDLE.source==='embedded'?'':'acc'}`;
+  }
   renderAssumptionsPanel();
 }
 
@@ -3982,6 +4356,26 @@ function apiWeaponNumber(record,keys){
   for(const key of keys){if(record[key]===null||record[key]===undefined||record[key]==='')continue;const n=Number(record[key]);if(Number.isFinite(n))return n;}
   return null;
 }
+function applyApiWeaponMode(target,record){
+  const damage=apiWeaponDamageMap(record);
+  if(!Object.keys(damage).length) return false;
+  const sp=apiWeaponNumber(record,['fireRate','FireRate']);
+  const cc=apiWeaponNumber(record,['criticalChance','CriticalChance']);
+  const cm=apiWeaponNumber(record,['criticalMultiplier','CriticalMultiplier']);
+  const sc=apiWeaponNumber(record,['procChance','statusChance','ProcChance']);
+  target.d=damage;
+  if(sp!==null&&sp>0) target.sp=sp;
+  if(cc!==null&&cc>=0) target.cc=cc;
+  if(cm!==null&&cm>0) target.cm=cm;
+  if(sc!==null&&sc>=0) target.sc=sc;
+  const trigger=String(record.trigger||record.Trigger||'').toUpperCase();
+  if(trigger){
+    target.tr=trigger==='HELD'?'Held':trigger==='BURST'?'Burst':trigger==='CHARGE'?'Charge':trigger==='SEMI'?'Semi':'Auto';
+    target.isBeam=trigger==='HELD';
+  }
+  return true;
+}
+
 function applyApiWeaponRecords(records, targetCatalog=W){
   let matched=0,updatedModes=0;
   const cachedRecords=[];
@@ -3991,11 +4385,6 @@ function applyApiWeaponRecords(records, targetCatalog=W){
     if(!name)continue;
     const target=targetCatalog.find(x=>normalizeApiWeaponName(x.n)===normalizeApiWeaponName(name));
     if(!target)continue;
-    const damage=apiWeaponDamageMap(record);
-    const sp=apiWeaponNumber(record,['fireRate','FireRate']);
-    const cc=apiWeaponNumber(record,['criticalChance','CriticalChance']);
-    const cm=apiWeaponNumber(record,['criticalMultiplier','CriticalMultiplier']);
-    const sc=apiWeaponNumber(record,['procChance','statusChance','ProcChance']);
     const mag=apiWeaponNumber(record,['magazineSize','MagazineSize']);
     const reload=apiWeaponNumber(record,['reloadTime','ReloadTime']);
     const ms=apiWeaponNumber(record,['multishot','Multishot']);
@@ -4003,16 +4392,15 @@ function applyApiWeaponRecords(records, targetCatalog=W){
     if(reload!==null&&reload>=0)target.rl=reload;
     if(ms!==null&&ms>0)target.ms=ms;
     const preferred=target.a.find(a=>/normal attack|main beam|^beam$|primary fire/i.test(a.n)) || (target.a.length===1?target.a[0]:null);
-    if(preferred && Object.keys(damage).length){
-      preferred.d=damage;
-      if(sp!==null&&sp>0)preferred.sp=sp;
-      if(cc!==null&&cc>=0)preferred.cc=cc;
-      if(cm!==null&&cm>0)preferred.cm=cm;
-      if(sc!==null&&sc>=0)preferred.sc=sc;
-      const trigger=String(record.trigger||record.Trigger||'').toUpperCase();
-      if(trigger){preferred.tr=trigger==='HELD'?'Held':trigger==='BURST'?'Burst':trigger==='CHARGE'?'Charge':trigger==='SEMI'?'Semi':'Auto';preferred.isBeam=trigger==='HELD';}
-      updatedModes++;
-    }
+    const behaviours=Array.isArray(record.behaviours)?record.behaviours:record.behaviours&&typeof record.behaviours==='object'?Object.values(record.behaviours):[];
+    if(behaviours.length){
+      behaviours.forEach((behaviour,index)=>{
+        const behaviourName=String(behaviour.name||behaviour.Name||behaviour.type||behaviour.Type||'');
+        const normalized=normalizeApiWeaponName(behaviourName);
+        const mode=target.a.find(a=>normalizeApiWeaponName(a.n)===normalized) || target.a[index] || preferred;
+        if(mode && applyApiWeaponMode(mode,behaviour)) updatedModes++;
+      });
+    }else if(preferred && applyApiWeaponMode(preferred,record)) updatedModes++;
     matched++;
     cachedRecords.push(record);
   }
@@ -4025,6 +4413,7 @@ function loadCachedApiMods(){
   } catch (e) { API_MODS = []; }
   const names = new Set(M.map(m=>m.n.toLowerCase()));
   API_MODS = API_MODS.filter(m=>!names.has(m.n.toLowerCase()));
+  invalidateNormalizedMods();
   let cachedWeaponCount=0;
   try {
     const records=JSON.parse(localStorage.getItem(API_WEAPON_CACHE_KEY)||'[]');
@@ -4040,6 +4429,17 @@ function selfTestSnapshot(overrides={}){
     quantize:false, overguard:false, shieldGate:false, deviation:'none'
   };
   return {...base,...deepClone(overrides)};
+}
+
+function selfTestCritSnapshot(cc,vigilante=false,headcrit=true){
+  const mode=getWeapon('/W/BratonPrime').a[2];
+  const rv={id:'crit',wId:'/W/BratonPrime',name:'crit',pos:[{stat:'flatCC',val:(cc-mode.cc)*100},{stat:'flatCd',val:(3-mode.cm)*100}]};
+  return selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2,slots:['rv:crit'],rivens:[rv],weakpoint:true,enemyId:headcrit?'corrupted_hg':'corpus_tech',enemyLvl:1,steelPath:false,exilusId:vigilante?'vigilante_supplies':'none',vigilante,fullBuffs:false,startStacksPct:0});
+}
+function selfTestBeamSnapshot(wId,modeIdx,ms,toggle,mods=[]){
+  const slots=[...mods],rivens=[];
+  if(ms===2){slots.push('rv:ms');rivens.push({id:'ms',wId,name:'ms',pos:[{stat:'ms',val:100}]});}
+  return selfTestSnapshot({wId,modeIdx,slots,rivens,beamMsSquared:toggle,enemyId:'grineer_hg',enemyLvl:9999,steelPath:false,fullBuffs:false,startStacksPct:0});
 }
 
 function selfTestAssert(condition,message){
@@ -4079,7 +4479,10 @@ const SELFTEST_CASES = [
   {name:'Armor DR at zero',run:()=>selfTestClose(enemyArmorDamageReduction(0),0)},
   {name:'Armor DR at 300',run:()=>selfTestClose(enemyArmorDamageReduction(300),0.3)},
   {name:'Armor DR at 2700',run:()=>selfTestClose(enemyArmorDamageReduction(2700),0.9)},
-  {name:'Exceptional armor DR above cap',run:()=>selfTestClose(enemyArmorDamageReduction(3000),3000/3300)},
+  {name:'Armor DR default cap and exceptional opt-in',run:()=>{
+    selfTestClose(enemyArmorDamageReduction(3000),0.9);
+    selfTestClose(enemyArmorDamageReduction(3000,true),3000/3300);
+  }},
   {name:'Slash tick formula',run:()=>selfTestClose(slashTickRaw(200,2),140)},
   {name:'Blast detonation formula',run:()=>selfTestClose(blastDetonationRaw(10,200),600)},
   {name:'1/32 Arsenal quantization',run:()=>{
@@ -4164,10 +4567,64 @@ const SELFTEST_CASES = [
     const sim={totals:{toxin:0,toxic_lash:0},finalCalc:{shares:{}}};
     selfTestAssert(!optimizerActivationAllowed({requiresStatus:'toxin'},sim),'Primary Blight should be filtered without Toxin');
     sim.totals.toxin=1; selfTestAssert(optimizerActivationAllowed({requiresStatus:'toxin'},sim),'Primary Blight should be allowed with Toxin');
+  }},
+  {name:'Weakpoint headcrit tiers and Vigilante through computeBuildStats',run:()=>{
+    const expected=[3.5,6,8,10,12,14];
+    [0.5,1,1.5,2,2.5,3].forEach((cc,index)=>selfTestClose(computeBuildStats(selfTestCritSnapshot(cc),{rampFrac:1}).weakpointAvgCrit,expected[index]));
+    selfTestClose(computeBuildStats(selfTestCritSnapshot(1,true),{rampFrac:1}).weakpointAvgCrit,6.2);
+    const nonHeadcrit=[2,3,4,5,6,7];
+    [0.5,1,1.5,2,2.5,3].forEach((cc,index)=>selfTestClose(computeBuildStats(selfTestCritSnapshot(cc,false,false),{rampFrac:1}).weakpointAvgCrit,nonHeadcrit[index]));
+  }},
+  {name:'Layer-neutral cascade and simulated viral Overguard state',run:()=>{
+    const tracker=createDefenseTracker({hp:1000,shield:30,overguard:20});
+    tracker.add(42.5,{t:1,type:'impact',healthAmount:42.5,shieldAmount:50,overguardAmount:100});
+    const layers=tracker.result().ttkLayers;
+    selfTestClose(layers.overguard.remaining,0);selfTestClose(layers.shield.remaining,0);selfTestClose(layers.health.remaining,991.5);
+    const sim=simulateBuild(selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2,slots:[],enemyId:'grineer_hg',enemyLvl:9999,steelPath:false,overguard:true,prePrimed:true}));
+    selfTestClose(sim.peakViralStacks,10);selfTestAssert(sim.ttkLayers.overguard.initial>0&&sim.hitSequence.some(hit=>hit.layer==='overguard'),'Overguard simulation missing');
+  }},
+  {name:'Shield gate mitigates the next 0.1s tick only',run:()=>{
+    const tracker=createDefenseTracker({hp:100,shield:10,overguard:0},{shieldGate:true});
+    for(const t of [1,1.1,1.2]) tracker.add(10,{t,type:'direct',healthAmount:10,shieldAmount:10,overguardAmount:10});
+    const hits=tracker.result().hitSequence.filter(hit=>hit.layer==='health');
+    selfTestAssert(hits.length===2,'gate should affect one subsequent tick');selfTestClose(hits[0].t,1.1);selfTestClose(hits[0].amount,0.5);selfTestClose(hits[1].t,1.2);selfTestClose(hits[1].amount,10);
+  }},
+  {name:'Wrapped Public Export JSON hygiene and downgrade warning',run:()=>{
+    const mod=(name,extra={})=>({name,compat:'Rifle',upgradeEntries:[{tag:'Damage vs Sentients',upgradeValue:0.55}],...extra});
+    const bundle=recordsToDataBundle({ExportWeapons:[{name:'Braton Prime',gamePatch:'44.0.0',damagePerShot:{dt_impact:999},behaviours:[{name:'Normal Attack',damagePerShot:{dt_impact:10},fireRate:9.58}]},{name:'Lex Prime',damagePerShot:{dt_impact:999},behaviours:[]}],ExportUpgrades:{valid:mod('Valid Rifle Mod'),starter:mod('Starter Mod',{isStarter:true}),frivolous:mod('Frivolous Mod',{isFrivilous:true}),codex:mod('Codex Excluded',{excludeFromCodex:true})}},'wrapped mock');
+    selfTestAssert(bundle.catalogs.API_MODS.length===1,'Public Export hygiene filtering failed');selfTestClose(bundle.catalogs.API_MODS[0].s.fac.Sentient,0.55);
+    const braton=bundle.catalogs.W.find(weapon=>weapon.id==='/W/BratonPrime');selfTestClose(braton.a.find(mode=>mode.n==='Normal Attack').d.impact,10);
+    selfTestAssert(bundle.gamePatch==='44.0.0'&&!!bundle.downgradeWarning,'downgrade warning missing');
+  }},
+  {name:'Beam M-squared DoT scaling on reference beam weapons',run:()=>{
+    for(const [wId,modeIdx,mods] of [['/W/Torid',0,[]],['/W/KuvaNukor',0,['/M/PathogenRounds']]]){
+      const base=simulateBuild(selfTestBeamSnapshot(wId,modeIdx,1,false,mods)),linear=simulateBuild(selfTestBeamSnapshot(wId,modeIdx,2,false,mods)),squared=simulateBuild(selfTestBeamSnapshot(wId,modeIdx,2,true,mods));
+      selfTestClose(linear.totals.toxin/base.totals.toxin,2,1e-6);selfTestClose(squared.totals.toxin/base.totals.toxin,4,1e-6);
+    }
+    const base=simulateBuild(selfTestBeamSnapshot('/W/Ocucor',0,1,false,['/M/PathogenRounds'])),linear=simulateBuild(selfTestBeamSnapshot('/W/Ocucor',0,2,false,['/M/PathogenRounds'])),squared=simulateBuild(selfTestBeamSnapshot('/W/Ocucor',0,2,true,['/M/PathogenRounds']));
+    const linearRatio=linear.totals.toxin/base.totals.toxin,squaredRatio=squared.totals.toxin/base.totals.toxin;
+    selfTestAssert(linearRatio>1.8&&squaredRatio>3.5&&squaredRatio>linearRatio*1.5,'Ocucor beam scaling failed');
+  }},
+  {name:'Optimizer ranks self-priming GunCO and checks candidate Toxin',run:()=>{
+    const base=selfTestSnapshot({wId:'/W/Ocucor',modeIdx:0,slots:[],primerTypes:0,arcaneId:'none'}),galvanized=selfTestSnapshot({wId:'/W/Ocucor',modeIdx:0,slots:['/M/GalvanizedShot'],primerTypes:0,arcaneId:'none'});
+    selfTestAssert(optimizerFastScore(galvanized,'sus15')>optimizerFastScore(base,'sus15'),'Galvanized Shot was not ranked above baseline');
+    const plain=selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2,slots:[],primerTypes:0,arcaneId:'none'}),toxin=selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2,slots:['/M/InfectedClip'],primerTypes:0,arcaneId:'blight'});
+    selfTestAssert(!optimizerActivationAllowed({requiresStatus:'toxin'},null,plain)&&optimizerActivationAllowed({requiresStatus:'toxin'},null,toxin),'candidate-specific Toxin check failed');
+    selfTestAssert(!optimizerCandidates(plain,'arcane',0,'sus15',null).includes('blight')&&optimizerCandidates(toxin,'arcane',0,'sus15',null).includes('blight'),'Blight candidate filtering failed');
+  }},
+  {name:'Overguard caps effective Cold stacks',run:()=>{
+    const sim=simulateBuild(selfTestSnapshot({wId:'/W/Ocucor',modeIdx:0,slots:['/M/DeepFreeze'],arcaneId:'secondary_shiver',enemyId:'grineer_hg',enemyLvl:9999,steelPath:false,overguard:true,fullBuffs:true}));
+    selfTestAssert(sim.peakColdStacks<=4+1e-8,'Cold cap exceeded four stacks while Overguard was active');
+  }},
+  {name:'Arcane stack gates and Archgun adapter',run:()=>{
+    const base=selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2,slots:[],arcaneId:'frostbite',fullBuffs:false,startStacksPct:0});
+    const baseCalc=computeBuildStats(base,{rampFrac:0}),forcedCalc=computeBuildStats({...base,forceMaxArcaneStacks:true},{rampFrac:1});
+    selfTestClose(baseCalc.cdFinal,baseCalc.mode.cm);selfTestAssert(forcedCalc.cdFinal>baseCalc.cdFinal,'force-max override did not activate Frostbite');
+    const archgun=W.find(weapon=>weapon.c==='Arch-Gun'||weapon.c==='Archgun');selfTestAssert(archgun&&eligibleWeaponArcanes(archgun).some(arcane=>arcane.id==='secondary_fortifier'),'Archgun Secondary Fortifier eligibility missing');
   }}
 ];
 
-const STANDALONE_TESTS_SOURCE = "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport fs from 'node:fs';\nimport vm from 'node:vm';\n\nconst htmlPath = process.env.WARFRAME_HTML || new URL('./Warframe_DPS_Calc.html', import.meta.url);\nconst html = fs.readFileSync(htmlPath, 'utf8');\nconst scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];\nassert.ok(scripts.length, 'inline calculator script not found');\n\nfunction makeElement(tag = 'div') {\n  const el = {\n    tagName: tag.toUpperCase(), style: {}, dataset: {}, children: [], options: [], files: [],\n    value: '', checked: false, disabled: false, hidden: false, textContent: '', _innerHTML: '',\n    classList: {add() {}, remove() {}, toggle() {}, contains() { return false; }},\n    setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k]; },\n    addEventListener() {}, removeEventListener() {}, appendChild(c) { this.children.push(c); return c; },\n    removeChild() {}, remove() {}, click() {}, focus() {}, blur() {},\n    querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n    getContext() { return new Proxy({measureText() { return {width: 10}; }}, {\n      get(target, prop) { return prop in target ? target[prop] : () => {}; },\n      set(target, prop, value) { target[prop] = value; return true; }\n    }); },\n    getBoundingClientRect() { return {width: 800, height: 400, left: 0, top: 0}; },\n    closest() { return null; }, contains() { return false; }\n  };\n  Object.defineProperty(el, 'innerHTML', {get() { return this._innerHTML; }, set(value) { this._innerHTML = String(value); this.children = []; }});\n  el.parentElement = {hidden: false, style: {}, querySelectorAll() { return []; }};\n  return el;\n}\n\nconst document = {\n  elements: {},\n  getElementById(id) { if (!this.elements[id]) this.elements[id] = makeElement(); return this.elements[id]; },\n  querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n  createElement(tag) { return makeElement(tag); }, body: makeElement('body'), documentElement: makeElement('html')\n};\nconst store = new Map();\nconst context = {\n  console, document, navigator: {language: 'en-US', clipboard: {writeText: async () => {}}},\n  localStorage: {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear()},\n  sessionStorage: {getItem: () => null, setItem() {}, removeItem() {}},\n  location: {href: 'https://example.test/', hash: ''}, history: {replaceState() {}},\n  setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask,\n  URL, Blob, TextEncoder, TextDecoder, atob, btoa, performance,\n  fetch: async () => { throw new Error('network disabled in tests'); },\n  alert() {}, confirm: () => true, requestAnimationFrame: cb => setTimeout(cb, 0), cancelAnimationFrame: clearTimeout,\n  getComputedStyle: () => ({getPropertyValue: () => ''})\n};\ncontext.window = context; context.globalThis = context; context.self = context;\nvm.createContext(context);\nvm.runInContext(scripts.at(-1)[1], context, {filename: 'Warframe_DPS_Calc.inline.js'});\nvm.runInContext(`globalThis.__testApi = {\n  criticalTierChances, criticalExpectedTier, criticalColorForTier, enemyArmorDamageReduction,\n  slashTickRaw, blastDetonationRaw, quantize16, computeBuildStats, simulateBuild,\n  createDefenseTracker, selfTestSnapshot, dataBundleForExport, normalizeDataBundle,\n  diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests\n};`, context);\nconst api = context.__testApi;\nconst close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);\n\ntest('critical tier probabilities and colors', () => {\n  close(api.criticalExpectedTier(0.25), 0.25);\n  close(api.criticalExpectedTier(1.5), 1.5);\n  close(api.criticalExpectedTier(2), 2);\n  close(api.criticalExpectedTier(2.5), 2.5);\n  close(api.criticalExpectedTier(3.5), 3.5);\n  assert.equal(api.criticalColorForTier(1), 'yellow');\n  assert.equal(api.criticalColorForTier(2), 'orange');\n  assert.equal(api.criticalColorForTier(3), 'red');\n});\n\ntest('critical tier probability table', () => {\n  const tiers = api.criticalTierChances(1.25);\n  assert.equal(tiers.length, 2);\n  close(tiers[0].chance, 0.75);\n  close(tiers[1].chance, 0.25);\n});\n\ntest('full simulation exposes layered TTK results', () => {\n  const sim = api.simulateBuild(api.selfTestSnapshot());\n  assert.ok(sim.ttkLayers);\n  assert.ok(Array.isArray(sim.hitSequence));\n  assert.ok(Object.hasOwn(sim, 'ttk'));\n});\n\ntest('enemy armor DR curve including exceptional armor', () => {\n  close(api.enemyArmorDamageReduction(0), 0);\n  close(api.enemyArmorDamageReduction(300), 0.3);\n  close(api.enemyArmorDamageReduction(2700), 0.9);\n  close(api.enemyArmorDamageReduction(3000), 3000 / 3300);\n});\n\ntest('Slash and Blast raw tick formulas', () => {\n  close(api.slashTickRaw(200, 2), 140);\n  close(api.blastDetonationRaw(10, 200), 600);\n});\n\ntest('1/32 quantization', () => {\n  close(api.quantize16(10.4, 32), 10);\n  close(api.quantize16(10.6, 32), 11);\n});\n\ntest('GunCO additive and multiplicative buckets', () => {\n  const snap = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/GalvanizedAptitude'], arcaneId: 'none'});\n  const additive = api.computeBuildStats(snap, {rampFrac: 1, activeStatusTypes: 2});\n  const multiplicative = api.computeBuildStats({...snap, guncoMode: 'multiplicative'}, {rampFrac: 1, activeStatusTypes: 2});\n  close(additive.guncoBonus, 1.6); close(additive.baseDmgBucket, 2.6);\n  close(multiplicative.baseDmgBucket, 1); close(multiplicative.multGunCO, 2.6);\n});\n\ntest('IPS distribution and multishot', () => {\n  const base = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2}), {rampFrac: 1});\n  close(Object.values(base.resistWeightedShares).reduce((a, b) => a + b, 0), 1);\n  close(Object.values(base.out).reduce((a, b) => a + b, 0), base.moddedBaseShot);\n  const modded = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/SplitChamber']}), {rampFrac: 1});\n  close(modded.msFinal, modded.baseMs * 1.9);\n});\n\ntest('TTK layer order', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 20});\n  tracker.add(30, {t: 1, type: 'direct', overguardAmount: 30});\n  const result = tracker.result();\n  close(result.ttkLayers.overguard.remaining, 0);\n  close(result.ttkLayers.shield.remaining, 40);\n  close(result.ttkLayers.health.remaining, 100);\n});\n\ntest('Toxin bypass and weakpoint gate bypass', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 0}, {shieldGate: true});\n  tracker.add(50, {t: 1, type: 'direct', overguardAmount: 50});\n  tracker.add(20, {t: 1.05, type: 'toxin', overguardAmount: 20});\n  tracker.add(10, {t: 1.06, type: 'direct', overguardAmount: 10});\n  tracker.add(10, {t: 1.07, type: 'direct', weakpoint: true, overguardAmount: 10});\n  close(tracker.result().ttkLayers.health.remaining, 88.5);\n});\n\ntest('data bundle round trip', () => {\n  const bundle = api.dataBundleForExport();\n  const normalized = api.normalizeDataBundle(bundle);\n  const diff = api.diffDataBundles(bundle, normalized);\n  assert.equal(normalized.schemaVersion, 1);\n  assert.equal(diff.weapons.added.length, 0);\n});\n\ntest('number formatting carries into next unit', () => {\n  assert.equal(api.fxShort(999.6), '1.0K');\n  assert.equal(api.fxShort(999950), '1.00M');\n});\n\ntest('Murmur OCR alias', () => {\n  const parsed = api.parseRivenStatsFromText('Dmg vs Murmur +55%');\n  assert.equal(parsed.pos.length, 1);\n  assert.equal(parsed.pos[0].stat, 'fac_Murmur');\n});\n\ntest('optimizer activation compatibility', () => {\n  const sim = {totals: {toxin: 0, toxic_lash: 0}, finalCalc: {shares: {}}};\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), false);\n  sim.totals.toxin = 1;\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), true);\n});\n\ntest('complete in-app self-test suite', () => {\n  const results = api.runSelfTests();\n  assert.ok(results.length >= 15);\n  assert.equal(results.filter(result => !result.pass).length, 0);\n});\n";
+const STANDALONE_TESTS_SOURCE = "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport fs from 'node:fs';\nimport vm from 'node:vm';\n\nconst htmlPath = process.env.WARFRAME_HTML || new URL('./Warframe_DPS_Calc.html', import.meta.url);\nconst html = fs.readFileSync(htmlPath, 'utf8');\nconst scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];\nassert.ok(scripts.length, 'inline calculator script not found');\n\nfunction makeElement(tag = 'div') {\n  const el = {\n    tagName: tag.toUpperCase(), style: {}, dataset: {}, children: [], options: [], files: [],\n    value: '', checked: false, disabled: false, hidden: false, textContent: '', _innerHTML: '',\n    classList: {add() {}, remove() {}, toggle() {}, contains() { return false; }},\n    setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k]; },\n    addEventListener() {}, removeEventListener() {}, appendChild(c) { this.children.push(c); return c; },\n    removeChild() {}, remove() {}, click() {}, focus() {}, blur() {},\n    querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n    getContext() { return new Proxy({measureText() { return {width: 10}; }}, {\n      get(target, prop) { return prop in target ? target[prop] : () => {}; },\n      set(target, prop, value) { target[prop] = value; return true; }\n    }); },\n    getBoundingClientRect() { return {width: 800, height: 400, left: 0, top: 0}; },\n    closest() { return null; }, contains() { return false; }\n  };\n  Object.defineProperty(el, 'innerHTML', {get() { return this._innerHTML; }, set(value) { this._innerHTML = String(value); this.children = []; }});\n  el.parentElement = {hidden: false, style: {}, querySelectorAll() { return []; }};\n  return el;\n}\n\nconst document = {\n  elements: {},\n  getElementById(id) { if (!this.elements[id]) this.elements[id] = makeElement(); return this.elements[id]; },\n  querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n  createElement(tag) { return makeElement(tag); }, body: makeElement('body'), documentElement: makeElement('html')\n};\nconst store = new Map();\nconst context = {\n  console, document, navigator: {language: 'en-US', clipboard: {writeText: async () => {}}},\n  localStorage: {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear()},\n  sessionStorage: {getItem: () => null, setItem() {}, removeItem() {}},\n  location: {href: 'https://example.test/', hash: ''}, history: {replaceState() {}},\n  setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask,\n  URL, Blob, TextEncoder, TextDecoder, atob, btoa, performance,\n  fetch: async () => { throw new Error('network disabled in tests'); },\n  alert() {}, confirm: () => true, requestAnimationFrame: cb => setTimeout(cb, 0), cancelAnimationFrame: clearTimeout,\n  getComputedStyle: () => ({getPropertyValue: () => ''})\n};\ncontext.window = context; context.globalThis = context; context.self = context;\nvm.createContext(context);\nvm.runInContext(scripts.at(-1)[1], context, {filename: 'Warframe_DPS_Calc.inline.js'});\nvm.runInContext(`globalThis.__testApi = {\n  criticalTierChances, criticalExpectedTier, criticalColorForTier, enemyArmorDamageReduction,\n  slashTickRaw, blastDetonationRaw, quantize16, computeBuildStats, simulateBuild,\n  createDefenseTracker, selfTestSnapshot, dataBundleForExport, normalizeDataBundle,\n  diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests,\n  weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,\n  optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild\n};`, context);\nconst api = context.__testApi;\nconst close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);\n\nfunction critSnapshot(cc, vigilante = false, headcrit = true) {\n  const mode = api.getWeapon('/W/BratonPrime').a[2];\n  const rv = {id: 'crit', wId: '/W/BratonPrime', name: 'crit', pos: [\n    {stat: 'flatCC', val: (cc - mode.cc) * 100},\n    {stat: 'flatCd', val: (3 - mode.cm) * 100}\n  ]};\n  return api.selfTestSnapshot({\n    wId: '/W/BratonPrime', modeIdx: 2, slots: ['rv:crit'], rivens: [rv], weakpoint: true,\n    enemyId: headcrit ? 'corrupted_hg' : 'corpus_tech', enemyLvl: 1, steelPath: false,\n    exilusId: vigilante ? 'vigilante_supplies' : 'none', vigilante, fullBuffs: false, startStacksPct: 0\n  });\n}\n\nfunction beamSnapshot(wId, modeIdx, ms, toggle, mods = []) {\n  const slots = [...mods], rivens = [];\n  if (ms === 2) {\n    slots.push('rv:ms');\n    rivens.push({id: 'ms', wId, name: 'ms', pos: [{stat: 'ms', val: 100}]});\n  }\n  return api.selfTestSnapshot({\n    wId, modeIdx, slots, rivens, beamMsSquared: toggle, enemyId: 'grineer_hg', enemyLvl: 9999,\n    steelPath: false, fullBuffs: false, startStacksPct: 0\n  });\n}\n\ntest('critical tier probabilities and colors', () => {\n  close(api.criticalExpectedTier(0.25), 0.25);\n  close(api.criticalExpectedTier(1.5), 1.5);\n  close(api.criticalExpectedTier(2), 2);\n  close(api.criticalExpectedTier(2.5), 2.5);\n  close(api.criticalExpectedTier(3.5), 3.5);\n  assert.equal(api.criticalColorForTier(1), 'yellow');\n  assert.equal(api.criticalColorForTier(2), 'orange');\n  assert.equal(api.criticalColorForTier(3), 'red');\n});\n\ntest('critical tier probability table', () => {\n  const tiers = api.criticalTierChances(1.25);\n  assert.equal(tiers.length, 2);\n  close(tiers[0].chance, 0.75);\n  close(tiers[1].chance, 0.25);\n});\n\ntest('full simulation exposes layered TTK results', () => {\n  const sim = api.simulateBuild(api.selfTestSnapshot());\n  assert.ok(sim.ttkLayers);\n  assert.ok(Array.isArray(sim.hitSequence));\n  assert.ok(Object.hasOwn(sim, 'ttk'));\n});\n\ntest('enemy armor DR curve including exceptional armor', () => {\n  close(api.enemyArmorDamageReduction(0), 0);\n  close(api.enemyArmorDamageReduction(300), 0.3);\n  close(api.enemyArmorDamageReduction(2700), 0.9);\n  close(api.enemyArmorDamageReduction(3000), 0.9);\n  close(api.enemyArmorDamageReduction(3000, true), 3000 / 3300);\n  const snap = api.selfTestSnapshot({enemyId: 'grineer_hg', enemyLvl: 9999, steelPath: false});\n  close(api.computeBuildStats(snap, {rampFrac: 1}).enemy.dr, 0.9);\n  assert.ok(api.computeBuildStats({...snap, allowUncappedArmor: true}, {rampFrac: 1}).enemy.dr > 0.9);\n});\n\ntest('Slash and Blast raw tick formulas', () => {\n  close(api.slashTickRaw(200, 2), 140);\n  close(api.blastDetonationRaw(10, 200), 600);\n});\n\ntest('1/32 quantization', () => {\n  close(api.quantize16(10.4, 32), 10);\n  close(api.quantize16(10.6, 32), 11);\n});\n\ntest('GunCO additive and multiplicative buckets', () => {\n  const snap = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/GalvanizedAptitude'], arcaneId: 'none'});\n  const additive = api.computeBuildStats(snap, {rampFrac: 1, activeStatusTypes: 2});\n  const multiplicative = api.computeBuildStats({...snap, guncoMode: 'multiplicative'}, {rampFrac: 1, activeStatusTypes: 2});\n  close(additive.guncoBonus, 1.6); close(additive.baseDmgBucket, 2.6);\n  close(multiplicative.baseDmgBucket, 1); close(multiplicative.multGunCO, 2.6);\n});\n\ntest('IPS distribution and multishot', () => {\n  const base = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2}), {rampFrac: 1});\n  close(Object.values(base.resistWeightedShares).reduce((a, b) => a + b, 0), 1);\n  close(Object.values(base.out).reduce((a, b) => a + b, 0), base.moddedBaseShot);\n  const modded = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/SplitChamber']}), {rampFrac: 1});\n  close(modded.msFinal, modded.baseMs * 1.9);\n});\n\ntest('TTK layer order', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 20});\n  tracker.add(30, {t: 1, type: 'direct', overguardAmount: 30});\n  const result = tracker.result();\n  close(result.ttkLayers.overguard.remaining, 0);\n  close(result.ttkLayers.shield.remaining, 40);\n  close(result.ttkLayers.health.remaining, 100);\n});\n\ntest('Toxin bypass and weakpoint gate bypass', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 0}, {shieldGate: true});\n  tracker.add(50, {t: 1, type: 'direct', overguardAmount: 50});\n  tracker.add(20, {t: 1.05, type: 'toxin', overguardAmount: 20});\n  tracker.add(10, {t: 1.06, type: 'direct', overguardAmount: 10});\n  tracker.add(10, {t: 1.07, type: 'direct', weakpoint: true, overguardAmount: 10});\n  close(tracker.result().ttkLayers.health.remaining, 88.5);\n});\n\ntest('data bundle round trip', () => {\n  const bundle = api.dataBundleForExport();\n  const normalized = api.normalizeDataBundle(bundle);\n  const diff = api.diffDataBundles(bundle, normalized);\n  assert.equal(normalized.schemaVersion, 1);\n  assert.equal(diff.weapons.added.length, 0);\n  assert.ok(Object.hasOwn(diff, 'arcanes'));\n});\n\ntest('number formatting carries into next unit', () => {\n  assert.equal(api.fxShort(999.6), '1.0K');\n  assert.equal(api.fxShort(999950), '1.00M');\n});\n\ntest('Murmur OCR alias', () => {\n  const parsed = api.parseRivenStatsFromText('Dmg vs Murmur +55%');\n  assert.equal(parsed.pos.length, 1);\n  assert.equal(parsed.pos[0].stat, 'fac_Murmur');\n});\n\ntest('optimizer activation compatibility', () => {\n  const sim = {totals: {toxin: 0, toxic_lash: 0}, finalCalc: {shares: {}}};\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), false);\n  sim.totals.toxin = 1;\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), true);\n});\n\ntest('weakpoint headcrit tiers and Vigilante through computeBuildStats', () => {\n  const expected = [3.5, 6, 8, 10, 12, 14];\n  [0.5, 1, 1.5, 2, 2.5, 3].forEach((cc, index) => {\n    close(api.computeBuildStats(critSnapshot(cc), {rampFrac: 1}).weakpointAvgCrit, expected[index]);\n  });\n  close(api.computeBuildStats(critSnapshot(1, true), {rampFrac: 1}).weakpointAvgCrit, 6.2);\n  const nonHeadcrit = [2, 3, 4, 5, 6, 7];\n  [0.5, 1, 1.5, 2, 2.5, 3].forEach((cc, index) => {\n    close(api.computeBuildStats(critSnapshot(cc, false, false), {rampFrac: 1}).weakpointAvgCrit, nonHeadcrit[index]);\n  });\n});\n\ntest('layer-neutral cascade and simulated viral Overguard state', () => {\n  const tracker = api.createDefenseTracker({hp: 1000, shield: 30, overguard: 20});\n  tracker.add(42.5, {t: 1, type: 'impact', healthAmount: 42.5, shieldAmount: 50, overguardAmount: 100});\n  const layers = tracker.result().ttkLayers;\n  close(layers.overguard.remaining, 0);\n  close(layers.shield.remaining, 0);\n  close(layers.health.remaining, 991.5);\n  const sim = api.simulateBuild(api.selfTestSnapshot({\n    wId: '/W/BratonPrime', modeIdx: 2, slots: [], enemyId: 'grineer_hg', enemyLvl: 9999,\n    steelPath: false, overguard: true, prePrimed: true\n  }));\n  close(sim.peakViralStacks, 10);\n  assert.ok(sim.ttkLayers.overguard.initial > 0);\n  assert.ok(sim.hitSequence.some(hit => hit.layer === 'overguard'));\n});\n\ntest('shield gate mitigates the next 0.1s tick only', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 10, overguard: 0}, {shieldGate: true});\n  for (const t of [1, 1.1, 1.2]) tracker.add(10, {t, type: 'direct', healthAmount: 10, shieldAmount: 10, overguardAmount: 10});\n  const hits = tracker.result().hitSequence.filter(hit => hit.layer === 'health');\n  assert.equal(hits.length, 2);\n  close(hits[0].t, 1.1); close(hits[0].amount, 0.5);\n  close(hits[1].t, 1.2); close(hits[1].amount, 10);\n});\n\ntest('wrapped Public Export JSON hygiene and downgrade warning', () => {\n  const mod = (name, extra = {}) => ({name, compat: 'Rifle', upgradeEntries: [{tag: 'Damage vs Sentients', upgradeValue: 0.55}], ...extra});\n  const bundle = api.recordsToDataBundle({\n    ExportWeapons: [\n      {name: 'Braton Prime', gamePatch: '44.0.0', damagePerShot: {dt_impact: 999}, behaviours: [{name: 'Normal Attack', damagePerShot: {dt_impact: 10}, fireRate: 9.58}]},\n      {name: 'Lex Prime', damagePerShot: {dt_impact: 999}, behaviours: []}\n    ],\n    ExportUpgrades: {\n      valid: mod('Valid Rifle Mod'),\n      starter: mod('Starter Mod', {isStarter: true}),\n      frivolous: mod('Frivolous Mod', {isFrivilous: true}),\n      codex: mod('Codex Excluded', {excludeFromCodex: true})\n    }\n  }, 'wrapped mock');\n  assert.equal(bundle.catalogs.API_MODS.length, 1);\n  close(bundle.catalogs.API_MODS[0].s.fac.Sentient, 0.55);\n  const braton = bundle.catalogs.W.find(weapon => weapon.id === '/W/BratonPrime');\n  close(braton.a.find(mode => mode.n === 'Normal Attack').d.impact, 10);\n  const lex = bundle.catalogs.W.find(weapon => weapon.id === '/W/LexPrime');\n  assert.notEqual(lex.a[0].d.impact, 999);\n  assert.equal(bundle.gamePatch, '44.0.0');\n  assert.ok(bundle.downgradeWarning);\n});\n\ntest('beam M-squared DoT scaling on reference beam weapons', () => {\n  for (const [wId, modeIdx, mods] of [['/W/Torid', 0, []], ['/W/KuvaNukor', 0, ['/M/PathogenRounds']]]) {\n    const base = api.simulateBuild(beamSnapshot(wId, modeIdx, 1, false, mods));\n    const linear = api.simulateBuild(beamSnapshot(wId, modeIdx, 2, false, mods));\n    const squared = api.simulateBuild(beamSnapshot(wId, modeIdx, 2, true, mods));\n    close(linear.totals.toxin / base.totals.toxin, 2, 1e-6);\n    close(squared.totals.toxin / base.totals.toxin, 4, 1e-6);\n  }\n  const base = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 1, false, ['/M/PathogenRounds']));\n  const linear = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 2, false, ['/M/PathogenRounds']));\n  const squared = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 2, true, ['/M/PathogenRounds']));\n  const linearRatio = linear.totals.toxin / base.totals.toxin;\n  const squaredRatio = squared.totals.toxin / base.totals.toxin;\n  assert.ok(linearRatio > 1.8 && squaredRatio > 3.5 && squaredRatio > linearRatio * 1.5);\n});\n\ntest('optimizer ranks self-priming GunCO and checks candidate Toxin', () => {\n  const base = api.selfTestSnapshot({wId: '/W/Ocucor', modeIdx: 0, slots: [], primerTypes: 0, arcaneId: 'none'});\n  const galvanized = api.selfTestSnapshot({wId: '/W/Ocucor', modeIdx: 0, slots: ['/M/GalvanizedShot'], primerTypes: 0, arcaneId: 'none'});\n  assert.ok(api.optimizerFastScore(galvanized, 'sus15') > api.optimizerFastScore(base, 'sus15'));\n  const plain = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: [], primerTypes: 0, arcaneId: 'none'});\n  const toxin = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/InfectedClip'], primerTypes: 0, arcaneId: 'blight'});\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, null, plain), false);\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, null, toxin), true);\n  assert.ok(!api.optimizerCandidates(plain, 'arcane', 0, 'sus15', null).includes('blight'));\n  assert.ok(api.optimizerCandidates(toxin, 'arcane', 0, 'sus15', null).includes('blight'));\n});\n\ntest('Overguard caps effective Cold stacks', () => {\n  const sim = api.simulateBuild(api.selfTestSnapshot({\n    wId: '/W/Ocucor', modeIdx: 0, slots: ['/M/DeepFreeze'], arcaneId: 'secondary_shiver',\n    enemyId: 'grineer_hg', enemyLvl: 9999, steelPath: false, overguard: true, fullBuffs: true\n  }));\n  assert.ok(sim.peakColdStacks <= 4 + 1e-8);\n});\n\ntest('offline shared-build hash round trip', async () => {\n  const hash = await api.encodeSharedBuild();\n  assert.ok(hash.startsWith('#b='));\n  const build = await api.decodeSharedBuild(hash);\n  assert.equal(typeof build.wId, 'string');\n  assert.ok(Array.isArray(build.slots));\n});\n\ntest('complete in-app self-test suite', () => {\n  const results = api.runSelfTests();\n  assert.ok(results.length >= 15);\n  assert.equal(results.filter(result => !result.pass).length, 0);\n});\n";
 function exportStandaloneTests(){
   const blob = new Blob([STANDALONE_TESTS_SOURCE], {type:'text/javascript'});
   const a = document.createElement('a');
@@ -4186,6 +4643,51 @@ function runSelfTests(){
   $('selfTestModal').hidden=false;
   return results;
 }
+
+const BASELINE_BUILD_CONFIGS = {
+  'Ocucor':{wId:'/W/Ocucor',modeIdx:0,slots:['/M/GalvanizedDiffusion','/M/PathogenRounds'],arcaneId:'none'},
+  'Torid Incarnon':{wId:'/W/Torid',modeIdx:0,slots:[],arcaneId:'none'},
+  'Braton Prime':{wId:'/W/BratonPrime',modeIdx:2,slots:['/M/GalvanizedAptitude'],arcaneId:'none'}
+};
+let selfTestBaseline=null;
+function captureBaseline(){
+  const builds={};
+  for(const [name,config] of Object.entries(BASELINE_BUILD_CONFIGS)){
+    const sim=simulateBuild(selfTestSnapshot({...config,prePrimed:true}));
+    builds[name]={bur2:sim.bur2,sus15:sim.sus15,sus120:sim.sus120,steadyDps:sim.steadyDps,hitDamagePerShot:sim.finalCalc.hitDamagePerShot,weakpointAvgCrit:sim.finalCalc.weakpointAvgCrit,ttk:sim.ttk};
+  }
+  return {schema:'wf-dps-baseline-v1',createdAt:new Date().toISOString(),builds};
+}
+function saveBaseline(baseline){
+  selfTestBaseline=baseline;
+  try{localStorage.setItem('wf_dps_baseline_v1',JSON.stringify(baseline));}catch(err){console.warn('Baseline save failed:',err);}
+}
+function exportBaseline(){
+  saveBaseline(captureBaseline());
+  downloadJSON(selfTestBaseline,'warframe_dps_baseline.json');
+  toast('Baseline exported');
+}
+function importBaseline(record){
+  if(!record||record.schema!=='wf_dps-baseline-v1'||!record.builds||typeof record.builds!=='object') throw new Error('Invalid baseline JSON.');
+  for(const name of Object.keys(BASELINE_BUILD_CONFIGS)) if(!record.builds[name]||typeof record.builds[name]!=='object') throw new Error(`Baseline is missing ${name}.`);
+  saveBaseline(record);
+  $('baselineDiffResults').textContent=`Baseline loaded: ${Object.keys(record.builds).length} reference builds.`;
+}
+function runBaselineDiff(){
+  if(!selfTestBaseline){ $('baselineDiffResults').textContent='Export or import a baseline first.';return; }
+  const rows=[];
+  for(const [name,config] of Object.entries(BASELINE_BUILD_CONFIGS)){
+    const sim=simulateBuild(selfTestSnapshot({...config,prePrimed:true}));
+    const previous=selfTestBaseline.builds[name];
+    for(const metric of ['bur2','sus15','sus120','steadyDps']){
+      const before=Number(previous[metric]),after=Number(sim[metric]);
+      const delta=Number.isFinite(before)&&Math.abs(before)>1e-9?(after-before)/Math.abs(before)*100:null;
+      rows.push(`<tr><td>${escapeApiText(name)}</td><td>${metric}</td><td class="n">${fxShort(before)}</td><td class="n">${fxShort(after)}</td><td class="n">${delta===null?'—':`${delta>=0?'+':''}${fx(delta,2)}%`}</td></tr>`);
+    }
+  }
+  $('baselineDiffResults').innerHTML=`<table><thead><tr><th>Build</th><th>Metric</th><th class="n">Baseline</th><th class="n">Current</th><th class="n">Delta</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+try{const saved=localStorage.getItem('wf_dps_baseline_v1');if(saved) selfTestBaseline=JSON.parse(saved);}catch(err){selfTestBaseline=null;}
 
 function createGoldenFixture(snap=state,sim=simulateBuild(snap)){
   const c=sim.finalCalc;
@@ -4211,8 +4713,11 @@ async function copyGoldenFixture(){
 }
 
 const optimizerLocks = {slots:Array(8).fill(false),arcane:false,exilus:false,helminth:false,compareRiven:false};
+const optimizerPool = {include:new Set(),exclude:new Set(),helminthExclude:new Set()};
+const optimizerPoolAllows = id => !optimizerPool.exclude.has(id) && (optimizerPool.include.size===0 || optimizerPool.include.has(id));
 let optimizerRun = 0, optimizerCancelled = false, optimizerRunning = false;
 let optimizerResults = [];
+let optimizerWorker = null, optimizerWorkerUrl = null, optimizerWorkerDisabled = false;
 
 function optimizerBaseState(){
   return {...deepClone(captureActiveState()),buffs:deepClone(state.buffs),rivens:deepClone(state.rivens)};
@@ -4223,9 +4728,7 @@ function optimizerKey(snap){
 }
 
 function optimizerFastScore(snap,metric){
-  const c = computeBuildStats(snap,{rampFrac:1});
-  if(metric==='bur2') return c.sheetBurst;
-  return c.sheetSus;
+  return optimizerSurrogateScore(snap,metric);
 }
 
 function optimizerFullScore(sim,metric){
@@ -4239,8 +4742,24 @@ function optimizerStatusPresent(sim,type){
   return (sim.totals[type]||0)>0 || (sim.finalCalc.shares[type]||0)>0;
 }
 
-function optimizerActivationAllowed(item,statusSim){
-  return !item.requiresStatus || optimizerStatusPresent(statusSim,item.requiresStatus);
+function optimizerSnapshotStatus(snap){
+  const calc=computeBuildStats(snap,{rampFrac:1,activeStatusTypes:0});
+  const types=new Set(Object.keys(calc.shares||{}).filter(type=>STATUS_BASE_DURATION[type]&&Number(calc.shares[type])>0));
+  for(const value of [snap.primerStatusTypes,snap.primerStatus,snap.primerStatusType].flatMap(value=>Array.isArray(value)?value:String(value||'').split(/[,|\s]+/))) if(value) types.add(String(value).toLowerCase());
+  if(snap.prePrimed){types.add('viral');types.add('corrosive');types.add('heat');}
+  for(const buff of snap.buffs||[]) if(buff&&buff.on&&!buff.unsupported){
+    if(buff.bucket==='toxicLash') types.add('toxin');
+    if(buff.bucket==='voltShield') types.add('electricity');
+    if(buff.bucket==='thermodynamic'){types.add('heat');types.add('cold');}
+    if(buff.bucket&&buff.bucket.startsWith('elem_')) types.add(buff.bucket.slice(5));
+  }
+  return types;
+}
+
+function optimizerActivationAllowed(item,statusSim,snap){
+  if(!item.requiresStatus) return true;
+  if(snap) return optimizerSnapshotStatus(snap).has(item.requiresStatus);
+  return optimizerStatusPresent(statusSim,item.requiresStatus);
 }
 
 function optimizerGroupConflict(id,snap,slotIndex){
@@ -4258,12 +4777,13 @@ function optimizerCandidates(snap,kind,index,metric,statusSim){
   const current = kind==='slot' ? snap.slots[index] : snap[kind==='arcane'?'arcaneId':'exilusId'];
   const scored = [];
   for(const item of items){
-    if(!optimizerActivationAllowed(item,statusSim)) continue;
+    if(kind==='slot'&&!optimizerPoolAllows(item.id)) continue;
     if(kind==='slot' && optimizerGroupConflict(item.id,snap,index)) continue;
     if(kind==='slot' && snap.slots.some((other,i)=>i!==index && other===item.id)) continue;
     const trial = deepClone(snap);
     if(kind==='slot') trial.slots[index] = item.id;
     else trial[kind==='arcane'?'arcaneId':'exilusId'] = item.id;
+    if(!optimizerActivationAllowed(item,statusSim,trial)) continue;
     scored.push({id:item.id,score:optimizerFastScore(trial,metric)});
   }
   scored.sort((a,b)=>b.score-a.score);
@@ -4303,11 +4823,35 @@ function renderOptimizerLocks(){
   $('optLocks').querySelectorAll('[data-opt-lock]').forEach(input=>{
     input.onchange = () => { optimizerLocks.slots[+input.dataset.optLock] = input.checked; };
   });
+  renderOptimizerPool();
+}
+
+function renderOptimizerPool(){
+  const w=getWeapon(state.wId),mode=w.a[state.modeIdx]||w.a[0];
+  const items=compatMods(w,mode);
+  $('optPool').innerHTML=`<div>Include-only lists restrict the pool; Exclude always wins. Current pool: ${items.filter(item=>optimizerPoolAllows(item.id)).length}/${items.length} compatible mods.</div>`+items.map(item=>`<label class="inline-check" style="margin:3px 12px 3px 0">${escapeApiText(item.n)} <input type="checkbox" data-opt-include="${escapeApiText(item.id)}" ${optimizerPool.include.has(item.id)?'checked':''}> include <input type="checkbox" data-opt-exclude="${escapeApiText(item.id)}" ${optimizerPool.exclude.has(item.id)?'checked':''}> exclude</label>`).join('');
+  $('optPool').querySelectorAll('[data-opt-include]').forEach(input=>input.onchange=()=>{
+    const id=input.dataset.optInclude;
+    if(input.checked){optimizerPool.include.add(id);optimizerPool.exclude.delete(id);}else optimizerPool.include.delete(id);
+    renderOptimizerPool();
+  });
+  $('optPool').querySelectorAll('[data-opt-exclude]').forEach(input=>input.onchange=()=>{
+    const id=input.dataset.optExclude;
+    if(input.checked){optimizerPool.exclude.add(id);optimizerPool.include.delete(id);}else optimizerPool.exclude.delete(id);
+    renderOptimizerPool();
+  });
+  const subsumable=state.buffs.filter(buff=>buff&&(buff.subsumable||buff.helminth!==undefined));
+  $('optHelminth').innerHTML=subsumable.length?subsumable.map(buff=>`<label class="inline-check"><input type="checkbox" data-opt-helminth="${escapeApiText(buff.id)}" ${optimizerPool.helminthExclude.has(buff.id)?'':'checked'}> ${escapeApiText(buff.n)} Helminth</label>`).join(''):'<span class="note">No subsumable buffs in this build.</span>';
+  $('optHelminth').querySelectorAll('[data-opt-helminth]').forEach(input=>input.onchange=()=>{
+    const id=input.dataset.optHelminth;
+    if(input.checked) optimizerPool.helminthExclude.delete(id);else optimizerPool.helminthExclude.add(id);
+  });
 }
 
 function renderOptimizerResults(baseSim,metric){
   const box = $('optResults');
-  if(!optimizerResults.length){ box.innerHTML = ''; return; }
+  if(!optimizerResults.length){ box.innerHTML = ''; $('btnOptCSV').disabled=true; return; }
+  $('btnOptCSV').disabled=false;
   const metricNames = {bur2:'2s Burst DPS',sus15:'15s Sustained DPS',steadyDps:'Steady-State DPS',ttk:'TTK'};
   box.innerHTML = `<div class="note">Top ${optimizerResults.length} distinct heuristic builds for ${metricNames[metric]}. Full simulation is used for these finalists.</div>` + optimizerResults.map((result,index)=>{
     const sim = result.sim;
@@ -4316,11 +4860,27 @@ function renderOptimizerResults(baseSim,metric){
     let delta = 'baseline';
     if(metric==='ttk' && sim.killed && baseSim.killed) delta = `${fx((baseSim.ttk-sim.ttk)/Math.max(baseSim.ttk,0.1)*100,1)}% faster`;
     else if(metric!=='ttk' && Number.isFinite(baseValue) && Math.abs(baseValue)>1e-9) delta = `${fx((sim[metric]-baseValue)/Math.abs(baseValue)*100,1)}% vs current`;
-    const names = result.snap.slots.map(id=>id?getModOrRiven(id)?.n:null).filter(Boolean).slice(0,4).join(', ');
-    return `<div class="box" style="margin:6px 0;padding:8px"><strong>#${index+1} ${value}</strong> <span class="note">${escapeApiText(delta)}</span><div class="note">${escapeApiText(names||'No mods')}</div><div class="row tight"><button class="btn" data-opt-apply="${index}">Apply</button><button class="btn" data-opt-compare="${index}">Send to Compare</button></div></div>`;
+    const slotNames = result.snap.slots.map((id,index)=>`${index+1}:${id?getModOrRiven(id)?.n||id:'Empty'}${optimizerLocks.slots[index]?' [locked]':''}`).join(' · ');
+    const arcaneName=getModOrRiven(result.snap.arcaneId)?.n||result.snap.arcaneId||'None';
+    const exilusName=getModOrRiven(result.snap.exilusId)?.n||result.snap.exilusId||'None';
+    const rivenTag=result.snap.rivenComparison?`Riven comparison: ${result.snap.rivenComparison.join(', ')||'none'}`:`Riven slots: ${result.snap.slots.filter(id=>typeof id==='string'&&id.startsWith('rv:')).join(', ')||'none'}`;
+    return `<div class="box" style="margin:6px 0;padding:8px"><strong>#${index+1} ${value}</strong> <span class="note">${escapeApiText(delta)}</span><div class="note">${escapeApiText(slotNames)}</div><div class="note">${escapeApiText(`Arcane: ${arcaneName} · Exilus: ${exilusName} · ${rivenTag}`)}</div><div class="row tight"><button class="btn" data-opt-apply="${index}">Apply</button><button class="btn" data-opt-compare="${index}">Send to Compare</button></div></div>`;
   }).join('');
   box.querySelectorAll('[data-opt-apply]').forEach(button=>button.onclick=()=>applyOptimizedBuild(+button.dataset.optApply,false));
   box.querySelectorAll('[data-opt-compare]').forEach(button=>button.onclick=()=>applyOptimizedBuild(+button.dataset.optCompare,true));
+}
+
+function exportOptimizerCSV(){
+  if(!optimizerResults.length) return;
+  const metric=$('selOptMetric').value;
+  const esc=value=>`"${String(value??'').replace(/"/g,'""')}"`;
+  const rows=[['Rank','Metric','Score','TTK seconds','Slots','Arcane','Exilus','Riven comparison']];
+  optimizerResults.forEach((result,index)=>{
+    const slots=result.snap.slots.map((id,i)=>`${i+1}:${id||'Empty'}`).join(' | ');
+    rows.push([index+1,metric,result.score??'',result.sim.killed?result.sim.ttk:'Not killed',slots,result.snap.arcaneId||'none',result.snap.exilusId||'none',(result.snap.rivenComparison||[]).join(' | ')]);
+  });
+  const blob=new Blob([rows.map(row=>row.map(esc).join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='warframe_optimizer_results.csv';a.click();URL.revokeObjectURL(a.href);
 }
 
 function applySnapshotToState(snap){
@@ -4347,6 +4907,199 @@ function applyOptimizedBuild(index,compareOnly){
   renderWeaponList(); renderWeaponControls(); renderModSlots(); renderBuffsTab(); renderEnemyControls(); recalculate();
 }
 
+function optimizerWorkerMain(){
+  let workerPool={include:[],exclude:[],helminthExclude:[]};
+  const poolAllows=id=>!workerPool.exclude.includes(id)&&(!workerPool.include.length||workerPool.include.includes(id));
+  const compact=sim=>({bur2:sim.bur2,sus15:sim.sus15,sus120:sim.sus120,steadyDps:sim.steadyDps,ttk:sim.ttk,killed:sim.killed,ttkLayers:sim.ttkLayers});
+  const fullScore=(sim,metric)=>metric==='ttk'?(sim.killed?1/Math.max(0.1,sim.ttk):0):Number(sim[metric])||0;
+  const key=snap=>JSON.stringify({slots:snap.slots,arcaneId:snap.arcaneId,exilusId:snap.exilusId,buffs:(snap.buffs||[]).map(b=>[b.id,!!b.helminth])});
+  const statusPresent=(sim,type)=>{
+    if(!sim) return true;
+    if(type==='toxin') return (sim.totals.toxin||0)>0||(sim.totals.toxic_lash||0)>0||(sim.finalCalc.shares.toxin||0)>0;
+    return (sim.totals[type]||0)>0||(sim.finalCalc.shares[type]||0)>0;
+  };
+  const snapshotStatus=snap=>{
+    const calc=computeBuildStats(snap,{rampFrac:1,activeStatusTypes:0});
+    const types=new Set(Object.keys(calc.shares||{}).filter(type=>STATUS_BASE_DURATION[type]&&Number(calc.shares[type])>0));
+    for(const value of [snap.primerStatusTypes,snap.primerStatus,snap.primerStatusType].flatMap(value=>Array.isArray(value)?value:String(value||'').split(/[,|\s]+/))) if(value) types.add(String(value).toLowerCase());
+    if(snap.prePrimed){types.add('viral');types.add('corrosive');types.add('heat');}
+    for(const buff of snap.buffs||[]) if(buff&&buff.on&&!buff.unsupported){
+      if(buff.bucket==='toxicLash') types.add('toxin');
+      if(buff.bucket==='voltShield') types.add('electricity');
+      if(buff.bucket==='thermodynamic'){types.add('heat');types.add('cold');}
+      if(buff.bucket&&buff.bucket.startsWith('elem_')) types.add(buff.bucket.slice(5));
+    }
+    return types;
+  };
+  const allowed=(item,snap,statusSim)=>!item.requiresStatus||(snap?snapshotStatus(snap).has(item.requiresStatus):statusPresent(statusSim,item.requiresStatus));
+  const conflict=(id,snap,index)=>{
+    const group=exclusiveGroupForModId(id);
+    return !!group&&snap.slots.some((other,i)=>i!==index&&other&&exclusiveGroupForModId(other)===group);
+  };
+  const candidates=(snap,kind,index,statusSim)=>{
+    const w=getWeapon(snap.wId),mode=w.a[snap.modeIdx]||w.a[0];
+    const items=kind==='slot'?compatMods(w,mode):kind==='arcane'?eligibleWeaponArcanes(w):EXILUS.filter(e=>!e.types||e.types.includes(w.c));
+    const current=kind==='slot'?snap.slots[index]:snap[kind==='arcane'?'arcaneId':'exilusId'];
+    const ids=[current];
+    for(const item of items){
+      if(kind==='slot'&&!poolAllows(item.id)) continue;
+      if(kind==='slot'&&snap.slots.some((other,i)=>i!==index&&other===item.id)) continue;
+      const trial=deepClone(snap);
+      if(kind==='slot') trial.slots[index]=item.id;
+      else trial[kind==='arcane'?'arcaneId':'exilusId']=item.id;
+      if(conflict(item.id,snap,index)||!allowed(item,trial,statusSim)) continue;
+      ids.push(item.id);
+    }
+    ids.push(null);
+    return [...new Set(ids)].filter(id=>id===null||id===current||!conflict(id,snap,index));
+  };
+  self.onmessage=event=>{
+    const config=event.data||{};
+    workerPool={include:[],exclude:[],helminthExclude:[],...(config.pool||{})};
+    const pool=workerPool;
+    try{
+      const base=deepClone(config.base),metric=config.metric,locks=config.locks||{};
+      state.rivens=deepClone(base.rivens||[]);
+      const statusSim=simulateBuild(base);
+      const variants=[deepClone(base)];
+      if(locks.compareRiven){
+        const equipped=base.slots.map((id,index)=>typeof id==='string'&&id.startsWith('rv:')&&!(locks.slots||[])[index]?id:null).filter(Boolean);
+        base.slots=base.slots.map((id,index)=>typeof id==='string'&&id.startsWith('rv:')&&!(locks.slots||[])[index]?null:id);
+        base.rivenComparison=equipped;
+        variants.push(deepClone(config.base));
+      }
+      if(!locks.helminth){
+        const excluded=new Set(pool.helminthExclude||[]);
+        const subsumable=base.buffs.filter(buff=>buff&&(buff.subsumable||buff.helminth!==undefined)&&!excluded.has(buff.id));
+        for(const buff of subsumable){
+          const toggled=deepClone(base);
+          toggled.buffs=toggled.buffs.map(item=>item.id===buff.id?{...item,helminth:!item.helminth}:item);
+          variants.push(toggled);
+        }
+      }
+      const finalists=new Map();let evaluations=0;
+      const consider=(snap,score)=>{
+        const k=key(snap),previous=finalists.get(k);
+        if(previous&&previous.score>=score) return;
+        finalists.set(k,{snap:deepClone(snap),score});evaluations++;
+        if(finalists.size>30){
+          const kept=[...finalists.entries()].sort((a,b)=>b[1].score-a[1].score).slice(0,24);
+          finalists.clear();kept.forEach(([key,value])=>finalists.set(key,value));
+        }
+      };
+      consider(base,optimizerSurrogateScore(base,metric));
+      for(const variant of variants){
+        let current=deepClone(variant),currentScore=optimizerSurrogateScore(current,metric);
+        for(let pass=0;pass<2;pass++){
+          for(let slot=0;slot<8;slot++){
+            if((locks.slots||[])[slot]) continue;
+            const ids=candidates(current,'slot',slot,statusSim);
+            let best=current,bestScore=currentScore;
+            for(const id of ids){
+              const trial=deepClone(current);trial.slots[slot]=id;
+              const score=optimizerSurrogateScore(trial,metric);consider(trial,score);
+              if(score>bestScore){best=trial;bestScore=score;}
+              if(evaluations%25===0) self.postMessage({type:'progress',value:Math.min(90,evaluations/2000*90),text:`Worker searching slot ${slot+1} · ${evaluations} evaluations`});
+            }
+            current=best;currentScore=bestScore;
+          }
+          for(const kind of ['arcane','exilus']){
+            if(locks[kind]) continue;
+            const ids=candidates(current,kind,0,statusSim);
+            let best=current,bestScore=currentScore;
+            for(const id of ids){
+              const trial=deepClone(current);trial[kind==='arcane'?'arcaneId':'exilusId']=id;
+              const score=optimizerSurrogateScore(trial,metric);consider(trial,score);
+              if(score>bestScore){best=trial;bestScore=score;}
+            }
+            current=best;currentScore=bestScore;
+          }
+        }
+        consider(current,currentScore);
+      }
+      const ranked=[...finalists.values()].sort((a,b)=>b.score-a.score).slice(0,12);
+      const full=ranked.map(entry=>{
+        const sim=simulateBuild(entry.snap);
+        return {snap:entry.snap,sim:compact(sim),score:fullScore(sim,metric)};
+      }).sort((a,b)=>b.score-a.score);
+      self.postMessage({ok:true,results:full.slice(0,5),baseSim:compact(statusSim),evaluations});
+    }catch(err){self.postMessage({ok:false,error:err&&err.message?err.message:String(err)});}
+  };
+}
+
+function optimizerWorkerSource(){
+  const script=document.querySelector('script:not([src])');
+  const source=script&&script.textContent||'';
+  const start=source.indexOf('const EL ='),end=source.indexOf('// 7. COMPATIBILITY');
+  if(start<0||end<0) throw new Error('Calculator core could not be serialized for the optimizer worker.');
+  const prelude=`
+function eligibleWeaponArcanes(w){
+  const allowedGroups=w.c==='Primary'?['Primary']:isSecondaryWeaponClass(w.c)?['Secondary']:isMeleeWeaponClass(w.c)?['Melee']:[];
+  return ARCANES.filter(a=>a.id==='none'||allowedGroups.includes(a.group)||(w.c==='Primary'&&w.t==='Bow'&&a.group==='Bow only')||(w.c==='Primary'&&w.t==='Shotgun'&&a.group==='Shotgun only'));
+}
+function modMatchesWeapon(mod,w,mode){
+  const tr=(mode&&mode.tr)||w.tr;
+  return w.k.includes(mod.g)&&(!mod.reqTr||!tr||mod.reqTr===tr);
+}
+function compatMods(w,mode){
+  const mods=allMods().filter(m=>modMatchesWeapon(m,w,mode));
+  const rvMods=state.rivens.filter(r=>r&&r.wId===w.id).map(rivenToMod);
+  return [...rvMods,...mods].sort((a,b)=>a.n.localeCompare(b.n));
+}
+`;
+  return source.slice(start,end)+prelude+`\n(${optimizerWorkerMain.toString()})();`;
+}
+
+function cleanupOptimizerWorker(){
+  if(optimizerWorker){optimizerWorker.terminate();optimizerWorker=null;}
+  if(optimizerWorkerUrl){URL.revokeObjectURL(optimizerWorkerUrl);optimizerWorkerUrl=null;}
+}
+
+function cancelOptimizer(){
+  optimizerCancelled=true;
+  cleanupOptimizerWorker();
+  optimizerRunning=false;
+  $('btnOptStart').disabled=false;$('btnOptCancel').disabled=true;
+  setOptimizerProgress(0,'Optimization cancelled; active build unchanged');
+}
+
+function startOptimizerInWorker(config,run,metric){
+  if(optimizerWorkerDisabled||typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL.createObjectURL!=='function') return false;
+  try{
+    const blob=new Blob([optimizerWorkerSource()],{type:'text/javascript'});
+    optimizerWorkerUrl=URL.createObjectURL(blob);
+    const worker=new Worker(optimizerWorkerUrl);optimizerWorker=worker;
+    worker.onmessage=event=>{
+      const data=event.data||{};
+      if(data.type==='progress'){setOptimizerProgress(data.value,data.text);return;}
+      if(run!==optimizerRun||optimizerCancelled){cleanupOptimizerWorker();return;}
+      if(!data.ok){
+        cleanupOptimizerWorker();optimizerWorkerDisabled=true;optimizerRunning=false;
+        $('btnOptStart').disabled=false;$('btnOptCancel').disabled=true;
+        setOptimizerProgress(0,`Worker failed (${data.error||'unknown error'}); retrying on main thread`);
+        setTimeout(()=>startOptimizer(),0);return;
+      }
+      optimizerResults=data.results||[];
+      renderOptimizerResults(data.baseSim,metric);
+      setOptimizerProgress(100,`Completed ${data.evaluations||0} worker evaluations · ${optimizerResults.length} finalists`);
+      optimizerRunning=false;$('btnOptStart').disabled=false;$('btnOptCancel').disabled=true;
+      cleanupOptimizerWorker();
+    };
+    worker.onerror=event=>{
+      if(run!==optimizerRun||optimizerCancelled)return;
+      cleanupOptimizerWorker();optimizerWorkerDisabled=true;optimizerRunning=false;
+      $('btnOptStart').disabled=false;$('btnOptCancel').disabled=true;
+      setOptimizerProgress(0,'Worker unavailable; retrying on main thread');
+      setTimeout(()=>startOptimizer(),0);
+    };
+    worker.postMessage(config);
+    return true;
+  }catch(err){
+    cleanupOptimizerWorker();optimizerWorkerDisabled=true;
+    return false;
+  }
+}
+
 async function startOptimizer(){
   if(optimizerRunning) return;
   const run = ++optimizerRun;
@@ -4355,6 +5108,7 @@ async function startOptimizer(){
   optimizerResults = [];
   $('btnOptStart').disabled = true;
   $('btnOptCancel').disabled = false;
+  $('btnOptCSV').disabled = true;
   $('optResults').innerHTML = '';
   const metric = $('selOptMetric').value;
   optimizerLocks.arcane = $('chkOptArcaneLock').checked;
@@ -4365,17 +5119,24 @@ async function startOptimizer(){
   const base = deepClone(originalBase);
   const variants = [base];
   if(optimizerLocks.compareRiven){
-    const equipped = base.slots.filter(id=>typeof id==='string' && id.startsWith('rv:'));
-    base.slots = base.slots.map(id=>typeof id==='string' && id.startsWith('rv:')?null:id);
+    const equipped = base.slots.map((id,index)=>typeof id==='string' && id.startsWith('rv:')&&!optimizerLocks.slots[index]?id:null).filter(Boolean);
+    base.slots = base.slots.map((id,index)=>typeof id==='string' && id.startsWith('rv:')&&!optimizerLocks.slots[index]?null:id);
     base.rivenComparison = equipped;
     variants.push(originalBase);
   }
+  if(startOptimizerInWorker({
+    base:deepClone(originalBase),metric,locks:deepClone(optimizerLocks),
+    pool:{include:[...optimizerPool.include],exclude:[...optimizerPool.exclude],helminthExclude:[...optimizerPool.helminthExclude]}
+  },run,metric)) return;
   try{
     const statusSim = simulateBuild(originalBase);
     if(!optimizerLocks.helminth){
-      const toggled = deepClone(base);
-      toggled.buffs = toggled.buffs.map(buff=>buff.subsumable || buff.helminth!==undefined ? {...buff,helminth:!buff.helminth} : buff);
-      variants.push(toggled);
+      const subsumable=base.buffs.filter(buff=>buff&&(buff.subsumable||buff.helminth!==undefined)&&!optimizerPool.helminthExclude.has(buff.id));
+      for(const buff of subsumable){
+        const toggled=deepClone(base);
+        toggled.buffs=toggled.buffs.map(item=>item.id===buff.id?{...item,helminth:!item.helminth}:item);
+        variants.push(toggled);
+      }
     }
     const finalists = new Map();
     let completed = 0;
@@ -4492,11 +5253,16 @@ $('tabRivens').onclick = () => switchTab('rivens');
 $('tabCompare').onclick = () => switchTab('compare');
 $('tabOptimizer').onclick = () => switchTab('optimizer');
 $('btnOptStart').onclick = () => startOptimizer();
-$('btnOptCancel').onclick = () => { optimizerCancelled = true; setOptimizerProgress(0,'Cancelling optimization…'); };
+$('btnOptCancel').onclick = () => cancelOptimizer();
+$('btnOptCSV').onclick = () => exportOptimizerCSV();
 $('btnSelfTests').onclick = () => runSelfTests();
 $('btnCloseSelfTests').onclick = () => { $('selfTestModal').hidden = true; };
 $('btnGoldenFixture').onclick = () => copyGoldenFixture();
 $('btnExportTests').onclick = () => exportStandaloneTests();
+$('btnExportBaseline').onclick = () => exportBaseline();
+$('btnImportBaseline').onclick = () => $('fileBaseline').click();
+$('fileBaseline').onchange = e => { const file=e.target.files[0];if(file) handleImportFile(e.target,importBaseline);e.target.value=''; };
+$('btnBaselineDiff').onclick = () => runBaselineDiff();
 
 $('btnTheme').onclick = () => {
   const cur = document.documentElement.getAttribute('data-theme');
@@ -4544,6 +5310,7 @@ $('inpExtraStrip').oninput = e => {
 };
 $('inpExtraStrip').onchange = e => { e.target.value = state.extraStrip; saveState(); recalculate(); };
 $('inpPrimerTypes').oninput = e => { state.primerTypes = +e.target.value; $('lblPrimerTypes').textContent = state.primerTypes; recalculate(); };
+$('inpPrimerStatus').oninput = e => { state.primerStatusTypes = e.target.value.split(/[,|\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean); recalculate(); };
 $('inpStartStacks').oninput = e => { state.startStacksPct = +e.target.value; $('lblStartStacks').textContent = state.startStacksPct; recalculate(); };
 $('inpAmmoReserve').oninput = e => { state.ammoReserve = Math.max(0, Number(e.target.value) || 0); recalculate(); };
 $('inpAmmoEff').oninput = e => { state.ammoEffExtra = clamp(Number(e.target.value) || 0, 0, 75); recalculate(); };
@@ -4552,6 +5319,14 @@ $('chkPrePrimed').onchange = e => { state.prePrimed = e.target.checked; recalcul
 $('chkFullBuffs').onchange = e => { state.fullBuffs = e.target.checked; recalculate(); };
 $('chkVigilante').onchange = e => { state.vigilante = e.target.checked; recalculate(); };
 $('chkQuantize').onchange = e => { state.quantize = e.target.checked; recalculate(); };
+const mechanicToggleBindings = [
+  ['chkAllowUncappedArmor','allowUncappedArmor'],['chkMagneticEnabled','magneticEnabled'],
+  ['chkBeamMsSquared','beamMsSquared'],['chkHeatInherit','heatInherit'],
+  ['chkAlternativeAcuity','alternativeAcuity'],['chkSlashTrueDamage','slashTrueDamage'],
+  ['chkHeatDurationAlternative','heatDurationAlternative'],['chkForceMaxArcaneStacks','forceMaxArcaneStacks']
+];
+for(const [id,key] of mechanicToggleBindings) $(id).onchange = e => { state[key]=e.target.checked; recalculate(); };
+$('inpMagneticStacks').oninput = e => { state.magneticStacks=clamp(Math.round(Number(e.target.value)||0),0,10); recalculate(); };
 $('modSearch').oninput = e => { state.modSearch = e.target.value; renderModSlots(); };
 
 $('btnChartDPS').onclick = () => { state.chartMode = 'dps'; $('btnChartDPS').setAttribute('aria-pressed',true); $('btnChartCum').setAttribute('aria-pressed',false); recalculate(); };
@@ -5004,13 +5779,85 @@ $('fileDataBundle').onchange = e => {
   e.target.value = '';
 };
 $('btnDataApply').onclick = () => { if(pendingDataBundle) applyDataBundle(pendingDataBundle); };
+$('chkDataDowngrade').onchange = () => { if(pendingDataBundle) renderDataDiff(diffDataBundles(dataBundleForExport(),pendingDataBundle)); };
 $('btnDataReset').onclick = () => resetDataToBundled();
+$('btnShareBuild').onclick = () => shareCurrentBuild();
+if(typeof window.addEventListener==='function') window.addEventListener('hashchange',() => loadSharedBuildFromHash());
+
+function shareBytesToBase64Url(bytes){
+  let binary='';
+  for(const byte of bytes) binary+=String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');
+}
+function shareBase64UrlToBytes(text){
+  const normalized=text.replace(/-/g,'+').replace(/_/g,'/');
+  const binary=atob(normalized+'='.repeat((4-normalized.length%4)%4));
+  return Uint8Array.from(binary,char=>char.charCodeAt(0));
+}
+async function compressShareBytes(bytes){
+  if(typeof CompressionStream==='function'&&typeof Response==='function'&&typeof Blob==='function'&&Blob.prototype.stream){
+    try{
+      const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      return {prefix:'z',bytes:new Uint8Array(await new Response(stream).arrayBuffer())};
+    }catch(err){console.warn('Compressed build sharing unavailable; using plain payload:',err);}
+  }
+  return {prefix:'j',bytes};
+}
+async function decompressShareBytes(bytes){
+  if(typeof DecompressionStream==='function'&&typeof Response==='function'&&typeof Blob==='function'&&Blob.prototype.stream){
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  throw new Error('This browser cannot decompress shared builds; use a current browser or export JSON.');
+}
+async function encodeSharedBuild(){
+  const payload={schema:'wf-dps-share-v1',build:captureWeaponBuild()};
+  const bytes=new TextEncoder().encode(JSON.stringify(payload));
+  const packed=await compressShareBytes(bytes);
+  return `#b=${packed.prefix}${shareBytesToBase64Url(packed.bytes)}`;
+}
+async function decodeSharedBuild(hash){
+  const match=String(hash||'').match(/^#b=([zj])([A-Za-z0-9_-]+)$/);
+  if(!match) throw new Error('Invalid shared-build hash.');
+  let bytes=shareBase64UrlToBytes(match[2]);
+  if(match[1]==='z') bytes=await decompressShareBytes(bytes);
+  const payload=JSON.parse(new TextDecoder().decode(bytes));
+  if(!payload||payload.schema!=='wf-dps-share-v1'||!payload.build||typeof payload.build!=='object') throw new Error('Shared-build payload is invalid.');
+  return payload.build;
+}
+function applySharedBuild(build){
+  for(const rv of Array.isArray(build.rivens)?build.rivens:[]){
+    if(!isValidRivenRecord(rv)) continue;
+    const index=state.rivens.findIndex(item=>item&&item.id===rv.id);
+    if(index>=0) state.rivens[index]=deepClone(rv);else state.rivens.push(deepClone(rv));
+  }
+  restoreWeaponBuild(build);
+  saveState();
+  renderWeaponList();renderWeaponControls();renderModSlots();renderEnemyControls();renderBuffsTab();renderSavedRivens();recalculate();
+  toast('Shared build loaded');
+}
+async function shareCurrentBuild(){
+  try{
+    const hash=await encodeSharedBuild();
+    location.hash=hash;
+    const url=location.href.split('#')[0]+hash;
+    if(navigator.clipboard&&navigator.clipboard.writeText) await navigator.clipboard.writeText(url);
+    toast('Offline build link created and copied');
+  }catch(err){console.error('Share failed:',err);toast(`Could not create build link: ${err.message}`);}
+}
+async function loadSharedBuildFromHash(){
+  const hash=typeof location!=='undefined'?location.hash:'';
+  if(!String(hash||'').startsWith('#b=')) return false;
+  try{applySharedBuild(await decodeSharedBuild(hash));return true;}
+  catch(err){console.error('Shared build failed:',err);toast(`Could not load shared build: ${err.message}`);return false;}
+}
 
 // Boot
 const hasSavedActiveBuild = loadState();
 loadDataBundleCache();
 loadCachedApiMods();
 if (!hasSavedActiveBuild) seedDefaultBuild();
+loadSharedBuildFromHash();
 renderCatChips();
 renderWeaponList();
 renderWeaponControls();
