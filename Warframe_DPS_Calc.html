@@ -408,6 +408,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <li>Fixed Heat queue timing, pre-prime GunCO snapshots, low-proc thresholds, finite reserve ammo, and KPI sampling/formatting.</li>
           <li>Persisted active builds, hardened imports and OCR, preserved incompatible mods during mode changes, escaped rendered content, and corrected Riven units and input handling.</li>
         </ul>
+        <h3>Confirmed bug fixes</h3>
+        <ul>
+          <li>Enforced shared exclusive groups for standard, Primed, Galvanized and Amalgam mod variants in both the slot UI and damage scoring, including Split/Galvanized Chamber and Serration/Amalgam Serration.</li>
+          <li>Corrected Xata's separate Void hit to include Viral amplification, armor mitigation and Void resistance. Blast snapshots now include Gun CO, Eclipse/total damage, vulnerability, shot and beam-ramp multipliers.</li>
+          <li>Corrected Pillage and Tharros Strike Helminth handling so subsuming preserves their 25% and 50% base armor-strip values instead of doubling them.</li>
+        </ul>
         <p class="note"><b>Scope:</b> Cascadia Empowered is evaluated as an expected flat hit of the corresponding proc damage type; random status generation and enemy-specific proc immunities are not simulated. Conditional arcanes still require their stated trigger assumptions. Ammo-capacity perks and Exilus ammo-capacity bonuses are not applied because the simulator uses a user-supplied starting reserve rather than a weapon reserve-capacity model. The simulator remains an expected-value single-target model. It does not claim exact reproduction of every random proc, multi-enemy spread, shield/Overguard interaction, or conditional Arcane trigger unless that condition has a dedicated input.</p>
       </section>
     </div>
@@ -846,12 +852,12 @@ const W = [
 // ============================================================================
 const M = [
   // RIFLE
-  {id:'/M/Serration',n:'Serration',g:'Rifle',s:{dmg:1.65}},
-  {id:'/M/AmalgamSerration',n:'Amalgam Serration',g:'Rifle',s:{dmg:1.55},note:'+25% Sprint Speed (utility; not modeled).'},
+  {id:'/M/Serration',exclusiveGroup:'/M/Serration',n:'Serration',g:'Rifle',s:{dmg:1.65}},
+  {id:'/M/AmalgamSerration',exclusiveGroup:'/M/Serration',n:'Amalgam Serration',g:'Rifle',s:{dmg:1.55},note:'+25% Sprint Speed (utility; not modeled).'},
   {id:'/M/HeavyCaliber',n:'Heavy Caliber',g:'Rifle',s:{dmg:1.65}},
   {id:'/M/SemiRifleCannonade',n:'Semi-Rifle Cannonade',g:'Rifle',reqTr:'Semi',s:{dmg:2.40,lockFr:true}},
-  {id:'/M/SplitChamber',n:'Split Chamber',g:'Rifle',s:{ms:0.90}},
-  {id:'/M/GalvanizedChamber',n:'Galvanized Chamber',g:'Rifle',s:{ms:0.80,msRamp:0.30,msStacks:5}},
+  {id:'/M/SplitChamber',exclusiveGroup:'/M/SplitChamber',n:'Split Chamber',g:'Rifle',s:{ms:0.90}},
+  {id:'/M/GalvanizedChamber',exclusiveGroup:'/M/SplitChamber',n:'Galvanized Chamber',g:'Rifle',s:{ms:0.80,msRamp:0.30,msStacks:5}},
   {id:'/M/VigilanteArmaments',n:'Vigilante Armaments',g:'PRIMARY',s:{ms:0.60,vig:1}},
   {id:'/M/PointStrike',n:'Point Strike',g:'Rifle',s:{cc:1.50}},
   {id:'/M/CriticalDelay',n:'Critical Delay',g:'Rifle',s:{cc:2.00,fr:-0.20}},
@@ -861,8 +867,8 @@ const M = [
   {id:'/M/RifleElementalist',n:'Rifle Elementalist',g:'Rifle',s:{stdmg:0.90,pt:0.6}},
   {id:'/M/PrimaryAcuity',n:'Primary Acuity',g:'Rifle',s:{wpd:3.50,wpcc:3.50,lockMs:true}},
   {id:'/M/Hellfire',n:'Hellfire',g:'Rifle',s:{heat:0.90}},
-  {id:'/M/CryoRounds',n:'Cryo Rounds',g:'Rifle',s:{cold:0.90}},
-  {id:'/M/PrimedCryoRounds',n:'Primed Cryo Rounds',g:'Rifle',s:{cold:1.65}},
+  {id:'/M/CryoRounds',exclusiveGroup:'/M/CryoRounds',n:'Cryo Rounds',g:'Rifle',s:{cold:0.90}},
+  {id:'/M/PrimedCryoRounds',exclusiveGroup:'/M/CryoRounds',n:'Primed Cryo Rounds',g:'Rifle',s:{cold:1.65}},
   {id:'/M/Stormbringer',n:'Stormbringer',g:'Rifle',s:{electricity:0.90}},
   {id:'/M/InfectedClip',n:'Infected Clip',g:'Rifle',s:{toxin:0.90}},
   {id:'/M/ThermiteRounds',n:'Thermite Rounds',g:'Rifle',s:{heat:0.60,sc:0.60}},
@@ -871,56 +877,56 @@ const M = [
   {id:'/M/MalignantForce',n:'Malignant Force',g:'Rifle',s:{toxin:0.60,sc:0.60}},
   {id:'/M/SpeedTrigger',n:'Speed Trigger',g:'Rifle',s:{fr:0.60}},
   {id:'/M/VileAcceleration',n:'Vile Acceleration',g:'Rifle',s:{fr:0.90,dmg:-0.15}},
-  {id:'/M/Shred',n:'Shred',g:'Rifle',s:{fr:0.30,pt:1.2}},
-  {id:'/M/PrimedShred',n:'Primed Shred',g:'Rifle',s:{fr:0.55,pt:2.2}},
+  {id:'/M/Shred',exclusiveGroup:'/M/Shred',n:'Shred',g:'Rifle',s:{fr:0.30,pt:1.2}},
+  {id:'/M/PrimedShred',exclusiveGroup:'/M/Shred',n:'Primed Shred',g:'Rifle',s:{fr:0.55,pt:2.2}},
   {id:'/M/VigilanteFervor',n:'Vigilante Fervor',g:'PRIMARY',s:{fr:0.45,vig:1}},
-  {id:'/M/FastHands',n:'Fast Hands',g:'Rifle',s:{rel:0.30}},
-  {id:'/M/PrimedFastHands',n:'Primed Fast Hands',g:'Rifle',s:{rel:0.55}},
-  {id:'/M/MagazineWarp',n:'Magazine Warp',g:'Rifle',s:{mag:0.30}},
-  {id:'/M/PrimedMagazineWarp',n:'Primed Magazine Warp',g:'Rifle',s:{mag:0.55}},
+  {id:'/M/FastHands',exclusiveGroup:'/M/FastHands',n:'Fast Hands',g:'Rifle',s:{rel:0.30}},
+  {id:'/M/PrimedFastHands',exclusiveGroup:'/M/FastHands',n:'Primed Fast Hands',g:'Rifle',s:{rel:0.55}},
+  {id:'/M/MagazineWarp',exclusiveGroup:'/M/MagazineWarp',n:'Magazine Warp',g:'Rifle',s:{mag:0.30}},
+  {id:'/M/PrimedMagazineWarp',exclusiveGroup:'/M/MagazineWarp',n:'Primed Magazine Warp',g:'Rifle',s:{mag:0.55}},
   {id:'/M/Wildfire',n:'Wildfire',g:'Rifle',s:{mag:0.20,heat:0.60}},
   {id:'/M/RadiatedReload',n:'Radiated Reload',g:'Rifle',s:{radiation:0.60,rel:0.40}},
   {id:'/M/MagneticCapacity',n:'Magnetic Capacity',g:'Rifle',s:{magnetic:0.60,mag:0.40}},
   {id:'/M/FangedFusillade',n:'Fanged Fusillade',g:'Rifle',s:{slash:1.80,sd:0.45}},
   {id:'/M/PiercingCaliber',n:'Piercing Caliber',g:'Rifle',s:{puncture:1.80,punctStackBonus:1}},
   {id:'/M/CrashCourse',n:'Crash Course',g:'Rifle',s:{impact:1.80,dmg:0.60}},
-  {id:'/M/BaneGrineer',n:'Bane of Grineer',g:'Rifle',s:{fac:{Grineer:0.30}}},
-  {id:'/M/PrimedBaneGrineer',n:'Primed Bane of Grineer',g:'Rifle',s:{fac:{Grineer:0.55}}},
+  {id:'/M/BaneGrineer',exclusiveGroup:'/M/BaneGrineer',n:'Bane of Grineer',g:'Rifle',s:{fac:{Grineer:0.30}}},
+  {id:'/M/PrimedBaneGrineer',exclusiveGroup:'/M/BaneGrineer',n:'Primed Bane of Grineer',g:'Rifle',s:{fac:{Grineer:0.55}}},
   {id:'/M/PrimedBaneOrokin',n:'Primed Bane of Orokin',g:'Rifle',s:{fac:{Orokin:0.55}}},
   {id:'/M/PrimedBaneCorpus',n:'Primed Bane of Corpus',g:'Rifle',s:{fac:{Corpus:0.55}}},
   {id:'/M/PrimedBaneInfested',n:'Primed Bane of Infested',g:'Rifle',s:{fac:{Infested:0.55}}},
   {id:'/M/PrimedBaneMurmur',n:'Primed Bane of the Murmur',g:'Rifle',s:{fac:{Murmur:0.55}}},
 
   // SHOTGUN
-  {id:'/M/PointBlank',n:'Point Blank',g:'Shotgun',s:{dmg:0.90}},
-  {id:'/M/PrimedPointBlank',n:'Primed Point Blank',g:'Shotgun',s:{dmg:1.65}},
+  {id:'/M/PointBlank',exclusiveGroup:'/M/PointBlank',n:'Point Blank',g:'Shotgun',s:{dmg:0.90}},
+  {id:'/M/PrimedPointBlank',exclusiveGroup:'/M/PointBlank',n:'Primed Point Blank',g:'Shotgun',s:{dmg:1.65}},
   {id:'/M/SemiShotgunCannonade',n:'Semi-Shotgun Cannonade',g:'Shotgun',reqTr:'Semi',s:{dmg:2.40,lockFr:true}},
-  {id:'/M/HellsChamber',n:"Hell's Chamber",g:'Shotgun',s:{ms:1.20}},
-  {id:'/M/GalvanizedHell',n:'Galvanized Hell',g:'Shotgun',s:{ms:1.10,msRamp:0.30,msStacks:4}},
-  {id:'/M/Blunderbuss',n:'Blunderbuss',g:'Shotgun',s:{cc:0.90}},
-  {id:'/M/PrimedBlunderbuss',n:'Primed Blunderbuss',g:'Shotgun',s:{cc:1.65}},
+  {id:'/M/HellsChamber',exclusiveGroup:'/M/HellsChamber',n:"Hell's Chamber",g:'Shotgun',s:{ms:1.20}},
+  {id:'/M/GalvanizedHell',exclusiveGroup:'/M/HellsChamber',n:'Galvanized Hell',g:'Shotgun',s:{ms:1.10,msRamp:0.30,msStacks:4}},
+  {id:'/M/Blunderbuss',exclusiveGroup:'/M/Blunderbuss',n:'Blunderbuss',g:'Shotgun',s:{cc:0.90}},
+  {id:'/M/PrimedBlunderbuss',exclusiveGroup:'/M/Blunderbuss',n:'Primed Blunderbuss',g:'Shotgun',s:{cc:1.65}},
   {id:'/M/CriticalDeceleration',n:'Critical Deceleration',g:'Shotgun',s:{cc:2.00,fr:-0.20}},
-  {id:'/M/Ravage',n:'Ravage',g:'Shotgun',s:{cd:0.60}},
-  {id:'/M/PrimedRavage',n:'Primed Ravage',g:'Shotgun',s:{cd:1.10}},
+  {id:'/M/Ravage',exclusiveGroup:'/M/Ravage',n:'Ravage',g:'Shotgun',s:{cd:0.60}},
+  {id:'/M/PrimedRavage',exclusiveGroup:'/M/Ravage',n:'Primed Ravage',g:'Shotgun',s:{cd:1.10}},
   {id:'/M/GalvanizedSavvy',n:'Galvanized Savvy',g:'Shotgun',s:{sc:0.80,gunco:0.40,guncoStacks:2}},
   {id:'/M/ShotgunElementalist',n:'Shotgun Elementalist',g:'Shotgun',s:{stdmg:0.90,mag:0.60}},
   {id:'/M/Blaze',n:'Blaze',g:'Shotgun',s:{dmg:0.60,heat:0.60}},
   {id:'/M/IncendiaryCoat',n:'Incendiary Coat',g:'Shotgun',s:{heat:0.90}},
-  {id:'/M/ChillingGrasp',n:'Chilling Grasp',g:'Shotgun',s:{cold:0.90}},
-  {id:'/M/PrimedChillingGrasp',n:'Primed Chilling Grasp',g:'Shotgun',s:{cold:1.65}},
-  {id:'/M/ChargedShell',n:'Charged Shell',g:'Shotgun',s:{electricity:0.90}},
-  {id:'/M/PrimedChargedShell',n:'Primed Charged Shell',g:'Shotgun',s:{electricity:1.65}},
+  {id:'/M/ChillingGrasp',exclusiveGroup:'/M/ChillingGrasp',n:'Chilling Grasp',g:'Shotgun',s:{cold:0.90}},
+  {id:'/M/PrimedChillingGrasp',exclusiveGroup:'/M/ChillingGrasp',n:'Primed Chilling Grasp',g:'Shotgun',s:{cold:1.65}},
+  {id:'/M/ChargedShell',exclusiveGroup:'/M/ChargedShell',n:'Charged Shell',g:'Shotgun',s:{electricity:0.90}},
+  {id:'/M/PrimedChargedShell',exclusiveGroup:'/M/ChargedShell',n:'Primed Charged Shell',g:'Shotgun',s:{electricity:1.65}},
   {id:'/M/ContagiousSpread',n:'Contagious Spread',g:'Shotgun',s:{toxin:0.90}},
   {id:'/M/ScatteringInferno',n:'Scattering Inferno',g:'Shotgun',s:{heat:0.60,sc:0.60}},
   {id:'/M/FrigidBlast',n:'Frigid Blast',g:'Shotgun',s:{cold:0.60,sc:0.60}},
   {id:'/M/ShellShock',n:'Shell Shock',g:'Shotgun',s:{electricity:0.60,sc:0.60}},
   {id:'/M/ToxicBarrage',n:'Toxic Barrage',g:'Shotgun',s:{toxin:0.60,sc:0.60}},
-  {id:'/M/ShotgunBarrage',n:'Shotgun Barrage',g:'Shotgun',s:{fr:0.90}},
-  {id:'/M/AmalgamShotgunBarrage',n:'Amalgam Shotgun Barrage',g:'Shotgun',s:{fr:0.85},note:'+45% Revive Speed (utility; not modeled).'},
+  {id:'/M/ShotgunBarrage',exclusiveGroup:'/M/ShotgunBarrage',n:'Shotgun Barrage',g:'Shotgun',s:{fr:0.90}},
+  {id:'/M/AmalgamShotgunBarrage',exclusiveGroup:'/M/ShotgunBarrage',n:'Amalgam Shotgun Barrage',g:'Shotgun',s:{fr:0.85},note:'+45% Revive Speed (utility; not modeled).'},
   {id:'/M/FrailMomentum',n:'Frail Momentum',g:'Shotgun',s:{fr:0.90,dmg:-0.15}},
   {id:'/M/ChillingReload',n:'Chilling Reload',g:'Shotgun',s:{cold:0.60,rel:0.40}},
-  {id:'/M/TacticalPump',n:'Tactical Pump',g:'Shotgun',s:{rel:0.30}},
-  {id:'/M/PrimedTacticalPump',n:'Primed Tactical Pump',g:'Shotgun',s:{rel:1.00}},
+  {id:'/M/TacticalPump',exclusiveGroup:'/M/TacticalPump',n:'Tactical Pump',g:'Shotgun',s:{rel:0.30}},
+  {id:'/M/PrimedTacticalPump',exclusiveGroup:'/M/TacticalPump',n:'Primed Tactical Pump',g:'Shotgun',s:{rel:1.00}},
   {id:'/M/AmmoStock',n:'Ammo Stock',g:'Shotgun',s:{mag:0.60}},
   {id:'/M/SweepingSerration',n:'Sweeping Serration',g:'Shotgun',s:{slash:1.80,sd:0.45}},
   {id:'/M/PrimedCleanseGrineer',n:'Primed Cleanse Grineer',g:'Shotgun',s:{fac:{Grineer:0.55}}},
@@ -930,25 +936,25 @@ const M = [
   {id:'/M/HornetStrike',n:'Hornet Strike',g:'Pistol',s:{dmg:2.20}},
   {id:'/M/MagnumForce',n:'Magnum Force',g:'Pistol',s:{dmg:1.65}},
   {id:'/M/SemiPistolCannonade',n:'Semi-Pistol Cannonade',g:'Pistol',reqTr:'Semi',s:{dmg:3.00,lockFr:true}},
-  {id:'/M/BarrelDiffusion',n:'Barrel Diffusion',g:'Pistol',s:{ms:1.20}},
-  {id:'/M/AmalgamBarrelDiffusion',n:'Amalgam Barrel Diffusion',g:'Pistol',s:{ms:1.095},note:'+60% Dodge Speed and +60% Acrobatic Speed (utility; not modeled).'},
-  {id:'/M/GalvanizedDiffusion',n:'Galvanized Diffusion',g:'Pistol',s:{ms:1.10,msRamp:0.30,msStacks:4}},
+  {id:'/M/BarrelDiffusion',exclusiveGroup:'/M/BarrelDiffusion',n:'Barrel Diffusion',g:'Pistol',s:{ms:1.20}},
+  {id:'/M/AmalgamBarrelDiffusion',exclusiveGroup:'/M/BarrelDiffusion',n:'Amalgam Barrel Diffusion',g:'Pistol',s:{ms:1.095},note:'+60% Dodge Speed and +60% Acrobatic Speed (utility; not modeled).'},
+  {id:'/M/GalvanizedDiffusion',exclusiveGroup:'/M/BarrelDiffusion',n:'Galvanized Diffusion',g:'Pistol',s:{ms:1.10,msRamp:0.30,msStacks:4}},
   {id:'/M/LethalTorrent',n:'Lethal Torrent',g:'Pistol',s:{fr:0.60,ms:0.60}},
-  {id:'/M/PistolGambit',n:'Pistol Gambit',g:'Pistol',s:{cc:1.20}},
-  {id:'/M/PrimedPistolGambit',n:'Primed Pistol Gambit',g:'Pistol',s:{cc:1.87}},
+  {id:'/M/PistolGambit',exclusiveGroup:'/M/PistolGambit',n:'Pistol Gambit',g:'Pistol',s:{cc:1.20}},
+  {id:'/M/PrimedPistolGambit',exclusiveGroup:'/M/PistolGambit',n:'Primed Pistol Gambit',g:'Pistol',s:{cc:1.87}},
   {id:'/M/CreepingBullseye',n:'Creeping Bullseye',g:'Pistol',s:{cc:2.00,fr:-0.20}},
-  {id:'/M/TargetCracker',n:'Target Cracker',g:'Pistol',s:{cd:0.60}},
-  {id:'/M/PrimedTargetCracker',n:'Primed Target Cracker',g:'Pistol',s:{cd:1.10}},
+  {id:'/M/TargetCracker',exclusiveGroup:'/M/TargetCracker',n:'Target Cracker',g:'Pistol',s:{cd:0.60}},
+  {id:'/M/PrimedTargetCracker',exclusiveGroup:'/M/TargetCracker',n:'Primed Target Cracker',g:'Pistol',s:{cd:1.10}},
   {id:'/M/MercilessGunfight',n:'Merciless Gunfight',g:'Pistol',s:{cd:0.45,pt:1.2}},
   {id:'/M/GalvanizedShot',n:'Galvanized Shot',g:'Pistol',s:{sc:0.80,gunco:0.40,guncoStacks:3}},
   {id:'/M/PistolElementalist',n:'Pistol Elementalist',g:'Pistol',s:{stdmg:0.90,rel:0.60}},
   {id:'/M/PistolAcuity',n:'Pistol Acuity',g:'Pistol',s:{wpd:3.50,wpcc:3.50,lockMs:true}},
   {id:'/M/SentientSurge',n:'Sentient Surge (Ocucor)',g:'Ocucor',s:{sentientSurge:true}},
-  {id:'/M/HeatedCharge',n:'Heated Charge',g:'Pistol',s:{heat:0.90}},
-  {id:'/M/PrimedHeatedCharge',n:'Primed Heated Charge',g:'Pistol',s:{heat:1.65}},
+  {id:'/M/HeatedCharge',exclusiveGroup:'/M/HeatedCharge',n:'Heated Charge',g:'Pistol',s:{heat:0.90}},
+  {id:'/M/PrimedHeatedCharge',exclusiveGroup:'/M/HeatedCharge',n:'Primed Heated Charge',g:'Pistol',s:{heat:1.65}},
   {id:'/M/DeepFreeze',n:'Deep Freeze',g:'Pistol',s:{cold:0.90}},
-  {id:'/M/Convulsion',n:'Convulsion',g:'Pistol',s:{electricity:0.90}},
-  {id:'/M/PrimedConvulsion',n:'Primed Convulsion',g:'Pistol',s:{electricity:1.65}},
+  {id:'/M/Convulsion',exclusiveGroup:'/M/Convulsion',n:'Convulsion',g:'Pistol',s:{electricity:0.90}},
+  {id:'/M/PrimedConvulsion',exclusiveGroup:'/M/Convulsion',n:'Primed Convulsion',g:'Pistol',s:{electricity:1.65}},
   {id:'/M/PathogenRounds',n:'Pathogen Rounds',g:'Pistol',s:{toxin:0.90}},
   {id:'/M/Scorch',n:'Scorch',g:'Pistol',s:{heat:0.60,sc:0.60}},
   {id:'/M/Frostbite',n:'Frostbite',g:'Pistol',s:{cold:0.60,sc:0.60}},
@@ -959,8 +965,8 @@ const M = [
   {id:'/M/KinboundGunslinger',n:'Kinbound Gunslinger',g:'Pistol',s:{fr:1.32,fac:{Sentient:0.33}},sourceUpdate:'U45'},
   {id:'/M/Gunslinger',n:'Gunslinger',g:'Pistol',s:{fr:0.72}},
   {id:'/M/AnemicAgility',n:'Anemic Agility',g:'Pistol',s:{fr:0.90,dmg:-0.15}},
-  {id:'/M/Quickdraw',n:'Quickdraw',g:'Pistol',s:{rel:0.48}},
-  {id:'/M/PrimedQuickdraw',n:'Primed Quickdraw',g:'Pistol',s:{rel:0.88}},
+  {id:'/M/Quickdraw',exclusiveGroup:'/M/Quickdraw',n:'Quickdraw',g:'Pistol',s:{rel:0.48}},
+  {id:'/M/PrimedQuickdraw',exclusiveGroup:'/M/Quickdraw',n:'Primed Quickdraw',g:'Pistol',s:{rel:0.88}},
   {id:'/M/IceStorm',n:'Ice Storm',g:'Pistol',s:{mag:0.40,cold:0.40}},
   {id:'/M/Maim',n:'Maim',g:'Pistol',s:{slash:1.80,sd:0.45}},
   {id:'/M/PrimedExpelGrineer',n:'Primed Expel Grineer',g:'Pistol',s:{fac:{Grineer:0.55}}},
@@ -968,24 +974,24 @@ const M = [
   {id:'/M/PrimedExpelCorpus',n:'Primed Expel Corpus',g:'Pistol',s:{fac:{Corpus:0.55}}},
 
   // MELEE
-  {id:'/M/PressurePoint',n:'Pressure Point',g:'Melee',s:{dmg:1.20}},
-  {id:'/M/PrimedPressurePoint',n:'Primed Pressure Point',g:'Melee',s:{dmg:1.65}},
+  {id:'/M/PressurePoint',exclusiveGroup:'/M/PressurePoint',n:'Pressure Point',g:'Melee',s:{dmg:1.20}},
+  {id:'/M/PrimedPressurePoint',exclusiveGroup:'/M/PressurePoint',n:'Primed Pressure Point',g:'Melee',s:{dmg:1.65}},
   {id:'/M/SacrificialPressure',n:'Sacrificial Pressure',g:'Melee',s:{dmg:1.10,fac:{Sentient:0.33}}},
   {id:'/M/TrueSteel',n:'True Steel',g:'Melee',s:{cc:1.20}},
   {id:'/M/SacrificialSteel',n:'Sacrificial Steel',g:'Melee',s:{cc:2.20,fac:{Sentient:0.33}}},
   {id:'/M/GalvanizedSteel',n:'Galvanized Steel',g:'Melee',s:{cc:1.10,cdRamp:0.30,cdStacks:4}},
-  {id:'/M/OrganShatter',n:'Organ Shatter',g:'Melee',s:{cd:0.90}},
-  {id:'/M/AmalgamOrganShatter',n:'Amalgam Organ Shatter',g:'Melee',s:{cd:0.85},note:'+60% Heavy Attack Wind Up Speed (utility; not modeled).'},
+  {id:'/M/OrganShatter',exclusiveGroup:'/M/OrganShatter',n:'Organ Shatter',g:'Melee',s:{cd:0.90}},
+  {id:'/M/AmalgamOrganShatter',exclusiveGroup:'/M/OrganShatter',n:'Amalgam Organ Shatter',g:'Melee',s:{cd:0.85},note:'+60% Heavy Attack Wind Up Speed (utility; not modeled).'},
   {id:'/M/GladiatorMight',n:'Gladiator Might',g:'Melee',s:{cd:0.60}},
-  {id:'/M/Fury',n:'Fury',g:'Melee',s:{fr:0.30}},
-  {id:'/M/PrimedFury',n:'Primed Fury',g:'Melee',s:{fr:0.55}},
+  {id:'/M/Fury',exclusiveGroup:'/M/Fury',n:'Fury',g:'Melee',s:{fr:0.30}},
+  {id:'/M/PrimedFury',exclusiveGroup:'/M/Fury',n:'Primed Fury',g:'Melee',s:{fr:0.55}},
   {id:'/M/Quickening',n:'Quickening',g:'Melee',s:{fr:0.40}},
   {id:'/M/MeleeElementalist',n:'Melee Elementalist',g:'Melee',s:{stdmg:0.90}},
   {id:'/M/MoltenImpact',n:'Molten Impact',g:'Melee',s:{heat:0.90}},
   {id:'/M/NorthWind',n:'North Wind',g:'Melee',s:{cold:0.90}},
   {id:'/M/ShockingTouch',n:'Shocking Touch',g:'Melee',s:{electricity:0.90}},
-  {id:'/M/FeverStrike',n:'Fever Strike',g:'Melee',s:{toxin:0.90}},
-  {id:'/M/PrimedFeverStrike',n:'Primed Fever Strike',g:'Melee',s:{toxin:1.65}},
+  {id:'/M/FeverStrike',exclusiveGroup:'/M/FeverStrike',n:'Fever Strike',g:'Melee',s:{toxin:0.90}},
+  {id:'/M/PrimedFeverStrike',exclusiveGroup:'/M/FeverStrike',n:'Primed Fever Strike',g:'Melee',s:{toxin:1.65}},
   {id:'/M/VolcanicEdge',n:'Volcanic Edge',g:'Melee',s:{heat:0.60,sc:0.60}},
   {id:'/M/ViciousFrost',n:'Vicious Frost',g:'Melee',s:{cold:0.60,sc:0.60}},
   {id:'/M/VoltaicStrike',n:'Voltaic Strike',g:'Melee',s:{electricity:0.60,sc:0.60}},
@@ -995,10 +1001,10 @@ const M = [
   {id:'/M/PrimedSmiteOrokin',n:'Primed Smite Orokin',g:'Melee',s:{fac:{Orokin:0.55}}},
 
   // ARCHGUN / ARCHMELEE
-  {id:'/M/RubedoLinedBarrel',n:'Rubedo-Lined Barrel',g:'Archgun',s:{dmg:1.00}},
-  {id:'/M/PrimedRubedo',n:'Primed Rubedo-Lined Barrel',g:'Archgun',s:{dmg:1.87}},
-  {id:'/M/DualRounds',n:'Dual Rounds',g:'Archgun',s:{ms:0.60}},
-  {id:'/M/PrimedDualRounds',n:'Primed Dual Rounds',g:'Archgun',s:{ms:1.10}},
+  {id:'/M/RubedoLinedBarrel',exclusiveGroup:'/M/RubedoLinedBarrel',n:'Rubedo-Lined Barrel',g:'Archgun',s:{dmg:1.00}},
+  {id:'/M/PrimedRubedo',exclusiveGroup:'/M/RubedoLinedBarrel',n:'Primed Rubedo-Lined Barrel',g:'Archgun',s:{dmg:1.87}},
+  {id:'/M/DualRounds',exclusiveGroup:'/M/DualRounds',n:'Dual Rounds',g:'Archgun',s:{ms:0.60}},
+  {id:'/M/PrimedDualRounds',exclusiveGroup:'/M/DualRounds',n:'Primed Dual Rounds',g:'Archgun',s:{ms:1.10}},
   {id:'/M/ParallaxScope',n:'Parallax Scope',g:'Archgun',s:{cc:1.00}},
   {id:'/M/HollowedBullets',n:'Hollowed Bullets',g:'Archgun',s:{cd:0.80}},
   {id:'/M/AutomaticTrigger',n:'Automatic Trigger',g:'Archgun',s:{fr:0.60}},
@@ -1206,8 +1212,8 @@ const DEFAULT_BUFFS = [
   {id:'mol_prime',type:'ability',src:'Nova',n:'Molecular Prime',bucket:'vuln',val:100,on:false,desc:'Enemy takes double damage (+100% vulnerability).',wiki:false},
   {id:'wrathful',type:'ability',subsumable:true,src:'Kullervo',n:'Wrathful Advance',bucket:'ccFlat',val:100,nativeVal:200,on:false,abilityStrengthScaled:true,weaponClass:'Melee',desc:'Native +200% / subsumed +100% flat Melee Critical Chance, scaled by Ability Strength.',wiki:false},
   {id:'deathbringer',type:'ability',src:'Jade',n:'Deathbringer',bucket:'baseDmg',val:100,on:false,abilityStrengthScaled:true,desc:'Adds 100% Damage to weapons (max rank), additive to mods like Serration and scaled by Ability Strength.',wiki:false},
-  {id:'pillage',type:'ability',subsumable:true,src:'Hildryn',n:'Pillage (Strip)',bucket:'strip',val:50,nativeVal:25,on:false,abilityStrengthScaled:true,desc:'Armor strip with separate native/subsumed values, scaled by Ability Strength.',wiki:false},
-  {id:'tharros',type:'ability',subsumable:true,src:'Styanax',n:'Tharros Strike (Strip)',bucket:'strip',val:100,nativeVal:50,on:false,abilityStrengthScaled:true,desc:'Armor strip with separate native/subsumed values, scaled by Ability Strength.',wiki:false},
+  {id:'pillage',type:'ability',subsumable:true,src:'Hildryn',n:'Pillage (Strip)',bucket:'strip',val:25,on:false,abilityStrengthScaled:true,desc:'Armor strip scaled by Ability Strength; Helminth does not increase the strip value.',wiki:false},
+  {id:'tharros',type:'ability',subsumable:true,src:'Styanax',n:'Tharros Strike (Strip)',bucket:'strip',val:50,on:false,abilityStrengthScaled:true,desc:'Armor strip scaled by Ability Strength; Helminth does not increase the strip value.',wiki:false},
   {id:'terrify',type:'ability',subsumable:true,src:'Nekros',n:'Terrify (Strip)',bucket:'strip',val:60,on:false,abilityStrengthScaled:true,desc:'Additive ability armor strip, scaled by Ability Strength.',wiki:false},
 
   // Synth Mods
@@ -1458,6 +1464,16 @@ function getModOrRiven(id){
   }
   return findMod(id);
 }
+function exclusiveGroupForModId(id){
+  if (typeof id !== 'string' || id.startsWith('rv:')) return null;
+  const mod = findMod(id);
+  return mod && mod.exclusiveGroup ? mod.exclusiveGroup : null;
+}
+function hasExclusiveGroupConflict(id, exceptIndex=-1){
+  const group = exclusiveGroupForModId(id);
+  if (!group) return false;
+  return (state.slots || []).some((slotId, j) => j !== exceptIndex && exclusiveGroupForModId(slotId) === group);
+}
 function rivenToMod(rv){
   const s = {};
   const apply = (k, val, negative=false) => {
@@ -1666,12 +1682,28 @@ function buffBaseValue(b){
 }
 
 function normalizeHelminthFlags(){
+  const fixedStripValues = {pillage:25,tharros:50};
+  Object.entries(fixedStripValues).forEach(([id, value]) => {
+    const buff = state.buffs.find(b => b.id === id);
+    if (buff) { buff.val = value; delete buff.nativeVal; }
+  });
   state.buffs.forEach(b => { if (!isSubsumableAbility(b)) b.helminth = false; });
   const exclusiveGroups = new Set();
   state.buffs.forEach(b => {
     if (!b.on || !b.exclusiveGroup) return;
     if (exclusiveGroups.has(b.exclusiveGroup)) b.on = false;
     else exclusiveGroups.add(b.exclusiveGroup);
+  });
+}
+
+function filterExclusiveMods(mods){
+  const groups = new Set();
+  return mods.filter(m => {
+    const group = m && m.exclusiveGroup;
+    if (!group) return true;
+    if (groups.has(group)) return false;
+    groups.add(group);
+    return true;
   });
 }
 
@@ -1684,7 +1716,7 @@ function computeBuildStats(snap, opts={}){
   const incarnonMode = /incarnon/i.test(mode.n);
   const enemyPreset = getEnemy(snap.enemyId);
   const snapRivens = Array.isArray(snap.rivens) ? snap.rivens : [];
-  const mods = (snap.slots || []).map(id => {
+  const mods = filterExclusiveMods((snap.slots || []).map(id => {
     if (!id) return null;
     if (id.startsWith('rv:')) {
       const rv = snapRivens.find(r => r && 'rv:'+r.id === id && r.wId === w.id)
@@ -1693,7 +1725,7 @@ function computeBuildStats(snap, opts={}){
     }
     const mod = findMod(id);
     return modMatchesWeapon(mod, w, mode) ? mod : null;
-  }).filter(Boolean);
+  }).filter(Boolean));
 
   const eligibleArcaneIds = new Set(eligibleWeaponArcanes(w).map(a => a.id));
   const requestedArcane = ARCANES.find(a => a.id === snap.arcaneId);
@@ -2287,7 +2319,8 @@ function simulateBuild(snap){
         }
       }
       if (c.xataPct>0) {
-        const xataDirect=pellets*c.rawDamagePerPellet*c.xataPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.wpMult;
+        const voidResist=Number(c.enemy.damageResistances.void??1);
+        const xataDirect=pellets*c.rawDamagePerPellet*c.xataPct*shotDamageMultiplier*beamDamageMultiplier*c.factionBucket*c.wpMult*c.viralMult*c.enemy.armorMult*(Number.isFinite(voidResist)?voidResist:1);
         totals.xata+=xataDirect; stepDmg+=xataDirect;
         addStatusType('void',pellets*c.scFinal*(1+0.10*Math.min(10,tauStacks)),t+STATUS_BASE_DURATION.void*c.statusDurMult);
       }
@@ -2379,7 +2412,7 @@ function simulateBuild(snap){
       }
       if (c.shares.blast) {
         const pBlast=procs*c.shares.blast;
-        if (pBlast>1e-8) blastStacks.push({exp:t+1.5*c.statusDurMult,n:pBlast,dmg:(c.totalBase*c.baseDmgBucket)*c.weakpointAvgCrit*c.wpMult*c.factionBucket*c.factionBucket*c.statusDmgBucket});
+        if (pBlast>1e-8) blastStacks.push({exp:t+1.5*c.statusDurMult,n:pBlast,dmg:(c.totalBase*c.baseDmgBucket*c.multGunCO*c.totalDmgBucket*c.vulnBucket)*shotDamageMultiplier*beamDamageMultiplier*c.weakpointAvgCrit*c.wpMult*c.factionBucket*c.factionBucket*c.statusDmgBucket});
       }
     }
 
@@ -2739,8 +2772,12 @@ function renderModSlots(){
 
   // Repair old/imported builds that contain the same mod or Riven more than once.
   const seen = new Set();
+  const seenGroups = new Set();
   state.slots = state.slots.map(id => {
     if (!id || seen.has(id)) return null;
+    const group = exclusiveGroupForModId(id);
+    if (group && seenGroups.has(group)) return null;
+    if (group) seenGroups.add(group);
     seen.add(id); return id;
   });
 
@@ -2752,7 +2789,7 @@ function renderModSlots(){
     const alreadyUsedElsewhere = new Set(state.slots.filter((x,j)=>x && j!==i));
     const currentOption = m && !opts.some(o => o.id === id) ? [m] : [];
     const slotOpts = [...currentOption, ...opts].filter(o => !alreadyUsedElsewhere.has(o.id) &&
-      (modMatchesSearch(o,q) || o.id===id));
+      !hasExclusiveGroupConflict(o.id, i) && (modMatchesSearch(o,q) || o.id===id));
     return `<div class="slot">
       <b>${i+1}</b>
       <select data-slot="${i}" aria-label="Mod slot ${i+1}">
@@ -2774,11 +2811,12 @@ function renderModSlots(){
       searchResults.innerHTML = `<div class="note" style="margin:4px 0">${matchingMods.length} compatible mod${matchingMods.length === 1 ? '' : 's'} match “${escapeApiText(q)}”. Equip adds to the first empty slot.</div>` +
         (matchingMods.length ? matchingMods.map(o => `<div class="row tight" style="margin:3px 0;align-items:center">
           <div style="flex:1"><b>${escapeApiText(o.n)}</b> <span class="tag">${escapeApiText(o.g)}</span><div class="note">${escapeApiText(modStatText(o))}${o.note?` · ${escapeApiText(o.note)}`:''}</div></div>
-          <button class="act sm" data-mod-equip="${escapeApiText(o.id)}" ${state.slots.includes(o.id) ? 'disabled' : ''}>${state.slots.includes(o.id) ? 'Equipped' : 'Equip'}</button>
+          <button class="act sm" data-mod-equip="${escapeApiText(o.id)}" ${state.slots.includes(o.id) || hasExclusiveGroupConflict(o.id) ? 'disabled' : ''}>${state.slots.includes(o.id) ? 'Equipped' : hasExclusiveGroupConflict(o.id) ? 'Group equipped' : 'Equip'}</button>
         </div>`).join('') : '<p class="note">No compatible mods match this search.</p>');
       searchResults.querySelectorAll('[data-mod-equip]').forEach(b => b.onclick = () => {
         const id = b.dataset.modEquip;
         if (state.slots.includes(id)) { toast('That mod is already equipped.'); return; }
+        if (hasExclusiveGroupConflict(id)) { toast('That exclusive mod variant is already equipped.'); renderModSlots(); return; }
         const slot = state.slots.indexOf(null);
         if (slot < 0) { toast('All mod slots are full. Clear a slot first.'); return; }
         state.slots[slot] = id;
@@ -2791,6 +2829,10 @@ function renderModSlots(){
     const i = +s.dataset.slot, next = s.value || null;
     if (next && state.slots.some((v,j)=>j!==i && v===next)) {
       toast('A mod or Riven can only be equipped once.');
+      renderModSlots(); return;
+    }
+    if (next && hasExclusiveGroupConflict(next, i)) {
+      toast('That exclusive mod variant is already equipped.');
       renderModSlots(); return;
     }
     state.slots[i] = next;
