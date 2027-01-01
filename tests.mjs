@@ -54,10 +54,37 @@ vm.runInContext(`globalThis.__testApi = {
   criticalTierChances, criticalExpectedTier, criticalColorForTier, enemyArmorDamageReduction,
   slashTickRaw, blastDetonationRaw, quantize16, computeBuildStats, simulateBuild,
   createDefenseTracker, selfTestSnapshot, dataBundleForExport, normalizeDataBundle,
-  diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests
+  diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests,
+  weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,
+  optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
+
+function critSnapshot(cc, vigilante = false, headcrit = true) {
+  const mode = api.getWeapon('/W/BratonPrime').a[2];
+  const rv = {id: 'crit', wId: '/W/BratonPrime', name: 'crit', pos: [
+    {stat: 'flatCC', val: (cc - mode.cc) * 100},
+    {stat: 'flatCd', val: (3 - mode.cm) * 100}
+  ]};
+  return api.selfTestSnapshot({
+    wId: '/W/BratonPrime', modeIdx: 2, slots: ['rv:crit'], rivens: [rv], weakpoint: true,
+    enemyId: headcrit ? 'corrupted_hg' : 'corpus_tech', enemyLvl: 1, steelPath: false,
+    exilusId: vigilante ? 'vigilante_supplies' : 'none', vigilante, fullBuffs: false, startStacksPct: 0
+  });
+}
+
+function beamSnapshot(wId, modeIdx, ms, toggle, mods = []) {
+  const slots = [...mods], rivens = [];
+  if (ms === 2) {
+    slots.push('rv:ms');
+    rivens.push({id: 'ms', wId, name: 'ms', pos: [{stat: 'ms', val: 100}]});
+  }
+  return api.selfTestSnapshot({
+    wId, modeIdx, slots, rivens, beamMsSquared: toggle, enemyId: 'grineer_hg', enemyLvl: 9999,
+    steelPath: false, fullBuffs: false, startStacksPct: 0
+  });
+}
 
 test('critical tier probabilities and colors', () => {
   close(api.criticalExpectedTier(0.25), 0.25);
@@ -88,7 +115,11 @@ test('enemy armor DR curve including exceptional armor', () => {
   close(api.enemyArmorDamageReduction(0), 0);
   close(api.enemyArmorDamageReduction(300), 0.3);
   close(api.enemyArmorDamageReduction(2700), 0.9);
-  close(api.enemyArmorDamageReduction(3000), 3000 / 3300);
+  close(api.enemyArmorDamageReduction(3000), 0.9);
+  close(api.enemyArmorDamageReduction(3000, true), 3000 / 3300);
+  const snap = api.selfTestSnapshot({enemyId: 'grineer_hg', enemyLvl: 9999, steelPath: false});
+  close(api.computeBuildStats(snap, {rampFrac: 1}).enemy.dr, 0.9);
+  assert.ok(api.computeBuildStats({...snap, allowUncappedArmor: true}, {rampFrac: 1}).enemy.dr > 0.9);
 });
 
 test('Slash and Blast raw tick formulas', () => {
@@ -141,6 +172,7 @@ test('data bundle round trip', () => {
   const diff = api.diffDataBundles(bundle, normalized);
   assert.equal(normalized.schemaVersion, 1);
   assert.equal(diff.weapons.added.length, 0);
+  assert.ok(Object.hasOwn(diff, 'arcanes'));
 });
 
 test('number formatting carries into next unit', () => {
@@ -159,6 +191,111 @@ test('optimizer activation compatibility', () => {
   assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), false);
   sim.totals.toxin = 1;
   assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), true);
+});
+
+test('weakpoint headcrit tiers and Vigilante through computeBuildStats', () => {
+  const expected = [3.5, 6, 8, 10, 12, 14];
+  [0.5, 1, 1.5, 2, 2.5, 3].forEach((cc, index) => {
+    close(api.computeBuildStats(critSnapshot(cc), {rampFrac: 1}).weakpointAvgCrit, expected[index]);
+  });
+  close(api.computeBuildStats(critSnapshot(1, true), {rampFrac: 1}).weakpointAvgCrit, 6.2);
+  const nonHeadcrit = [2, 3, 4, 5, 6, 7];
+  [0.5, 1, 1.5, 2, 2.5, 3].forEach((cc, index) => {
+    close(api.computeBuildStats(critSnapshot(cc, false, false), {rampFrac: 1}).weakpointAvgCrit, nonHeadcrit[index]);
+  });
+});
+
+test('layer-neutral cascade and simulated viral Overguard state', () => {
+  const tracker = api.createDefenseTracker({hp: 1000, shield: 30, overguard: 20});
+  tracker.add(42.5, {t: 1, type: 'impact', healthAmount: 42.5, shieldAmount: 50, overguardAmount: 100});
+  const layers = tracker.result().ttkLayers;
+  close(layers.overguard.remaining, 0);
+  close(layers.shield.remaining, 0);
+  close(layers.health.remaining, 991.5);
+  const sim = api.simulateBuild(api.selfTestSnapshot({
+    wId: '/W/BratonPrime', modeIdx: 2, slots: [], enemyId: 'grineer_hg', enemyLvl: 9999,
+    steelPath: false, overguard: true, prePrimed: true
+  }));
+  close(sim.peakViralStacks, 10);
+  assert.ok(sim.ttkLayers.overguard.initial > 0);
+  assert.ok(sim.hitSequence.some(hit => hit.layer === 'overguard'));
+});
+
+test('shield gate mitigates the next 0.1s tick only', () => {
+  const tracker = api.createDefenseTracker({hp: 100, shield: 10, overguard: 0}, {shieldGate: true});
+  for (const t of [1, 1.1, 1.2]) tracker.add(10, {t, type: 'direct', healthAmount: 10, shieldAmount: 10, overguardAmount: 10});
+  const hits = tracker.result().hitSequence.filter(hit => hit.layer === 'health');
+  assert.equal(hits.length, 2);
+  close(hits[0].t, 1.1); close(hits[0].amount, 0.5);
+  close(hits[1].t, 1.2); close(hits[1].amount, 10);
+});
+
+test('wrapped Public Export JSON hygiene and downgrade warning', () => {
+  const mod = (name, extra = {}) => ({name, compat: 'Rifle', upgradeEntries: [{tag: 'Damage vs Sentients', upgradeValue: 0.55}], ...extra});
+  const bundle = api.recordsToDataBundle({
+    ExportWeapons: [
+      {name: 'Braton Prime', gamePatch: '44.0.0', damagePerShot: {dt_impact: 999}, behaviours: [{name: 'Normal Attack', damagePerShot: {dt_impact: 10}, fireRate: 9.58}]},
+      {name: 'Lex Prime', damagePerShot: {dt_impact: 999}, behaviours: []}
+    ],
+    ExportUpgrades: {
+      valid: mod('Valid Rifle Mod'),
+      starter: mod('Starter Mod', {isStarter: true}),
+      frivolous: mod('Frivolous Mod', {isFrivilous: true}),
+      codex: mod('Codex Excluded', {excludeFromCodex: true})
+    }
+  }, 'wrapped mock');
+  assert.equal(bundle.catalogs.API_MODS.length, 1);
+  close(bundle.catalogs.API_MODS[0].s.fac.Sentient, 0.55);
+  const braton = bundle.catalogs.W.find(weapon => weapon.id === '/W/BratonPrime');
+  close(braton.a.find(mode => mode.n === 'Normal Attack').d.impact, 10);
+  const lex = bundle.catalogs.W.find(weapon => weapon.id === '/W/LexPrime');
+  assert.notEqual(lex.a[0].d.impact, 999);
+  assert.equal(bundle.gamePatch, '44.0.0');
+  assert.ok(bundle.downgradeWarning);
+});
+
+test('beam M-squared DoT scaling on reference beam weapons', () => {
+  for (const [wId, modeIdx, mods] of [['/W/Torid', 0, []], ['/W/KuvaNukor', 0, ['/M/PathogenRounds']]]) {
+    const base = api.simulateBuild(beamSnapshot(wId, modeIdx, 1, false, mods));
+    const linear = api.simulateBuild(beamSnapshot(wId, modeIdx, 2, false, mods));
+    const squared = api.simulateBuild(beamSnapshot(wId, modeIdx, 2, true, mods));
+    close(linear.totals.toxin / base.totals.toxin, 2, 1e-6);
+    close(squared.totals.toxin / base.totals.toxin, 4, 1e-6);
+  }
+  const base = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 1, false, ['/M/PathogenRounds']));
+  const linear = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 2, false, ['/M/PathogenRounds']));
+  const squared = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 2, true, ['/M/PathogenRounds']));
+  const linearRatio = linear.totals.toxin / base.totals.toxin;
+  const squaredRatio = squared.totals.toxin / base.totals.toxin;
+  assert.ok(linearRatio > 1.8 && squaredRatio > 3.5 && squaredRatio > linearRatio * 1.5);
+});
+
+test('optimizer ranks self-priming GunCO and checks candidate Toxin', () => {
+  const base = api.selfTestSnapshot({wId: '/W/Ocucor', modeIdx: 0, slots: [], primerTypes: 0, arcaneId: 'none'});
+  const galvanized = api.selfTestSnapshot({wId: '/W/Ocucor', modeIdx: 0, slots: ['/M/GalvanizedShot'], primerTypes: 0, arcaneId: 'none'});
+  assert.ok(api.optimizerFastScore(galvanized, 'sus15') > api.optimizerFastScore(base, 'sus15'));
+  const plain = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: [], primerTypes: 0, arcaneId: 'none'});
+  const toxin = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/InfectedClip'], primerTypes: 0, arcaneId: 'blight'});
+  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, null, plain), false);
+  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, null, toxin), true);
+  assert.ok(!api.optimizerCandidates(plain, 'arcane', 0, 'sus15', null).includes('blight'));
+  assert.ok(api.optimizerCandidates(toxin, 'arcane', 0, 'sus15', null).includes('blight'));
+});
+
+test('Overguard caps effective Cold stacks', () => {
+  const sim = api.simulateBuild(api.selfTestSnapshot({
+    wId: '/W/Ocucor', modeIdx: 0, slots: ['/M/DeepFreeze'], arcaneId: 'secondary_shiver',
+    enemyId: 'grineer_hg', enemyLvl: 9999, steelPath: false, overguard: true, fullBuffs: true
+  }));
+  assert.ok(sim.peakColdStacks <= 4 + 1e-8);
+});
+
+test('offline shared-build hash round trip', async () => {
+  const hash = await api.encodeSharedBuild();
+  assert.ok(hash.startsWith('#b='));
+  const build = await api.decodeSharedBuild(hash);
+  assert.equal(typeof build.wId, 'string');
+  assert.ok(Array.isArray(build.slots));
 });
 
 test('complete in-app self-test suite', () => {

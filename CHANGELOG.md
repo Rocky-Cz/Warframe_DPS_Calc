@@ -1,0 +1,37 @@
+# Refactor changelog
+
+Baseline: merged `90458d1` (`vibe/full-upgrade-75cdaa`, PR #26). The comparisons below run the same build inputs against that baseline and the refactored calculator.
+
+## Reference math deltas
+
+Weakpoint scenarios use a headcrit-capable target, CD = 3.0, CC = 150% (and CC = 100% with Vigilante 5%). TTK scenarios use a Corpus Tech target with Overguard and pre-primed Viral stacks.
+
+| Reference build | Weakpoint average crit, CC 150% | Weakpoint average crit, CC 100% + Vigilante | Overguard + Viral TTK |
+|---|---:|---:|---:|
+| Ocucor | 8.50× → **8.00×** | 6.25× → **6.20×** | 1.30s → **2.60s** |
+| Torid Incarnon | 8.50× → **8.00×** | 6.25× → **6.20×** | 0.70s → **1.10s** |
+| Braton Prime | 8.50× → **8.00×** | 6.25× → **6.20×** | 0.80s → **1.80s** |
+
+The TTK increases are intentional: Overguard no longer receives the Health-layer Viral/armor multipliers, and Shield/Health damage is allocated from the remaining hit fraction.
+
+## Beam M² reference checks
+
+With a test Riven supplying +100% Multishot (2× total) and **Beam M² DoT/proc scaling** enabled:
+
+| Build | Toxin DoT before | Toxin DoT after |
+|---|---:|---:|
+| Ocucor | 2,082.937 | **4,468.780** |
+| Torid Incarnon | 17,252.869 | **34,505.738** |
+
+Ocucor's mixed Puncture/Radiation/Toxin build also has Puncture-driven crit ramp, so its total is not a pure constant-ratio fixture. The dedicated regression checks exact 2×/4× ratios for single-element Torid and Kuva Nukor cases and bounded scaling for Ocucor.
+
+## Other changes
+
+- Separate Overguard, Shield, and Health damage channels; corrected the 0.1s shield-gate boundary while retaining its unverified-duration label.
+- Default enemy armor DR is capped at 90%; exceptional `NetArmor/(NetArmor+300)` behavior requires `allowUncappedArmor`.
+- Repaired wrapped DE Public Export/clean-mirror ingestion, hygiene filters, downgrade warnings, bundle cache invalidation, and the `arcanes` diff key.
+- Added optional Magnetic, Heat inheritance, alternate Acuity, Slash resistance-immunity, Heat-duration, and beam M² toggles.
+- Added status-aware arcane gating, Archgun Secondary adapter support, per-mod ranks, fuzzy search, compact Compare snapshots with re-simulation, offline `#b=` sharing, Baseline Diff, and a Blob Worker optimizer with pools, per-buff Helminth choices, locked-Riven comparison, and CSV export.
+- Expanded coverage to 36 in-app self-tests and 23 standalone Node tests.
+
+Unverified mechanics remain labeled `VERIFY_WIKI` or behind explicit toggles. Frozen movement/duration and post-thaw behavior, exact random proc order, multi-enemy spread, and the enemy 0.1s gate duration are not claimed as fully modeled.

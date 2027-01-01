@@ -24,7 +24,10 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 - **Data Sync** — versioned embedded catalogs, JSON import/export, DE Public Export and clean-mirror previews, and bundled reset
 - **Layered TTK** — Overguard, Shield and Health timing with Steel Path and selectable mission deviations
 - **Build Optimizer** — cancellable heuristic search with locks, compatibility filters, and Apply/Compare actions
-- **Regression tests** — 28 in-app self-tests, golden fixture export, and a standalone Node test suite
+- **Regression tests** — 36 in-app self-tests, 23 standalone Node tests, golden fixture export, Baseline Diff, and a standalone `tests.mjs` suite
+- **Offline build sharing** — compressed `#b=` URL-hash build links with a plain-payload fallback
+- **Optimizer worker and pools** — inline Blob Worker search, candidate-specific status checks, mod pools, per-buff Helminth choices, locked-Riven comparison, and CSV export
+- **Build ranks and compact Compare** — per-mod rank selectors, complete build configs, KPI summaries, downsampled curves, and on-demand Compare re-simulation
 
 ## Tests
 
