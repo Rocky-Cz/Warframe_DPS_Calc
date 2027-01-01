@@ -18,13 +18,13 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 - **🧬 Helminth** — tick the helminth checkbox only on subsumable abilities to use their subsumed value and Ability Strength scaling; non-subsumable abilities and passives do not show the checkbox
 - **💾 Saved weapons** — save and load complete weapon setups, including mods, Rivens, arcane/exilus, active buffs, Helminth flags, enemy settings, and simulation settings
 - **💾 Save sets** — save/load Warframe buff + arcane + exilus + helminth configurations
-- **Rivens** — build custom Rivens with positive/negative stats
+- **Rivens** — build custom Rivens with positive/negative stats; only one Riven can be equipped per weapon, with manual replacement and import/optimizer sanitization
 - **Compare** — snapshot and compare multiple builds side by side
 - **Enemy presets** — faction-specific targets with armor, resistances, and vulnerabilities
 - **Data Sync** — versioned embedded catalogs, JSON import/export, DE Public Export and clean-mirror previews, and bundled reset
 - **Layered TTK** — Overguard, Shield and Health timing with Steel Path and selectable mission deviations
 - **Build Optimizer** — cancellable heuristic search with locks, compatibility filters, and Apply/Compare actions
-- **Regression tests** — 36 in-app self-tests, 23 standalone Node tests, golden fixture export, Baseline Diff, and a standalone `tests.mjs` suite
+- **Regression tests** — 37 in-app self-tests, 27 standalone Node tests, golden fixture export, Baseline Diff, and a standalone `tests.mjs` suite
 - **Offline build sharing** — compressed `#b=` URL-hash build links with a plain-payload fallback
 - **Optimizer worker and pools** — inline Blob Worker search, candidate-specific status checks, mod pools, per-buff Helminth choices, locked-Riven comparison, and CSV export
 - **Build ranks and compact Compare** — per-mod rank selectors, complete build configs, KPI summaries, downsampled curves, and on-demand Compare re-simulation
