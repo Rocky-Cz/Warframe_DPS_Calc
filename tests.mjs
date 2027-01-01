@@ -57,7 +57,8 @@ vm.runInContext(`globalThis.__testApi = {
   diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests,
   weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,
   optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild,
-  state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource
+  state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource,
+  optimizerPoolState, cycleOptimizerPoolState
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -391,6 +392,63 @@ test('serialized optimizer worker keeps Rivens unique', () => {
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
   for (const result of final.results) assert.ok(rivenIds(result.snap.slots).length <= 1);
+});
+
+test('optimizer pool tri-state cycling', () => {
+  const id = '/M/GalvanizedAptitude';
+  api.optimizerPool.include.clear();
+  api.optimizerPool.exclude.clear();
+  assert.equal(api.optimizerPoolState(id), 'default');
+  assert.equal(api.cycleOptimizerPoolState(id), 'included');
+  assert.equal(api.cycleOptimizerPoolState(id), 'excluded');
+  assert.equal(api.cycleOptimizerPoolState(id), 'default');
+  api.optimizerPool.include.add(id);
+  api.optimizerPool.exclude.add(id);
+  assert.equal(api.optimizerPoolState(id), 'excluded');
+  api.optimizerPool.include.clear();
+  api.optimizerPool.exclude.clear();
+});
+
+test('optimizer candidates never offer excluded mods', () => {
+  const id = '/M/GalvanizedAptitude';
+  api.optimizerPool.include.clear();
+  api.optimizerPool.exclude.clear();
+  const slots = Array(8).fill(null);
+  slots[0] = id;
+  const snap = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots, arcaneId: 'none' });
+  api.optimizerPool.exclude.add(id);
+  for (let index = 0; index < 8; index++) {
+    assert.ok(!api.optimizerCandidates(snap, 'slot', index, 'sus15', null).includes(id), `excluded mod offered in slot ${index + 1}`);
+  }
+  api.optimizerPool.exclude.clear();
+  assert.ok(api.optimizerCandidates(snap, 'slot', 0, 'sus15', null).includes(id));
+});
+
+test('serialized optimizer worker strips excluded mods from base and results', () => {
+  const id = '/M/GalvanizedAptitude';
+  const slots = Array(8).fill(null);
+  slots[0] = id;
+  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots, arcaneId: 'none' });
+  const originalQuerySelector = document.querySelector;
+  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });
+  const source = api.optimizerWorkerSource();
+  document.querySelector = originalQuerySelector;
+  const messages = [];
+  const workerContext = {
+    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,
+    TextEncoder, TextDecoder, setTimeout, clearTimeout
+  };
+  workerContext.globalThis = workerContext;
+  vm.createContext(workerContext);
+  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
+  workerContext.self.onmessage({ data: {
+    base, metric: 'sus15',
+    locks: { slots: [true, true, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false },
+    pool: { include: [], exclude: [id], helminthExclude: [] }
+  }});
+  const final = messages.find(message => message.ok);
+  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  for (const result of final.results) assert.ok(!result.snap.slots.includes(id), 'excluded mod present in worker result');
 });
 
 test('complete in-app self-test suite', () => {
