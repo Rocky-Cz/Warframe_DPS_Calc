@@ -719,6 +719,37 @@ test('weapon search ranks by full simulation instead of the surrogate score', ()
   assert.ok(final.results.some(result => result.snap.wId === '/W/Felarx'), 'Felarx missing from Primary weapon search results');
 });
 
+test('weapon search honors the requested result count', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: Array(8).fill(null), arcaneId: 'none', exilusId: 'none' });
+  const originalQuerySelector = document.querySelector;
+  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });
+  const source = api.optimizerWorkerSource();
+  document.querySelector = originalQuerySelector;
+  const messages = [];
+  const workerContext = {
+    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,
+    TextEncoder, TextDecoder, setTimeout, clearTimeout
+  };
+  workerContext.globalThis = workerContext;
+  vm.createContext(workerContext);
+  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
+  workerContext.self.onmessage({ data: {
+    base, metric: 'sus15', weaponScope: 'Secondary', resultCount: 10, maxSearchWeapons: 3,
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, helminth: true, compareRiven: false },
+    pool: { include: [], exclude: [], helminthExclude: [] }
+  }});
+  const final = messages.find(message => message.ok);
+  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  assert.equal(final.results.length, 10, `expected 10 results, got ${final.results.length}`);
+  for (let index = 1; index < final.results.length; index++) {
+    assert.ok(final.results[index - 1].score >= final.results[index].score, 'results not sorted by full-sim score');
+  }
+  for (const result of final.results) {
+    const expected = Number(api.simulateBuild(result.snap).sus15) || 0;
+    assert.ok(Math.abs(result.score - expected) <= 1e-6 * Math.max(1, Math.abs(expected)), `result score ${result.score} does not match full simulation ${expected}`);
+  }
+});
+
 test('complete in-app self-test suite', () => {
   const results = api.runSelfTests();
   assert.ok(results.length >= 15);
