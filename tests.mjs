@@ -637,6 +637,20 @@ test('weapon search picks a class-eligible best arcane per weapon even when arca
   assert.ok(final.results.some(result => result.snap.arcaneId !== 'none' && result.snap.arcaneId !== 'secondary_deadhead'), 'no result received a proper Primary arcane despite the arcane lock');
 });
 
+test('optimizer weapon base assumes max progenitor and fully evolved Incarnon evos', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: Array(8).fill(null), arcaneId: 'none', progenitorElement: 'heat', progenitorPct: 0 });
+  const kuva = api.W.find(w => /kuva/i.test(w.n));
+  assert.equal(api.optimizerWeaponBase(base, kuva).progenitorPct, 60, 'Kuva weapon not assumed at max progenitor (60%)');
+  const normal = api.W.find(w => w.c === 'Primary' && !/kuva|tenet|coda/i.test(w.n));
+  assert.equal(api.optimizerWeaponBase(base, normal).progenitorPct, 0, 'non-Progenitor weapon gained progenitor pct');
+  const incId = Object.keys(api.INCARNON_EVOS)[0];
+  const iv = api.optimizerWeaponBase(base, api.getWeapon(incId));
+  for (const tier of ['evo2', 'evo3', 'evo4', 'evo5']) {
+    const rows = api.INCARNON_EVOS[incId][tier] || [];
+    assert.equal(iv[tier + 'Idx'], Math.max(0, rows.length - 1), `${tier} not fully evolved for ${incId}`);
+  }
+});
+
 test('optimizer strip rivens clears riven slots and entries only', () => {
   const riven = rivenFixture('strip-riven', 100);
   const base = api.selfTestSnapshot({
@@ -714,6 +728,16 @@ test('weapon search ranks by full simulation instead of the surrogate score', ()
   for (const result of final.results) {
     const expected = Number(api.simulateBuild(result.snap).sus15) || 0;
     assert.ok(Math.abs(result.score - expected) <= 1e-6 * Math.max(1, Math.abs(expected)), `result score ${result.score} does not match full simulation ${expected}`);
+    const w = api.getWeapon(result.snap.wId);
+    if (/kuva|tenet|coda/i.test(w.n)) {
+      assert.equal(result.snap.progenitorPct, 60, `${w.n} result not at max progenitor`);
+      assert.ok(['impact','puncture','slash','heat','cold','electricity','toxin','blast','radiation','gas','viral','corrosive','magnetic'].includes(result.snap.progenitorElement), `${w.n} result has invalid progenitor element`);
+    }
+    const evos = api.INCARNON_EVOS[w.id];
+    if (evos) for (const tier of ['evo2', 'evo3', 'evo4', 'evo5']) {
+      const rows = evos[tier] || [];
+      assert.equal(result.snap[tier + 'Idx'], Math.max(0, rows.length - 1), `${w.n} ${tier} not fully evolved`);
+    }
   }
   assert.notEqual(final.results[0].snap.wId, '/W/KuvaTonkor', 'Kuva Tonkor topped the results through surrogate inflation');
   assert.ok(final.results.some(result => result.snap.wId === '/W/Felarx'), 'Felarx missing from Primary weapon search results');
