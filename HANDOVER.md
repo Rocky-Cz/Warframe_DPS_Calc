@@ -1,10 +1,11 @@
 # Handover
 
-Updated: `2027-01-01T21:39:27Z`
+Updated: `2027-01-02T14:10:00Z`
 
 ## Current work in progress
 
-- Branch `vibe/optimizer-pool-cards-c41736` (from `main` at `563dae2`) opens a draft PR: tri-state optimizer pool cards (any → included green → excluded red → any) and real pool enforcement — excluded/non-included mods are stripped from the optimizer base and never offered as candidates in either the main-thread search or the serialized worker. Also fixes the worker's Riven-comparison variants (the without-Riven variant now actually drops unlocked Rivens). Coverage: 39 in-app + 30 standalone tests. `README.md`, `CHANGELOG.md`, and this file are updated; `STANDALONE_TESTS_SOURCE` matches `tests.mjs`.
+- Branch `vibe/catalog-expansion-c41736` (from `main` at `5ca1184`, which includes merged PR #30) opens a draft PR: weapon catalog expanded from 60 to 423 weapons (data generated from the calamity-inc/warframe-public-export-plus `ExportWeapons.json` + `dict.en.json`; enemy/faction-only paths excluded; the 60 curated entries untouched), plus a Kuva conversion setting (source damage type + %, VERIFY_WIKI) for the 20 Kuva weapons. All 20 curated Incarnon weapons retain their Evo data. Coverage: 41 in-app + 32 standalone tests; `STANDALONE_TESTS_SOURCE` matches `tests.mjs`. Known limitations: primary shotgun vs rifle mod-group keywording uses a base-name list (export lacks a shotgun tag for long guns), and some export damage types (Sentient, Radiant, unmapped array indices) are noted via the `unmodeled` weapon field.
+- Open product question from earlier (not blocking this branch): optimizer pool **include (green)** semantics — must-be-in-the-build vs preferred vs only-these-allowed. PR #30 is merged with the current "only-these" behaviour, which guts builds when a single mod is included.
 
 ## Recorded status
 

@@ -1028,7 +1028,1325 @@ const W = [
   {id:'/W/Velocitus',n:'Velocitus',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Charge',mag:10,rl:1.4,ms:1,a:[
     {n:'Charged Shot',sp:5,cc:0.60,cm:3.6,sc:0.25,tr:'Charge',d:{impact:400,puncture:400,slash:400,magnetic:400}}]},
   {id:'/W/Centaur',n:'Centaur',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
-    {n:'Normal Attack',sp:1.08,cc:0.25,cm:2.0,sc:0.20,d:{impact:37.6,puncture:75.2,slash:263.2}}]}
+    {n:'Normal Attack',sp:1.08,cc:0.25,cm:2.0,sc:0.20,d:{impact:37.6,puncture:75.2,slash:263.2}}]},
+  {id:'/W/MaraDetron',n:'Mara Detron',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Semi',mag:8,rl:1.05,ms:7,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.08,cm:1.5,sc:0.1371,tr:'Semi',d:{radiation:40}}]
+  },
+  {id:'/W/PrismaSkana',n:'Prisma Skana',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.28,cm:2.2,sc:0.16,d:{impact:25.5,puncture:25.5,slash:119}}]
+  },
+  {id:'/W/PrismaGrakata',n:'Prisma Grakata',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:120,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:21.67,cc:0.25,cm:2.5,sc:0.21,tr:'Auto',d:{impact:6,puncture:5,slash:4}},
+    {n:'Alt Fire',sp:21.67,cc:0.25,cm:2.5,sc:0.1,tr:'Auto',d:{impact:40}},
+    {n:'Alt Fire 2',sp:21.67,cc:0.25,cm:2.5,sc:0.21,tr:'Auto',d:{impact:6,puncture:5,slash:4}}]
+  },
+  {id:'/W/Trumna',n:'Trumna',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:200,rl:5,ms:1,a:[
+    {n:'Normal Attack',sp:4.67,cc:0.24,cm:2.2,sc:0.3,tr:'Auto',d:{impact:29,heat:53}},
+    {n:'Alt Fire',sp:4.67,cc:0.24,cm:2.2,sc:0.5,tr:'Semi',d:{impact:100}},
+    {n:'AoE Attack',sp:4.67,cc:0.24,cm:2.2,sc:0.5,tr:'Semi',isAoE:true,d:{heat:1000}}]
+  },
+  {id:'/W/Sepulcrum',n:'Sepulcrum',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Burst',mag:90,rl:4,ms:1,a:[
+    {n:'Normal Attack',sp:3.67,cc:0.3,cm:2.2,sc:0.14,tr:'Burst',d:{impact:9.6,puncture:26.88,slash:11.52}},
+    {n:'AoE Attack',sp:3.67,cc:0.3,cm:2.2,sc:0.14,tr:'Burst',isAoE:true,d:{heat:46}},
+    {n:'Alt Fire',sp:3.67,cc:0.3,cm:2.2,sc:0.26,tr:'Burst',d:{impact:19.2,puncture:53.76,slash:23.04}},
+    {n:'AoE Attack 2',sp:3.67,cc:0.3,cm:2.2,sc:0.26,tr:'Burst',isAoE:true,d:{heat:480}}]
+  },
+  {id:'/W/Ekhein',n:'Ekhein',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.77,cc:0.3,cm:2.4,sc:0.15,d:{impact:340}}]
+  },
+  {id:'/W/Ruvox',n:'Ruvox',c:'Melee',t:'Fist',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.26,cm:2.2,sc:0.2,d:{impact:170}}]
+  },
+  {id:'/W/Praedos',n:'Praedos',c:'Melee',t:'Tonfa',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.2,cm:2,sc:0.2,d:{impact:20,puncture:20,slash:160}}]
+  },
+  {id:'/W/Thalys',n:'Thalys',c:'Melee',t:'Heavy Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.3,cm:2.2,sc:0.24,d:{puncture:90,slash:210}}]
+  },
+  {id:'/W/Innodem',n:'Innodem',c:'Melee',t:'Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.75,cc:0.22,cm:2,sc:0.22,d:{impact:36,puncture:144,slash:180}}]
+  },
+  {id:'/W/Hikou',n:'Hikou',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:20,rl:0.75,ms:1,a:[
+    {n:'Normal Attack',sp:6.67,cc:0.04,cm:1.6,sc:0.1,tr:'Auto',d:{impact:2.6,puncture:15.6,slash:7.8}},
+    {n:'Alt Fire',sp:6.67,cc:0.04,cm:1.6,sc:0.1,tr:'Auto',d:{impact:40}}]
+  },
+  {id:'/W/Despair',n:'Despair',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:10,rl:0.75,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.16,cm:1.6,sc:0.16,tr:'Auto',d:{impact:2.9,puncture:46.4,slash:8.7}},
+    {n:'Alt Fire',sp:3.33,cc:0.16,cm:1.6,sc:0.2,tr:'Auto',d:{impact:3,puncture:48,slash:9}}]
+  },
+  {id:'/W/Kunai',n:'Kunai',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:10,rl:0.75,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.08,cm:1.6,sc:0.08,tr:'Auto',d:{impact:4.6,puncture:34.5,slash:6.9}},
+    {n:'Alt Fire',sp:3.33,cc:0.08,cm:1.6,sc:0.16,tr:'Auto',ms:2,d:{impact:8,puncture:14,slash:18}}]
+  },
+  {id:'/W/Talons',n:'Talons',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'',mag:4,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.22,cm:2,sc:0.1,d:{impact:2,puncture:2,slash:2}},
+    {n:'AoE Attack',sp:3.33,cc:0.22,cm:2,sc:0.26,isAoE:true,d:{blast:120}},
+    {n:'Alt Fire',sp:3.33,cc:0.22,cm:2,sc:0.1,d:{impact:40}}]
+  },
+  {id:'/W/Scyotid',n:'Scyotid',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:40,rl:1.6,ms:4,a:[
+    {n:'Normal Attack',sp:2.4,cc:0.24,cm:2.4,sc:0.18,tr:'Auto',d:{puncture:8,toxin:32}},
+    {n:'Alt Fire',sp:2.4,cc:0.24,cm:2.4,sc:0.32,tr:'Semi',ms:1,d:{toxin:40}}]
+  },
+  {id:'/W/Cantare',n:'Cantare',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:6,rl:1.2,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.18,cm:2,sc:0.22,tr:'Auto',d:{puncture:27,slash:63}}]
+  },
+  {id:'/W/Castanas',n:'Castanas',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'',mag:2,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.08,cm:1.5,sc:0.1,d:{impact:2,puncture:2,slash:2}},
+    {n:'AoE Attack',sp:3.33,cc:0.08,cm:1.5,sc:0.22,isAoE:true,d:{electricity:160}},
+    {n:'Alt Fire',sp:3.33,cc:0.08,cm:1.5,sc:0.1,d:{impact:40}}]
+  },
+  {id:'/W/HikouPrime',n:'Hikou Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:26,rl:0.5,ms:1,a:[
+    {n:'Normal Attack',sp:5.83,cc:0.06,cm:1.8,sc:0.28,tr:'Auto',d:{impact:3.6,puncture:30.6,slash:1.8}},
+    {n:'Alt Fire',sp:5.83,cc:0.06,cm:1.8,sc:0.1,tr:'Auto',d:{impact:40}}]
+  },
+  {id:'/W/SpiraPrime',n:'Spira Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:12,rl:0.75,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.3,cm:3,sc:0.14,tr:'Auto',d:{impact:6,puncture:48,slash:6}},
+    {n:'Alt Fire',sp:3.33,cc:0.3,cm:3,sc:0.1,tr:'Auto',d:{impact:40}}]
+  },
+  {id:'/W/Spira',n:'Spira',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:10,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:2.5,cc:0.3,cm:2,sc:0.08,tr:'Auto',d:{impact:8.2,puncture:49.2,slash:24.6}},
+    {n:'Alt Fire',sp:2.5,cc:0.3,cm:2,sc:0.1,tr:'Auto',d:{impact:40}}]
+  },
+  {id:'/W/Fusilai',n:'Fusilai',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:6,rl:0.8,ms:1,a:[
+    {n:'Normal Attack',sp:2.83,cc:0.23,cm:1.7,sc:0.29,tr:'Auto',d:{puncture:30.8,slash:46.2}},
+    {n:'Alt Fire',sp:2.83,cc:0.23,cm:1.7,sc:0.1233,tr:'Semi',ms:3,d:{puncture:30.8,slash:46.2}}]
+  },
+  {id:'/W/StrunWraith',n:'Strun Wraith',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:10,rl:5,ms:10,a:[
+    {n:'Normal Attack',sp:2.5,cc:0.18,cm:2.2,sc:0.12,tr:'Semi',d:{impact:26,puncture:6,slash:8}},
+    {n:'Alt Fire',sp:2.5,cc:0.18,cm:2.2,sc:0.44,tr:'Semi',ms:1,d:{impact:100}},
+    {n:'AoE Attack',sp:2.5,cc:0.18,cm:2.2,sc:0.44,tr:'Semi',ms:1,isAoE:true,d:{puncture:40,slash:90,blast:70}}]
+  },
+  {id:'/W/Strun',n:'Strun',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:6,rl:3.75,ms:12,a:[
+    {n:'Normal Attack',sp:2.5,cc:0.075,cm:1.5,sc:0.05,tr:'Semi',d:{impact:13.75,puncture:3.75,slash:7.5}},
+    {n:'Alt Fire',sp:2.5,cc:0.075,cm:1.5,sc:0.4,tr:'Semi',ms:1,d:{impact:100}},
+    {n:'AoE Attack',sp:2.5,cc:0.075,cm:1.5,sc:0.4,tr:'Semi',ms:1,isAoE:true,d:{puncture:30,slash:80,blast:60}}]
+  },
+  {id:'/W/Hek',n:'Hek',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:4,rl:2,ms:7,a:[
+    {n:'Normal Attack',sp:2.17,cc:0.1,cm:2,sc:0.1071,tr:'Semi',d:{impact:11.25,puncture:48.75,slash:15}}]
+  },
+  {id:'/W/Boar',n:'Boar',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Auto',mag:20,rl:2.7,ms:8,a:[
+    {n:'Normal Attack',sp:4.17,cc:0.1,cm:1.5,sc:0.075,tr:'Auto',d:{impact:12.1,puncture:3.3,slash:6.6}},
+    {n:'Alt Fire',sp:4.17,cc:0.1,cm:1.5,sc:0.2,tr:'Held',ms:1,d:{heat:20}}]
+  },
+  {id:'/W/Sobek',n:'Sobek',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Auto',mag:20,rl:2.7,ms:5,a:[
+    {n:'Normal Attack',sp:2.5,cc:0.11,cm:2,sc:0.162,tr:'Auto',d:{impact:52.5,puncture:8.75,slash:8.75}}]
+  },
+  {id:'/W/SnipetronVandal',n:'Snipetron Vandal',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Semi',mag:6,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:2,cc:0.28,cm:2,sc:0.16,tr:'Semi',d:{impact:10,puncture:180,slash:10}}]
+  },
+  {id:'/W/BratonVandal',n:'Braton Vandal',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:50,rl:1.75,ms:1,a:[
+    {n:'Normal Attack',sp:7.5,cc:0.16,cm:2,sc:0.16,tr:'Auto',d:{impact:12.25,puncture:1.75,slash:21}},
+    {n:'Alt Fire',sp:7.5,cc:0.16,cm:2,sc:0.22,tr:'Auto',d:{impact:26,puncture:2.6,slash:36.4}}]
+  },
+  {id:'/W/Vectis',n:'Vectis',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Semi',mag:1,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.25,cm:2,sc:0.3,tr:'Semi',d:{impact:90,puncture:78.75,slash:56.25}},
+    {n:'Alt Fire',sp:1.5,cc:0.25,cm:2,sc:0.3,tr:'Semi',d:{cold:5}},
+    {n:'AoE Attack',sp:1.5,cc:0.25,cm:2,sc:0.3,tr:'Semi',isAoE:true,d:{cold:5}}]
+  },
+  {id:'/W/Soma',n:'Soma',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:100,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:15,cc:0.3,cm:3,sc:0.07,tr:'Auto',d:{impact:1.2,puncture:4.8,slash:6}},
+    {n:'Alt Fire',sp:15,cc:0.3,cm:3,sc:0.025,tr:'Auto',ms:8,d:{impact:0.48,puncture:2.24,slash:5.28}}]
+  },
+  {id:'/W/MK1Braton',n:'MK1-Braton',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:60,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:7.5,cc:0.08,cm:1.5,sc:0.05,tr:'Auto',d:{impact:4.5,puncture:4.5,slash:9}},
+    {n:'Alt Fire',sp:7.5,cc:0.08,cm:1.5,sc:0.1,tr:'Auto',d:{impact:20,puncture:2,slash:28}}]
+  },
+  {id:'/W/Snipetron',n:'Snipetron',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Semi',mag:4,rl:3.5,ms:1,a:[
+    {n:'Normal Attack',sp:2,cc:0.3,cm:1.5,sc:0.12,tr:'Semi',d:{impact:18,puncture:144,slash:18}}]
+  },
+  {id:'/W/Latron',n:'Latron',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:15,rl:2.4,ms:1,a:[
+    {n:'Normal Attack',sp:4.17,cc:0.12,cm:2,sc:0.12,tr:'Semi',d:{impact:8.25,puncture:38.5,slash:8.25}},
+    {n:'Alt Fire',sp:4.17,cc:0.12,cm:2,sc:0.24,tr:'Semi',d:{impact:50}},
+    {n:'AoE Attack',sp:4.17,cc:0.12,cm:2,sc:0.24,tr:'Semi',isAoE:true,d:{puncture:40,heat:40}}]
+  },
+  {id:'/W/Braton',n:'Braton',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:45,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:8.75,cc:0.12,cm:1.6,sc:0.06,tr:'Auto',d:{impact:7.92,puncture:7.92,slash:8.16}},
+    {n:'Alt Fire',sp:8.75,cc:0.12,cm:1.6,sc:0.12,tr:'Auto',d:{impact:20,puncture:2,slash:28}}]
+  },
+  {id:'/W/Gorgon',n:'Gorgon',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:90,rl:4.2,ms:1,a:[
+    {n:'Normal Attack',sp:12.5,cc:0.17,cm:1.5,sc:0.09,tr:'Auto',d:{impact:18.75,puncture:3.75,slash:2.5}},
+    {n:'Alt Fire',sp:12.5,cc:0.17,cm:1.5,sc:0.19,tr:'Auto',d:{impact:20,puncture:60,slash:20}}]
+  },
+  {id:'/W/Burston',n:'Burston',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Burst',mag:45,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:7.83,cc:0.06,cm:1.6,sc:0.18,tr:'Burst',d:{impact:10,puncture:10,slash:10}},
+    {n:'Alt Fire',sp:7.83,cc:0.06,cm:1.6,sc:0.3,tr:'Auto',d:{heat:3}}]
+  },
+  {id:'/W/Boltor',n:'Boltor',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:60,rl:2.6,ms:1,a:[
+    {n:'Normal Attack',sp:8.75,cc:0.1,cm:1.8,sc:0.14,tr:'Auto',d:{impact:2.5,puncture:20,slash:2.5}},
+    {n:'Alt Fire',sp:8.75,cc:0.1,cm:1.8,sc:0.0933,tr:'Auto',ms:3,d:{impact:0.4,puncture:1.2,slash:2.4}}]
+  },
+  {id:'/W/Kompressa',n:'Kompressa',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:12,rl:1.8,ms:4,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.06,cm:1.8,sc:0.3,tr:'Auto',d:{viral:2}}]
+  },
+  {id:'/W/Epitaph',n:'Epitaph',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.02,cm:1.2,sc:0.5,tr:'Charge',d:{impact:40,puncture:30,slash:30}},
+    {n:'Charged Shot',sp:1.5,cc:0.02,cm:1.2,sc:0.04,tr:'Charge',d:{impact:120,puncture:45,slash:135}},
+    {n:'AoE Attack',sp:1.5,cc:0.02,cm:1.2,sc:0.5,tr:'Charge',isAoE:true,d:{blast:20}}]
+  },
+  {id:'/W/Knell',n:'Knell',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:1,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:4,cc:0.2,cm:1.5,sc:0.05,tr:'Auto',d:{impact:63,puncture:69,slash:18}}]
+  },
+  {id:'/W/Velox',n:'Velox',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:62,rl:2.6,ms:1,a:[
+    {n:'Normal Attack',sp:15,cc:0.14,cm:1.8,sc:0.22,tr:'Auto',d:{impact:4.32,puncture:8.16,slash:11.52}}]
+  },
+  {id:'/W/Athodai',n:'Athodai',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:24,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.32,cm:2,sc:0.08,tr:'Auto',d:{puncture:22,heat:48}},
+    {n:'Alt Fire',sp:5,cc:0.32,cm:2,sc:0.24,tr:'Auto',d:{heat:88}}]
+  },
+  {id:'/W/Zakti',n:'Zakti',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:3,rl:0.8,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.02,cm:1.5,sc:0.2,tr:'Semi',d:{impact:12,puncture:18}}]
+  },
+  {id:'/W/Pandero',n:'Pandero',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:8,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:3,cc:0.3,cm:2.8,sc:0.1,tr:'Semi',d:{impact:18,puncture:18,slash:36}},
+    {n:'Alt Fire',sp:3,cc:0.3,cm:2.8,sc:0.1,tr:'Burst',d:{impact:18,puncture:18,slash:36}}]
+  },
+  {id:'/W/Akjagara',n:'Akjagara',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Burst',mag:36,rl:2.25,ms:1,a:[
+    {n:'Normal Attack',sp:10,cc:0.06,cm:2,sc:0.28,tr:'Burst',d:{impact:5.4,puncture:5.4,slash:25.2}}]
+  },
+  {id:'/W/Akstiletto',n:'Akstiletto',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:28,rl:1.1,ms:1,a:[
+    {n:'Normal Attack',sp:10,cc:0.18,cm:1.8,sc:0.18,tr:'Auto',d:{impact:16.8,puncture:2.8,slash:8.4}},
+    {n:'Alt Fire',sp:10,cc:0.18,cm:1.8,sc:0.1,tr:'Auto',d:{impact:40}}]
+  },
+  {id:'/W/Azima',n:'Azima',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:75,rl:1.4,ms:1,a:[
+    {n:'Normal Attack',sp:10,cc:0.16,cm:2,sc:0.16,tr:'Auto',d:{impact:2,puncture:5,slash:13}},
+    {n:'Alt Fire',sp:10,cc:0.16,cm:2,sc:0.1,tr:'Semi',d:{blast:75}}]
+  },
+  {id:'/W/Aksomati',n:'Aksomati',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:70,rl:1.4,ms:1,a:[
+    {n:'Normal Attack',sp:12.5,cc:0.24,cm:3,sc:0.08,tr:'Auto',d:{impact:1.8,puncture:7.2,slash:9}}]
+  },
+  {id:'/W/Pyrana',n:'Pyrana',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Auto',mag:10,rl:2,ms:12,a:[
+    {n:'Normal Attack',sp:4.17,cc:0.2,cm:2,sc:0.025,tr:'Auto',d:{impact:2.2,puncture:2.2,slash:17.6}},
+    {n:'Alt Fire',sp:4.17,cc:0.2,cm:2,sc:0.1,tr:'Auto',ms:1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/Akarius',n:'Akarius',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Burst',mag:10,rl:3.4,ms:1,a:[
+    {n:'Normal Attack',sp:4.25,cc:0.06,cm:1.8,sc:0.28,tr:'Burst',d:{impact:68}},
+    {n:'AoE Attack',sp:4.25,cc:0.06,cm:1.8,sc:0.28,tr:'Burst',isAoE:true,d:{blast:419}}]
+  },
+  {id:'/W/Hystrix',n:'Hystrix',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:16,rl:1.7,ms:1,a:[
+    {n:'Normal Attack',sp:7,cc:0.24,cm:2.2,sc:0.1,tr:'Auto',d:{impact:2.16,puncture:30.96,slash:2.88}},
+    {n:'Alt Fire',sp:7,cc:0.24,cm:2.2,sc:0.1,tr:'Auto',d:{impact:2.4,puncture:34.4,slash:3.2}},
+    {n:'Alt Fire 2',sp:7,cc:0.24,cm:2.2,sc:0.1,tr:'Auto',d:{impact:2.4,puncture:34.4,slash:3.2}},
+    {n:'Alt Fire 3',sp:7,cc:0.24,cm:2.2,sc:0.1,tr:'Auto',d:{impact:2.16,puncture:30.96,slash:2.88}}]
+  },
+  {id:'/W/ZylokPrime',n:'Zylok Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:12,rl:1.2,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.12,cm:2.4,sc:0.36,tr:'Semi',d:{impact:63,puncture:21,slash:126}},
+    {n:'Alt Fire',sp:1.5,cc:0.12,cm:2.4,sc:0.4,tr:'Charge',d:{impact:200,puncture:300}}]
+  },
+  {id:'/W/ZaktiPrime',n:'Zakti Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:8,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.08,cm:1.8,sc:0.42,tr:'Semi',d:{impact:12,puncture:18}}]
+  },
+  {id:'/W/VeloxPrime',n:'Velox Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:70,rl:2.6,ms:1,a:[
+    {n:'Normal Attack',sp:17,cc:0.14,cm:2,sc:0.32,tr:'Auto',d:{impact:6.48,puncture:7.56,slash:12.96}},
+    {n:'Alt Fire',sp:17,cc:0.14,cm:2,sc:0.1,tr:'Auto',d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/AkvastoPrime',n:'Akvasto Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:12,rl:1.4,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.22,cm:2.4,sc:0.22,tr:'Semi',d:{impact:16.5,puncture:16.5,slash:77}},
+    {n:'Alt Fire',sp:3.33,cc:0.22,cm:2.4,sc:0.1,tr:'Semi',d:{impact:40}}]
+  },
+  {id:'/W/PyranaPrime',n:'Pyrana Prime',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Auto',mag:12,rl:1.6,ms:10,a:[
+    {n:'Normal Attack',sp:4,cc:0.24,cm:2.2,sc:0.036,tr:'Auto',d:{impact:1.92,puncture:1.92,slash:20.16}}]
+  },
+  {id:'/W/PanderoPrime',n:'Pandero Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:8,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:3,cc:0.3,cm:2.8,sc:0.24,tr:'Semi',d:{impact:26,puncture:26,slash:52}},
+    {n:'Alt Fire',sp:3,cc:0.3,cm:2.8,sc:0.24,tr:'Burst',d:{impact:26,puncture:26,slash:52}}]
+  },
+  {id:'/W/MagnusPrime',n:'Magnus Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:8,rl:1.6,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.28,cm:2.8,sc:0.28,tr:'Semi',d:{impact:44.1,puncture:26.95,slash:26.95}}]
+  },
+  {id:'/W/KnellPrime',n:'Knell Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:1,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.4,cm:2,sc:0.1,tr:'Auto',d:{impact:75.6,puncture:82.8,slash:21.6}}]
+  },
+  {id:'/W/HystrixPrime',n:'Hystrix Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:16,rl:1.6,ms:1,a:[
+    {n:'Normal Attack',sp:7,cc:0.28,cm:2.2,sc:0.2,tr:'Auto',d:{impact:2.76,puncture:39.56,slash:3.68}},
+    {n:'Alt Fire',sp:7,cc:0.28,cm:2.2,sc:0.2,tr:'Auto',d:{impact:2.76,puncture:39.56,slash:3.68}},
+    {n:'Alt Fire 2',sp:7,cc:0.28,cm:2.2,sc:0.2,tr:'Auto',d:{impact:2.76,puncture:39.56,slash:3.68}},
+    {n:'Alt Fire 3',sp:7,cc:0.28,cm:2.2,sc:0.2,tr:'Auto',d:{impact:2.76,puncture:39.56,slash:3.68}}]
+  },
+  {id:'/W/BallisticaPrime',n:'Ballistica Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Charge',mag:8,rl:1.2,ms:4,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.2,cm:2,sc:0.15,tr:'Charge',d:{impact:2,puncture:22,slash:16}},
+    {n:'Charged Shot',sp:3.33,cc:0.2,cm:2,sc:0.15,tr:'Charge',d:{impact:3.8,puncture:41.8,slash:30.4}},
+    {n:'Alt Fire',sp:3.33,cc:0.2,cm:2,sc:0.1,tr:'Charge',ms:1,d:{impact:3.33,puncture:3.33,slash:3.33}},
+    {n:'Charged Shot 2',sp:3.33,cc:0.2,cm:2,sc:0.3,tr:'Charge',ms:1,d:{slash:830}}]
+  },
+  {id:'/W/AthodaiPrime',n:'Athodai Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:24,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.4,cm:2,sc:0.1,tr:'Auto',d:{puncture:24,heat:56}},
+    {n:'Alt Fire',sp:5,cc:0.4,cm:2,sc:0.35,tr:'Auto',d:{heat:100}}]
+  },
+  {id:'/W/AkstilettoPrime',n:'Akstiletto Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:40,rl:1.1,ms:1,a:[
+    {n:'Normal Attack',sp:7.08,cc:0.15,cm:2,sc:0.3,tr:'Auto',d:{impact:21.6,puncture:3.6,slash:10.8}},
+    {n:'Alt Fire',sp:7.08,cc:0.15,cm:2,sc:0.1,tr:'Auto',d:{impact:40}}]
+  },
+  {id:'/W/AksomatiPrime',n:'Aksomati Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:80,rl:1.4,ms:1,a:[
+    {n:'Normal Attack',sp:13.33,cc:0.24,cm:3,sc:0.18,tr:'Auto',d:{impact:2,puncture:8,slash:10}}]
+  },
+  {id:'/W/AkjagaraPrime',n:'Akjagara Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Burst',mag:40,rl:1.4,ms:1,a:[
+    {n:'Normal Attack',sp:10,cc:0.18,cm:2.2,sc:0.32,tr:'Burst',d:{impact:3.8,puncture:3.8,slash:30.4}}]
+  },
+  {id:'/W/AkboltoPrime',n:'Akbolto Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:40,rl:1.3,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.36,cm:2.8,sc:0.14,tr:'Semi',d:{impact:4.4,puncture:37.84,slash:1.76}}]
+  },
+  {id:'/W/AfurisPrime',n:'Afuris Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:80,rl:1.2,ms:1,a:[
+    {n:'Normal Attack',sp:12.5,cc:0.16,cm:2,sc:0.3,tr:'Auto',d:{impact:3.9,puncture:18.2,slash:3.9}}]
+  },
+  {id:'/W/Magnus',n:'Magnus',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:8,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:4.33,cc:0.22,cm:2,sc:0.22,tr:'Semi',d:{impact:44.1,puncture:26.95,slash:26.95}},
+    {n:'Alt Fire',sp:4.33,cc:0.22,cm:2,sc:0.1,tr:'Semi',d:{impact:40}}]
+  },
+  {id:'/W/Akzani',n:'Akzani',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:100,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:20,cc:0.14,cm:2,sc:0.14,tr:'Auto',d:{impact:1.8,puncture:8.4,slash:1.8}}]
+  },
+  {id:'/W/Aksondol',n:'Aksondol',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:8,rl:2.6,ms:1,a:[
+    {n:'Normal Attack',sp:4,cc:0.24,cm:2.6,sc:0.22,tr:'Semi',d:{puncture:70,cold:70}}]
+  },
+  {id:'/W/DexFuris',n:'Dex Furis',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:100,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:20,cc:0.14,cm:2,sc:0.28,tr:'Auto',d:{impact:2.4,puncture:11.2,slash:2.4}}]
+  },
+  {id:'/W/Zylok',n:'Zylok',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:8,rl:1.2,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.08,cm:2,sc:0.26,tr:'Semi',d:{impact:44.8,puncture:16.8,slash:78.4}},
+    {n:'Alt Fire',sp:1.5,cc:0.08,cm:2,sc:0.4,tr:'Charge',d:{impact:160,puncture:240}}]
+  },
+  {id:'/W/Ballistica',n:'Ballistica',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Charge',mag:16,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.025,cm:1.5,sc:0.025,tr:'Charge',d:{impact:6.25,puncture:12.5,slash:6.25}},
+    {n:'Charged Shot',sp:3.33,cc:0.025,cm:1.5,sc:0.1,tr:'Charge',d:{impact:10,puncture:80,slash:10}},
+    {n:'Alt Fire',sp:3.33,cc:0.025,cm:1.5,sc:0.025,tr:'Burst',d:{impact:6.25,puncture:12.5,slash:6.25}},
+    {n:'Alt Fire 2',sp:3.33,cc:0.025,cm:1.5,sc:0.1,tr:'Charge',d:{impact:3.33,puncture:3.33,slash:3.33}},
+    {n:'Charged Shot 2',sp:3.33,cc:0.025,cm:1.5,sc:0.2,tr:'Charge',d:{slash:640}}]
+  },
+  {id:'/W/EuphonaPrime',n:'Euphona Prime',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Semi',mag:5,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.3,cm:2.5,sc:0.02,tr:'Semi',d:{impact:292.5,puncture:16.25,slash:16.25}},
+    {n:'Alt Fire',sp:1.5,cc:0.3,cm:2.5,sc:0.09,tr:'Semi',ms:10,d:{impact:4.4,puncture:17.6,slash:66}}]
+  },
+  {id:'/W/Riot848',n:'Riot-848',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:16,rl:1.24,ms:1,a:[
+    {n:'Normal Attack',sp:8,cc:0.26,cm:2.2,sc:0.26,tr:'Auto',d:{puncture:12}},
+    {n:'AoE Attack',sp:8,cc:0.26,cm:2.2,sc:0.26,tr:'Auto',isAoE:true,d:{blast:48}}]
+  },
+  {id:'/W/Vasto',n:'Vasto',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:6,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:2.5,cc:0.2,cm:1.8,sc:0.08,tr:'Semi',d:{impact:22.5,puncture:22.5,slash:45}},
+    {n:'Alt Fire',sp:2.5,cc:0.2,cm:1.8,sc:0.0267,tr:'Burst',ms:6,d:{impact:7.5,puncture:7.5,slash:15}}]
+  },
+  {id:'/W/Lato',n:'Lato',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:15,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:4.5,cc:0.1,cm:1.8,sc:0.06,tr:'Semi',d:{impact:10,puncture:10,slash:20}},
+    {n:'Alt Fire',sp:4.5,cc:0.1,cm:1.8,sc:0.06,tr:'Semi',ms:2,d:{impact:16,puncture:16,slash:32}}]
+  },
+  {id:'/W/LatoVandal',n:'Lato Vandal',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:15,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.26,cm:2.4,sc:0.1,tr:'Semi',d:{impact:6.9,puncture:11.5,slash:27.6}},
+    {n:'Alt Fire',sp:5,cc:0.26,cm:2.4,sc:0.1,tr:'Semi',ms:2,d:{impact:19,puncture:19,slash:38}}]
+  },
+  {id:'/W/LatoPrime',n:'Lato Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:20,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.3,cm:2.6,sc:0.2,tr:'Semi',d:{impact:6,puncture:12,slash:42}},
+    {n:'Alt Fire',sp:5,cc:0.3,cm:2.6,sc:0.15,tr:'Semi',ms:2,d:{impact:19.5,puncture:19.5,slash:39}}]
+  },
+  {id:'/W/Lex',n:'Lex',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:6,rl:2.35,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.2,cm:2,sc:0.1,tr:'Semi',d:{impact:13,puncture:104,slash:13}},
+    {n:'Alt Fire',sp:1.08,cc:0.2,cm:2,sc:0.4,tr:'Semi',d:{impact:300,radiation:700}}]
+  },
+  {id:'/W/Bronco',n:'Bronco',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Semi',mag:2,rl:1.05,ms:7,a:[
+    {n:'Normal Attack',sp:4,cc:0.06,cm:2,sc:0.0943,tr:'Semi',d:{impact:33.6,puncture:4.2,slash:4.2}},
+    {n:'Alt Fire',sp:4,cc:0.06,cm:2,sc:0.1886,tr:'Semi',d:{impact:13.2,puncture:2.2,slash:6.6}}]
+  },
+  {id:'/W/Bolto',n:'Bolto',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:15,rl:1.3,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.16,cm:2.4,sc:0.022,tr:'Semi',d:{impact:6.4,puncture:57.6}}]
+  },
+  {id:'/W/Sicarus',n:'Sicarus',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Burst',mag:15,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:7.39,cc:0.16,cm:2,sc:0.06,tr:'Burst',d:{impact:21,puncture:4.5,slash:4.5}},
+    {n:'Alt Fire',sp:7.39,cc:0.16,cm:2,sc:0.2,tr:'Burst',d:{impact:28,puncture:6,slash:6}}]
+  },
+  {id:'/W/BroncoPrime',n:'Bronco Prime',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Semi',mag:4,rl:2,ms:7,a:[
+    {n:'Normal Attack',sp:4.17,cc:0.06,cm:2,sc:0.1286,tr:'Semi',d:{impact:40,puncture:5,slash:5}},
+    {n:'Alt Fire',sp:4.17,cc:0.06,cm:2,sc:0.2571,tr:'Semi',d:{impact:27.2,puncture:3.4,slash:3.4}}]
+  },
+  {id:'/W/Spinnerex',n:'Spinnerex',c:'Melee',t:'Whip',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.36,cc:0.16,cm:2.4,sc:0.4,d:{toxin:168}}]
+  },
+  {id:'/W/Gunsen',n:'Gunsen',c:'Melee',t:'Warfan',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.16,cm:2,sc:0.28,d:{impact:12.8,puncture:19.2,slash:128}}]
+  },
+  {id:'/W/Vericres',n:'Vericres',c:'Melee',t:'Warfan',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.22,cm:2,sc:0.2,d:{impact:21.6,puncture:28.8,slash:129.6}}]
+  },
+  {id:'/W/Quassus',n:'Quassus',c:'Melee',t:'Warfan',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.3,cm:2,sc:0.12,d:{impact:27.6,puncture:46,slash:156.4}},
+    {n:'Alt Fire',sp:0.83,cc:0.3,cm:2,sc:0.02,ms:6,d:{puncture:30.4,slash:45.6}}]
+  },
+  {id:'/W/QuassusPrime',n:'Quassus Prime',c:'Melee',t:'Warfan',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.35,cm:2.5,sc:0.18,d:{impact:26,puncture:52,slash:182}},
+    {n:'Alt Fire',sp:0.83,cc:0.35,cm:2.5,sc:0.0133,ms:9,d:{puncture:30.4,slash:45.6}}]
+  },
+  {id:'/W/GunsenPrime',n:'Gunsen Prime',c:'Melee',t:'Warfan',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.2,cm:2,sc:0.34,d:{impact:9,puncture:13.5,slash:202.5}}]
+  },
+  {id:'/W/Kronen',n:'Kronen',c:'Melee',t:'Tonfa',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.1,cm:1.5,sc:0.2,d:{impact:13,puncture:13,slash:104}}]
+  },
+  {id:'/W/Boltace',n:'Boltace',c:'Melee',t:'Tonfa',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.06,cm:1.5,sc:0.28,d:{impact:17.6,puncture:140.8,slash:17.6}}]
+  },
+  {id:'/W/ArgoVel',n:'Argo & Vel',c:'Melee',t:'Sword and Shield',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.8,cc:0.32,cm:2.4,sc:0.24,d:{impact:60,slash:240}},
+    {n:'Alt Fire',sp:0.8,cc:0.32,cm:2.4,sc:0.24,d:{impact:40,slash:160}},
+    {n:'AoE Attack',sp:0.8,cc:0.32,cm:2.4,sc:0.24,isAoE:true,d:{impact:20,slash:80}}]
+  },
+  {id:'/W/SigmaOctantis',n:'Sigma & Octantis',c:'Melee',t:'Sword and Shield',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.28,cm:2.2,sc:0.16,d:{impact:38.28,puncture:27.84,slash:107.88}},
+    {n:'Alt Fire',sp:1.08,cc:0.28,cm:2.2,sc:0.16,d:{impact:25.52,puncture:18.56,slash:71.92}},
+    {n:'AoE Attack',sp:1.08,cc:0.28,cm:2.2,sc:0.16,isAoE:true,d:{blast:50}}]
+  },
+  {id:'/W/CobraCranePrime',n:'Cobra & Crane Prime',c:'Melee',t:'Sword and Shield',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.18,cm:2,sc:0.38,d:{impact:210,puncture:90}},
+    {n:'Alt Fire',sp:1,cc:0.18,cm:2,sc:0.5,d:{impact:20}},
+    {n:'AoE Attack',sp:1,cc:0.18,cm:2,sc:0,isAoE:true,d:{impact:10}}]
+  },
+  {id:'/W/CobraCrane',n:'Cobra & Crane',c:'Melee',t:'Sword and Shield',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.15,cm:1.5,sc:0.36,d:{impact:207.2,puncture:88.8}},
+    {n:'Alt Fire',sp:0.92,cc:0.15,cm:1.5,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/TakLug',n:'Tak & Lug',c:'Melee',t:'Sword and Shield',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.21,cm:1.9,sc:0.31,d:{impact:39.4,slash:157.6}}]
+  },
+  {id:'/W/SilvaAegis',n:'Silva & Aegis',c:'Melee',t:'Sword and Shield',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.05,cm:1.5,sc:0.2,d:{heat:98}}]
+  },
+  {id:'/W/Skiajati',n:'Skiajati',c:'Melee',t:'Nikana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.19,cm:2.1,sc:0.3,d:{impact:26.25,puncture:12.25,slash:136.5}}]
+  },
+  {id:'/W/Destreza',n:'Destreza',c:'Melee',t:'Rapier',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.28,cm:2,sc:0.14,d:{impact:3.95,puncture:134.3,slash:19.75}}]
+  },
+  {id:'/W/Tatsu',n:'Tatsu',c:'Melee',t:'Katana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.16,cm:2,sc:0.28,d:{impact:20,puncture:54,slash:68,radiation:72}}]
+  },
+  {id:'/W/Pennant',n:'Pennant',c:'Melee',t:'Katana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.32,cm:2.4,sc:0.1,d:{impact:20,puncture:140,slash:40}}]
+  },
+  {id:'/W/Dorrclave',n:'Dorrclave',c:'Melee',t:'Blade and Whip',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.26,cm:2.2,sc:0.24,d:{slash:222}}]
+  },
+  {id:'/W/Masseter',n:'Masseter',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.24,cm:2,sc:0.28,d:{impact:134.96,slash:106.04}}]
+  },
+  {id:'/W/Endura',n:'Endura',c:'Melee',t:'Rapier',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.1,cm:2,sc:0.36,d:{impact:10,puncture:140,slash:50}}]
+  },
+  {id:'/W/Okina',n:'Okina',c:'Melee',t:'Dual Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.16,cm:2,sc:0.2,d:{impact:7,puncture:63,slash:70}}]
+  },
+  {id:'/W/BrokenWar',n:'Broken War',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.35,cm:2.2,sc:0.2,d:{impact:18.7,puncture:18.7,slash:149.6}}]
+  },
+  {id:'/W/War',n:'War',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.26,cm:2.6,sc:0.26,d:{impact:120,puncture:60,slash:70}}]
+  },
+  {id:'/W/Lacera',n:'Lacera',c:'Melee',t:'Blade and Whip',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.05,cm:2,sc:0.45,d:{impact:12,puncture:38,slash:66,electricity:100}}]
+  },
+  {id:'/W/CetiLacera',n:'Ceti Lacera',c:'Melee',t:'Blade and Whip',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.2,cm:2,sc:0.4,d:{impact:12,puncture:38,slash:66,electricity:100}}]
+  },
+  {id:'/W/DualKeres',n:'Dual Keres',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.25,cc:0.28,cm:2.6,sc:0.14,d:{impact:13.8,puncture:34.5,slash:66.7}}]
+  },
+  {id:'/W/WarPrime',n:'War Prime',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.26,cm:3.2,sc:0.32,d:{impact:194.4,puncture:32.4,slash:43.2}}]
+  },
+  {id:'/W/TatsuPrime',n:'Tatsu Prime',c:'Melee',t:'Katana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.22,cm:2.4,sc:0.3,d:{impact:20,puncture:54,slash:76,radiation:80}}]
+  },
+  {id:'/W/PangolinPrime',n:'Pangolin Prime',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.26,cm:2.2,sc:0.3,d:{impact:12.4,puncture:37.2,slash:198.4}}]
+  },
+  {id:'/W/NamiSkylaPrime',n:'Nami Skyla Prime',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.33,cc:0.22,cm:2,sc:0.34,d:{impact:18,puncture:36,slash:126}}]
+  },
+  {id:'/W/MasseterPrime',n:'Masseter Prime',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.26,cm:2.2,sc:0.36,d:{impact:145.6,slash:114.4}}]
+  },
+  {id:'/W/KarystPrime',n:'Karyst Prime',c:'Melee',t:'Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.67,cc:0.24,cm:2.2,sc:0.3,d:{impact:50,puncture:96,slash:102,toxin:96}}]
+  },
+  {id:'/W/GramPrime',n:'Gram Prime',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.8,cc:0.32,cm:2.6,sc:0.32,d:{impact:60,puncture:15,slash:225}}]
+  },
+  {id:'/W/GalatinePrime',n:'Galatine Prime',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.26,cm:2,sc:0.26,d:{impact:7,puncture:7,slash:266}}]
+  },
+  {id:'/W/DualKeresPrime',n:'Dual Keres Prime',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.25,cc:0.32,cm:2.6,sc:0.24,d:{impact:21.6,puncture:54,slash:104.4}}]
+  },
+  {id:'/W/PlasmaSword',n:'Plasma Sword',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.67,cc:0.18,cm:2,sc:0.18,d:{impact:34,puncture:12,slash:88,electricity:66}}]
+  },
+  {id:'/W/PangolinSword',n:'Pangolin Sword',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.08,cm:1.5,sc:0.22,d:{impact:7.5,puncture:22.5,slash:120}}]
+  },
+  {id:'/W/DestrezaPrime',n:'Destreza Prime',c:'Melee',t:'Rapier',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.32,cm:3,sc:0.2,d:{impact:20.4,puncture:119,slash:30.6}}]
+  },
+  {id:'/W/Vitrica',n:'Vitrica',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.23,cm:2.3,sc:0.33,d:{impact:99.9,puncture:99.9,slash:133.2}}]
+  },
+  {id:'/W/Karyst',n:'Karyst',c:'Melee',t:'Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.75,cc:0.1,cm:2,sc:0.26,d:{impact:30,puncture:84,slash:72,toxin:87}}]
+  },
+  {id:'/W/DragonNikana',n:'Dragon Nikana',c:'Melee',t:'Nikana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.22,cm:2,sc:0.22,d:{impact:9.4,puncture:18.8,slash:159.8}}]
+  },
+  {id:'/W/Nikana',n:'Nikana',c:'Melee',t:'Nikana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.16,cm:2,sc:0.16,d:{impact:7.1,puncture:14.2,slash:120.7}}]
+  },
+  {id:'/W/DexNikana',n:'Dex Nikana',c:'Melee',t:'Nikana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.24,cm:2.6,sc:0.18,d:{impact:16.8,puncture:25.2,slash:126}}]
+  },
+  {id:'/W/JawSword',n:'Jaw Sword',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.08,cm:1.5,sc:0.16,d:{impact:6,puncture:24,slash:90}}]
+  },
+  {id:'/W/HeatSword',n:'Heat Sword',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.05,cm:1.5,sc:0.2,d:{impact:14.7,puncture:14.7,slash:117.6}}]
+  },
+  {id:'/W/Galatine',n:'Galatine',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.1,cm:2,sc:0.2,d:{impact:4.55,puncture:4.55,slash:172.9}}]
+  },
+  {id:'/W/DexDakra',n:'Dex Dakra',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.88,cc:0.16,cm:2,sc:0.24,d:{impact:14.2,puncture:14.2,slash:113.6}}]
+  },
+  {id:'/W/Azothane',n:'Azothane',c:'Melee',t:'Katana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.34,cm:3,sc:0.22,d:{impact:51,puncture:34,slash:85}}]
+  },
+  {id:'/W/Syam',n:'Syam',c:'Melee',t:'Nikana',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.22,cm:2,sc:0.34,d:{impact:54,puncture:108,slash:108}},
+    {n:'Alt Fire',sp:1,cc:0.22,cm:2,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/DarkSplitSword',n:'Dark Split-Sword',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0,cm:2,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/DarkSword',n:'Dark Sword',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.05,cm:1.5,sc:0.4,d:{puncture:120,slash:60,radiation:80}}]
+  },
+  {id:'/W/NamiSolo',n:'Nami Solo',c:'Melee',t:'Machete',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.15,cm:2,sc:0.25,d:{impact:25.8,puncture:25.8,slash:120.4}}]
+  },
+  {id:'/W/NamiSkyla',n:'Nami Skyla',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.1,cm:1.5,sc:0.15,d:{impact:18.75,puncture:18.75,slash:87.5}}]
+  },
+  {id:'/W/TenetExec',n:'Tenet Exec',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.38,cm:2.4,sc:0.22,d:{impact:102.6,slash:87.4}}]
+  },
+  {id:'/W/Zenistar',n:'Zenistar',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.1,cm:2,sc:0.3,d:{impact:80,slash:68,heat:150}}]
+  },
+  {id:'/W/Bo',n:'Bo',c:'Melee',t:'Staff',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.125,cm:2,sc:0.2,d:{impact:126,puncture:14}}]
+  },
+  {id:'/W/Cadus',n:'Cadus',c:'Melee',t:'Staff',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.15,cm:2,sc:0.25,d:{impact:70,electricity:60}}]
+  },
+  {id:'/W/Amphis',n:'Amphis',c:'Melee',t:'Staff',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.25,cc:0.13,cm:1.7,sc:0.21,d:{impact:91,puncture:19.5,slash:19.5}},
+    {n:'Alt Fire',sp:1.25,cc:0.13,cm:1.7,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/TipedoPrime',n:'Tipedo Prime',c:'Melee',t:'Staff',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.24,cm:2.4,sc:0.24,d:{impact:17,puncture:17,slash:136}}]
+  },
+  {id:'/W/BoPrime',n:'Bo Prime',c:'Melee',t:'Staff',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.24,cm:2.6,sc:0.32,d:{impact:158.4,puncture:17.6}}]
+  },
+  {id:'/W/Tipedo',n:'Tipedo',c:'Melee',t:'Staff',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.33,cc:0.2,cm:2,sc:0.2,d:{impact:12.4,puncture:12.4,slash:99.2}}]
+  },
+  {id:'/W/DualRaza',n:'Dual Raza',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.25,cm:3,sc:0.1,d:{impact:11,puncture:33,slash:66}}]
+  },
+  {id:'/W/ReaperPrime',n:'Reaper Prime',c:'Melee',t:'Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.35,cm:2.5,sc:0.25,d:{impact:30,puncture:30,slash:140}}]
+  },
+  {id:'/W/EtherReaper',n:'Ether Reaper',c:'Melee',t:'Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.2,cm:2,sc:0.2,d:{impact:27,puncture:27,slash:126}}]
+  },
+  {id:'/W/VenatoPrime',n:'Venato Prime',c:'Melee',t:'Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.34,cm:2.3,sc:0.32,d:{impact:36.75,puncture:122.5,slash:85.75}}]
+  },
+  {id:'/W/Anku',n:'Anku',c:'Melee',t:'Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.2,cm:2,sc:0.1,d:{impact:25.5,puncture:136,slash:8.5}}]
+  },
+  {id:'/W/VolnusPrime',n:'Volnus Prime',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.2,cc:0.2,cm:1.8,sc:0.34,d:{impact:55,puncture:80,slash:115}}]
+  },
+  {id:'/W/VenkaPrime',n:'Venka Prime',c:'Melee',t:'Claws',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.05,cc:0.32,cm:2.6,sc:0.24,d:{impact:9.4,puncture:37.6,slash:141}}]
+  },
+  {id:'/W/TekkoPrime',n:'Tekko Prime',c:'Melee',t:'Fist',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.3,cm:2.4,sc:0.26,d:{impact:39.6,puncture:25.2,slash:115.2}}]
+  },
+  {id:'/W/SilvaAegisPrime',n:'Silva & Aegis Prime',c:'Melee',t:'Sword and Shield',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.75,cc:0.25,cm:2,sc:0.3,d:{heat:318}}]
+  },
+  {id:'/W/NinkondiPrime',n:'Ninkondi Prime',c:'Melee',t:'Nunchaku',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.22,cm:2.4,sc:0.36,d:{impact:66,puncture:28,slash:50,electricity:90}}]
+  },
+  {id:'/W/KogakePrime',n:'Kogake Prime',c:'Melee',t:'Sparring',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.16,cm:1.8,sc:0.38,d:{impact:169.4,puncture:36.3,slash:36.3}}]
+  },
+  {id:'/W/FragorPrime',n:'Fragor Prime',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.8,cc:0.4,cm:2.5,sc:0.18,d:{impact:189,puncture:40.5,slash:40.5}}]
+  },
+  {id:'/W/DualKamasPrime',n:'Dual Kamas Prime',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.2,cm:2,sc:0.25,d:{impact:8,puncture:32,slash:120}}]
+  },
+  {id:'/W/OrthosPrime',n:'Orthos Prime',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.24,cm:2.2,sc:0.36,d:{impact:35.1,puncture:35.1,slash:163.8}}]
+  },
+  {id:'/W/Orthos',n:'Orthos',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.06,cm:1.5,sc:0.18,d:{impact:27.75,puncture:27.75,slash:129.5}}]
+  },
+  {id:'/W/Cassowar',n:'Cassowar',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.06,cm:1.4,sc:0.28,d:{impact:41.36,puncture:63.92,slash:82.72}}]
+  },
+  {id:'/W/Guandao',n:'Guandao',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.28,cm:2.2,sc:0.04,d:{impact:50.5,puncture:10.1,slash:141.4}}]
+  },
+  {id:'/W/GuandaoPrime',n:'Guandao Prime',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.32,cm:2.4,sc:0.2,d:{impact:60,puncture:12,slash:168}}]
+  },
+  {id:'/W/Amanata',n:'Amanata',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.24,cm:2,sc:0.24,d:{puncture:37.8,slash:88.2}}]
+  },
+  {id:'/W/Tonbo',n:'Tonbo',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.05,cm:2,sc:0.25,d:{impact:18.4,puncture:27.6,slash:138}}]
+  },
+  {id:'/W/Edun',n:'Edun',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.34,cm:2.6,sc:0.2,d:{impact:44,puncture:66,slash:110}},
+    {n:'Alt Fire',sp:1,cc:0.34,cm:2.6,sc:0.2,d:{impact:36,puncture:48,slash:36}}]
+  },
+  {id:'/W/GazalMachete',n:'Gazal Machete',c:'Melee',t:'Machete',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.1,cm:2,sc:0.3,d:{impact:17.8,puncture:26.7,slash:133.5}}]
+  },
+  {id:'/W/Shaku',n:'Shaku',c:'Melee',t:'Nunchaku',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.18,cm:2,sc:0.34,d:{impact:180}}]
+  },
+  {id:'/W/Ninkondi',n:'Ninkondi',c:'Melee',t:'Nunchaku',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.1,cm:2,sc:0.35,d:{impact:90,electricity:100}}]
+  },
+  {id:'/W/Magistar',n:'Magistar',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.2,cm:2,sc:0.1,d:{impact:168,puncture:31.5,slash:10.5}}]
+  },
+  {id:'/W/SkanaPrime',n:'Skana Prime',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.26,cm:2.6,sc:0.26,d:{impact:31.5,puncture:31.5,slash:147}}]
+  },
+  {id:'/W/Skana',n:'Skana',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.05,cm:1.5,sc:0.16,d:{impact:18,puncture:18,slash:84}}]
+  },
+  {id:'/W/EtherSword',n:'Ether Sword',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.1,cm:1.5,sc:0.34,d:{impact:28.8,puncture:28.8,slash:134.4}}]
+  },
+  {id:'/W/Pride',n:'Pride',c:'Melee',t:'Heavy Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.2,cc:0.15,cm:2,sc:0.35,d:{puncture:125,slash:125}}]
+  },
+  {id:'/W/Wrath',n:'Wrath',c:'Melee',t:'Heavy Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.2,cc:0.3,cm:2,sc:0.15,d:{puncture:44,slash:176}}]
+  },
+  {id:'/W/Hespar',n:'Hespar',c:'Melee',t:'Heavy Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.24,cm:2.2,sc:0.28,d:{impact:112,puncture:33.6,slash:134.4}}]
+  },
+  {id:'/W/WolfSledge',n:'Wolf Sledge',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.17,cm:1.9,sc:0.33,d:{impact:132.09,puncture:7.77,slash:119.14}},
+    {n:'Alt Fire',sp:1,cc:0.17,cm:1.9,sc:0.35,d:{impact:396.27,puncture:23.31,slash:357.42}},
+    {n:'AoE Attack',sp:1,cc:0.17,cm:1.9,sc:0.5,isAoE:true,d:{blast:777}}]
+  },
+  {id:'/W/Fragor',n:'Fragor',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.2,cm:2,sc:0.1,d:{impact:140,puncture:30,slash:30}}]
+  },
+  {id:'/W/Sibear',n:'Sibear',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.15,cm:2,sc:0.3,d:{impact:70,puncture:20,slash:50,cold:130}}]
+  },
+  {id:'/W/Volnus',n:'Volnus',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.2,cc:0.18,cm:1.6,sc:0.3,d:{impact:48.4,puncture:70.4,slash:101.2}}]
+  },
+  {id:'/W/Sampotes',n:'Sampotes',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.3,cm:3,sc:0.28,d:{impact:173.6,puncture:37.2,slash:37.2}}]
+  },
+  {id:'/W/Redeemer',n:'Redeemer',c:'Melee',t:'Gunblade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.1,cm:1.8,sc:0.22,d:{impact:18,puncture:36,slash:126}},
+    {n:'Alt Fire',sp:0.83,cc:0.1,cm:1.8,sc:0.066,ms:10,d:{blast:30}}]
+  },
+  {id:'/W/RedeemerPrime',n:'Redeemer Prime',c:'Melee',t:'Gunblade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.24,cm:2.2,sc:0.3,d:{impact:21.2,puncture:42.4,slash:148.4}},
+    {n:'Alt Fire',sp:0.92,cc:0.24,cm:2.2,sc:0.09,ms:10,d:{blast:80}}]
+  },
+  {id:'/W/Sarpa',n:'Sarpa',c:'Melee',t:'Gunblade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.14,cm:2,sc:0.28,d:{impact:16,puncture:32,slash:112}},
+    {n:'Alt Fire',sp:1,cc:0.14,cm:2,sc:0.28,d:{impact:3.5,puncture:10.5,slash:21}}]
+  },
+  {id:'/W/Gram',n:'Gram',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.95,cc:0.15,cm:2,sc:0.15,d:{impact:24,puncture:24,slash:112}}]
+  },
+  {id:'/W/Orvius',n:'Orvius',c:'Melee',t:'Glaive',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.75,cc:0.18,cm:2,sc:0.18,d:{impact:39,puncture:9.75,slash:146.25}},
+    {n:'Alt Fire',sp:0.75,cc:0.18,cm:2,sc:0.2,d:{impact:43,puncture:10.75,slash:161.25}},
+    {n:'AoE Attack',sp:0.75,cc:0.18,cm:2,sc:0.2,isAoE:true,d:{cold:293}}]
+  },
+  {id:'/W/KestrelPrime',n:'Kestrel Prime',c:'Melee',t:'Glaive',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.25,cc:0.2,cm:2.2,sc:0.4,d:{impact:157.5,puncture:21,slash:31.5}},
+    {n:'Alt Fire',sp:1.25,cc:0.2,cm:2.2,sc:0.4,d:{impact:184,puncture:23,slash:23}},
+    {n:'AoE Attack',sp:1.25,cc:0.2,cm:2.2,sc:0.4,isAoE:true,d:{blast:315}}]
+  },
+  {id:'/W/Glaive',n:'Glaive',c:'Melee',t:'Glaive',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.12,cm:2,sc:0.12,d:{impact:15.75,puncture:15.75,slash:73.5}},
+    {n:'Alt Fire',sp:1,cc:0.12,cm:2,sc:0.14,d:{impact:17.4,puncture:17.4,slash:81.2}},
+    {n:'AoE Attack',sp:1,cc:0.12,cm:2,sc:0.14,isAoE:true,d:{blast:190}}]
+  },
+  {id:'/W/Kestrel',n:'Kestrel',c:'Melee',t:'Glaive',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.1,cm:2,sc:0.1,d:{impact:58.8,puncture:12.6,slash:12.6}},
+    {n:'Alt Fire',sp:1.08,cc:0.1,cm:2,sc:0.12,d:{impact:73.6,puncture:9.2,slash:9.2}},
+    {n:'AoE Attack',sp:1.08,cc:0.1,cm:2,sc:0.12,isAoE:true,d:{blast:126}}]
+  },
+  {id:'/W/Ankyros',n:'Ankyros',c:'Melee',t:'Fist',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.2,cm:2,sc:0.1,d:{impact:63,puncture:13.5,slash:13.5}}]
+  },
+  {id:'/W/AnkyrosPrime',n:'Ankyros Prime',c:'Melee',t:'Fist',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.25,cc:0.28,cm:2.4,sc:0.16,d:{impact:89.6,puncture:19.2,slash:19.2}}]
+  },
+  {id:'/W/Tekko',n:'Tekko',c:'Melee',t:'Fist',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.3,cm:2,sc:0.1,d:{impact:32,puncture:16,slash:112}}]
+  },
+  {id:'/W/FuraxWraith',n:'Furax Wraith',c:'Melee',t:'Fist',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.3,cm:2.7,sc:0.15,d:{impact:97.3,puncture:20.85,slash:20.85}}]
+  },
+  {id:'/W/Furax',n:'Furax',c:'Melee',t:'Fist',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.25,cm:2.3,sc:0.11,d:{impact:94.5,puncture:20.25,slash:20.25}}]
+  },
+  {id:'/W/DualSkana',n:'Dual Skana',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.05,cm:1.5,sc:0.16,d:{impact:18,puncture:18,slash:84}}]
+  },
+  {id:'/W/DualHeatSwords',n:'Dual Heat Swords',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.05,cm:1.5,sc:0.2,d:{impact:22.05,puncture:22.05,slash:102.9}}]
+  },
+  {id:'/W/DualEther',n:'Dual Ether',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.2,cm:2,sc:0.28,d:{impact:27,puncture:27,slash:126}}]
+  },
+  {id:'/W/Kama',n:'Kama',c:'Melee',t:'Machete',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.12,cm:1.8,sc:0.1,d:{impact:13.5,puncture:13.5,slash:63}}]
+  },
+  {id:'/W/DualKamas',n:'Dual Kamas',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.1,cm:1.5,sc:0.15,d:{impact:4.8,puncture:9.6,slash:81.6}}]
+  },
+  {id:'/W/FangPrime',n:'Fang Prime',c:'Melee',t:'Dual Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.26,cm:2.6,sc:0.26,d:{impact:26.7,puncture:124.6,slash:26.7}}]
+  },
+  {id:'/W/EtherDaggers',n:'Ether Daggers',c:'Melee',t:'Dual Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.1,cm:1.8,sc:0.3,d:{impact:33.6,puncture:33.6,slash:156.8}}]
+  },
+  {id:'/W/Fang',n:'Fang',c:'Melee',t:'Dual Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.08,cm:1.5,sc:0.16,d:{impact:16.2,puncture:75.6,slash:16.2}}]
+  },
+  {id:'/W/DarkDagger',n:'Dark Dagger',c:'Melee',t:'Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.08,cm:1.5,sc:0.22,d:{puncture:58,slash:36,radiation:60}}]
+  },
+  {id:'/W/HeatDagger',n:'Heat Dagger',c:'Melee',t:'Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.75,cc:0.14,cm:1.6,sc:0.14,d:{impact:14,puncture:76,slash:56,heat:62}}]
+  },
+  {id:'/W/CeramicDagger',n:'Ceramic Dagger',c:'Melee',t:'Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.1,cm:1.5,sc:0.2,d:{impact:14,puncture:126}}]
+  },
+  {id:'/W/DakraPrime',n:'Dakra Prime',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.36,cm:2.4,sc:0.18,d:{impact:17,puncture:17,slash:136}}]
+  },
+  {id:'/W/Cronus',n:'Cronus',c:'Melee',t:'Sword',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.06,cm:1.5,sc:0.18,d:{impact:31.8,puncture:15.9,slash:58.3}}]
+  },
+  {id:'/W/Venka',n:'Venka',c:'Melee',t:'Claws',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.15,cm:2,sc:0.15,d:{impact:7,puncture:35,slash:98}}]
+  },
+  {id:'/W/Kogake',n:'Kogake',c:'Melee',t:'Sparring',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.2,cm:2,sc:0.1,d:{impact:84,puncture:18,slash:18}}]
+  },
+  {id:'/W/Sarofang',n:'Sarofang',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.2,cm:2,sc:0.2,d:{impact:80,puncture:8,slash:112}}]
+  },
+  {id:'/W/SarofangPrime',n:'Sarofang Prime',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.3,cm:3,sc:0.3,d:{impact:66,puncture:8.8,slash:145.2}}]
+  },
+  {id:'/W/DualZoren',n:'Dual Zoren',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.25,cm:3,sc:0.05,d:{impact:3.5,puncture:3.5,slash:63}}]
+  },
+  {id:'/W/Scindo',n:'Scindo',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.15,cm:1.5,sc:0.1,d:{impact:20,puncture:20,slash:160}}]
+  },
+  {id:'/W/DualZorenPrime',n:'Dual Zoren Prime',c:'Melee',t:'Dual Swords',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.25,cc:0.3,cm:3.2,sc:0.22,d:{impact:7,puncture:7,slash:126}}]
+  },
+  {id:'/W/ScindoPrime',n:'Scindo Prime',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.97,cc:0.26,cm:2.4,sc:0.24,d:{impact:25,puncture:25,slash:200}}]
+  },
+  {id:'/W/LatronWraith',n:'Latron Wraith',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:15,rl:2.4,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.26,cm:2.8,sc:0.14,tr:'Semi',d:{impact:15.5,puncture:43.4,slash:3.1}},
+    {n:'Alt Fire',sp:5,cc:0.26,cm:2.8,sc:0.28,tr:'Semi',d:{impact:50}},
+    {n:'AoE Attack',sp:5,cc:0.26,cm:2.8,sc:0.28,tr:'Semi',isAoE:true,d:{puncture:50,heat:50}}]
+  },
+  {id:'/W/Attica',n:'Attica',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Auto',mag:20,rl:2.83,ms:1,a:[
+    {n:'Normal Attack',sp:3.67,cc:0.25,cm:3,sc:0.1,tr:'Auto',d:{impact:4,puncture:60,slash:16}}]
+  },
+  {id:'/W/Steflos',n:'Steflos',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:12,rl:2.4,ms:1,a:[
+    {n:'Normal Attack',sp:3,cc:0.14,cm:2.2,sc:0.22,tr:'Semi',d:{impact:130,heat:190}}]
+  },
+  {id:'/W/Sybaris',n:'Sybaris',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Burst',mag:10,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:3.98,cc:0.25,cm:2,sc:0.1,tr:'Burst',d:{impact:26.4,puncture:26.4,slash:27.2}},
+    {n:'Alt Fire',sp:3.98,cc:0.25,cm:2,sc:0.2,tr:'Burst',d:{impact:29.7,puncture:29.7,slash:30.6}}]
+  },
+  {id:'/W/Fulmin',n:'Fulmin',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:6,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:2.17,cc:0.3,cm:2.2,sc:0.16,tr:'Semi',d:{impact:100,electricity:400}},
+    {n:'Alt Fire',sp:2.17,cc:0.3,cm:2.2,sc:0.1,tr:'Auto',d:{puncture:8,electricity:25}}]
+  },
+  {id:'/W/Baza',n:'Baza',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:40,rl:1.4,ms:1,a:[
+    {n:'Normal Attack',sp:16.67,cc:0.26,cm:3,sc:0.1,tr:'Auto',d:{impact:5.76,puncture:6.72,slash:3.52}}]
+  },
+  {id:'/W/Aeolak',n:'Aeolak',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:40,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:6,cc:0.21,cm:2.3,sc:0.33,tr:'Auto',d:{impact:15,puncture:23,slash:17,radiation:5}},
+    {n:'AoE Attack',sp:6,cc:0.21,cm:2.3,sc:0.33,tr:'Auto',isAoE:true,d:{blast:25}},
+    {n:'Alt Fire',sp:6,cc:0.21,cm:2.3,sc:0.27,tr:'Charge',d:{impact:18.13,puncture:14.21,slash:16.66}},
+    {n:'Charged Shot',sp:6,cc:0.21,cm:2.3,sc:0.33,tr:'Charge',d:{impact:58.2,puncture:9.7,slash:29.1}}]
+  },
+  {id:'/W/Veldt',n:'Veldt',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:26,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:3.67,cc:0.22,cm:2.2,sc:0.22,tr:'Semi',d:{impact:23.4,puncture:23.4,slash:43.2}}]
+  },
+  {id:'/W/Quellor',n:'Quellor',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:300,rl:4,ms:1,a:[
+    {n:'Normal Attack',sp:6,cc:0.12,cm:1.6,sc:0.38,tr:'Auto',d:{impact:8,puncture:22,slash:12,cold:16}},
+    {n:'Alt Fire',sp:6,cc:0.12,cm:1.6,sc:0.38,tr:'Charge',d:{impact:600,cold:800}},
+    {n:'Charged Shot',sp:6,cc:0.12,cm:1.6,sc:0.38,tr:'Charge',d:{impact:600,cold:800}}]
+  },
+  {id:'/W/Perigale',n:'Perigale',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Burst',mag:12,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:6.06,cc:0.28,cm:2.6,sc:0.16,tr:'Burst',d:{impact:20.64,puncture:96.32,slash:55.04}}]
+  },
+  {id:'/W/Scourge',n:'Scourge',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:40,rl:2.5,ms:1,a:[
+    {n:'Normal Attack',sp:2.67,cc:0.02,cm:1.5,sc:0.3,tr:'Auto',d:{corrosive:70}},
+    {n:'AoE Attack',sp:2.67,cc:0.02,cm:1.5,sc:0.3,tr:'Auto',isAoE:true,d:{corrosive:55}},
+    {n:'Alt Fire',sp:2.67,cc:0.02,cm:1.5,sc:0.3,tr:'Semi',d:{impact:105,puncture:22.5,slash:22.5}},
+    {n:'Charged Shot',sp:2.67,cc:0.02,cm:1.5,sc:0.3,tr:'Semi',d:{impact:105,puncture:22.5,slash:22.5}},
+    {n:'AoE Attack 2',sp:2.67,cc:0.02,cm:1.5,sc:0.3,tr:'Semi',isAoE:true,d:{corrosive:55}}]
+  },
+  {id:'/W/Thornbak',n:'Thornbak',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Burst',mag:52,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:9.29,cc:0.06,cm:1.4,sc:0.36,tr:'Burst',d:{impact:9.33,puncture:9.33,slash:9.34}}]
+  },
+  {id:'/W/Enkaus',n:'Enkaus',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Held',mag:60,rl:2.2,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.16,cm:1.8,sc:0.32,tr:'Held',d:{puncture:8,corrosive:20}},
+    {n:'Alt Fire',sp:12,cc:0.16,cm:1.8,sc:0.32,tr:'Semi',d:{puncture:4,corrosive:12}},
+    {n:'AoE Attack',sp:12,cc:0.16,cm:1.8,sc:0.32,tr:'Semi',isAoE:true,d:{puncture:4,corrosive:10}}]
+  },
+  {id:'/W/Afentis',n:'Afentis',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:4,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.26,cm:2.2,sc:0.24,tr:'Semi',d:{impact:20,puncture:60,slash:20}},
+    {n:'Alt Fire',sp:0.83,cc:0.26,cm:2.2,sc:0.2,tr:'Semi',d:{impact:240,puncture:120,slash:40}}]
+  },
+  {id:'/W/Corinth',n:'Corinth',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:5,rl:2.3,ms:6,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.3,cm:2.8,sc:0.06,tr:'Semi',d:{impact:25.2,puncture:37.8,slash:27}},
+    {n:'Alt Fire',sp:1.17,cc:0.3,cm:2.8,sc:0.28,tr:'Semi',ms:1,d:{impact:100}},
+    {n:'AoE Attack',sp:1.17,cc:0.3,cm:2.8,sc:0.28,tr:'Semi',ms:1,isAoE:true,d:{blast:404}}]
+  },
+  {id:'/W/Astilla',n:'Astilla',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Auto',mag:16,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:4.33,cc:0.17,cm:1.9,sc:0.33,tr:'Auto',d:{impact:70}},
+    {n:'AoE Attack',sp:4.33,cc:0.17,cm:1.9,sc:0.33,tr:'Auto',isAoE:true,d:{puncture:42,slash:78}}]
+  },
+  {id:'/W/Reconifex',n:'Reconifex',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:200,rl:5,ms:1,a:[
+    {n:'Normal Attack',sp:8,cc:0.28,cm:2.8,sc:0.16,tr:'Auto',d:{impact:16,puncture:24}}]
+  },
+  {id:'/W/Tenora',n:'Tenora',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:150,rl:2.5,ms:1,a:[
+    {n:'Normal Attack',sp:11.67,cc:0.28,cm:2,sc:0.16,tr:'Auto',d:{impact:7.2,puncture:9.6,slash:7.2}},
+    {n:'Alt Fire',sp:11.67,cc:0.28,cm:2,sc:0.11,tr:'Charge',d:{impact:4.8,puncture:14.4,slash:4.8}}]
+  },
+  {id:'/W/Cedo',n:'Cedo',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Auto',mag:40,rl:2.2,ms:6,a:[
+    {n:'Normal Attack',sp:3.83,cc:0.2,cm:2.4,sc:0.0033,tr:'Auto',d:{puncture:30}},
+    {n:'Alt Fire',sp:3.83,cc:0.2,cm:2.4,sc:0.5,tr:'Charge',ms:1,d:{slash:20}},
+    {n:'AoE Attack',sp:3.83,cc:0.2,cm:2.4,sc:0.5,tr:'Charge',ms:1,isAoE:true,d:{blast:10}}]
+  },
+  {id:'/W/Stradavar',n:'Stradavar',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:65,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:10,cc:0.24,cm:2,sc:0.12,tr:'Auto',d:{impact:9.8,puncture:9.8,slash:8.4}},
+    {n:'Alt Fire',sp:10,cc:0.24,cm:2,sc:0.16,tr:'Semi',d:{impact:7.5,puncture:30,slash:12.5}}]
+  },
+  {id:'/W/Acceltra',n:'Acceltra',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:48,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.32,cm:2.8,sc:0.06,tr:'Auto',d:{impact:26}},
+    {n:'AoE Attack',sp:12,cc:0.32,cm:2.8,sc:0.06,tr:'Auto',isAoE:true,d:{puncture:35.2,slash:8.8}}]
+  },
+  {id:'/W/Phantasma',n:'Phantasma',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Held',mag:11,rl:0.5,ms:6,a:[
+    {n:'Normal Attack',sp:12,cc:0.03,cm:1.5,sc:0.222,tr:'Held',ms:5,d:{impact:5,radiation:10}},
+    {n:'Alt Fire',sp:12,cc:0.03,cm:1.5,sc:0.37,tr:'Charge',ms:1,d:{impact:15}},
+    {n:'AoE Attack',sp:12,cc:0.03,cm:1.5,sc:0.37,tr:'Charge',ms:1,isAoE:true,d:{radiation:73}}]
+  },
+  {id:'/W/Zhuge',n:'Zhuge',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Auto',mag:20,rl:2.5,ms:1,a:[
+    {n:'Normal Attack',sp:4.17,cc:0.2,cm:2,sc:0.35,tr:'Auto',d:{impact:5,puncture:75,slash:20}},
+    {n:'Alt Fire',sp:4.17,cc:0.2,cm:2,sc:0.1,tr:'Auto',d:{impact:40}}]
+  },
+  {id:'/W/ZhugePrime',n:'Zhuge Prime',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Auto',mag:30,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:5.5,cc:0.26,cm:2,sc:0.3,tr:'Auto',d:{impact:10,puncture:22.5,slash:17.5}}]
+  },
+  {id:'/W/TigrisPrime',n:'Tigris Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:2,rl:1.8,ms:8,a:[
+    {n:'Normal Attack',sp:2,cc:0.1,cm:2,sc:0.1125,tr:'Semi',d:{impact:19.5,puncture:19.5,slash:156}}]
+  },
+  {id:'/W/TenoraPrime',n:'Tenora Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:200,rl:2.5,ms:1,a:[
+    {n:'Normal Attack',sp:12.67,cc:0.3,cm:2.2,sc:0.24,tr:'Auto',d:{impact:8.4,puncture:11.2,slash:8.4}},
+    {n:'Alt Fire',sp:12.67,cc:0.3,cm:2.2,sc:0.2,tr:'Charge',d:{impact:5.6,puncture:16.8,slash:5.6}}]
+  },
+  {id:'/W/SybarisPrime',n:'Sybaris Prime',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Burst',mag:20,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:4.72,cc:0.3,cm:2,sc:0.25,tr:'Burst',d:{impact:29.04,puncture:29.04,slash:29.92}},
+    {n:'Alt Fire',sp:4.72,cc:0.3,cm:2,sc:0.3,tr:'Burst',d:{impact:36.3,puncture:36.3,slash:37.4}}]
+  },
+  {id:'/W/StradavarPrime',n:'Stradavar Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:90,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:10,cc:0.24,cm:2.6,sc:0.12,tr:'Auto',d:{impact:10.5,puncture:10.5,slash:9}},
+    {n:'Alt Fire',sp:10,cc:0.24,cm:2.6,sc:0.22,tr:'Semi',d:{impact:8,puncture:24,slash:48}}]
+  },
+  {id:'/W/SteflosPrime',n:'Steflos Prime',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:12,rl:2.4,ms:1,a:[
+    {n:'Normal Attack',sp:3,cc:0.18,cm:2.2,sc:0.28,tr:'Semi',d:{impact:195,heat:285}}]
+  },
+  {id:'/W/ScourgePrime',n:'Scourge Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:40,rl:2.2,ms:1,a:[
+    {n:'Normal Attack',sp:2.67,cc:0.1,cm:2,sc:0.3,tr:'Auto',d:{corrosive:80}},
+    {n:'AoE Attack',sp:2.67,cc:0.1,cm:2,sc:0.3,tr:'Auto',isAoE:true,d:{corrosive:60}},
+    {n:'Alt Fire',sp:2.67,cc:0.1,cm:2,sc:0.3,tr:'Semi',d:{impact:140,puncture:30,slash:30}},
+    {n:'Charged Shot',sp:2.67,cc:0.1,cm:2,sc:0.3,tr:'Semi',d:{impact:210,puncture:45,slash:45}},
+    {n:'AoE Attack 2',sp:2.67,cc:0.1,cm:2,sc:0.3,tr:'Semi',isAoE:true,d:{corrosive:55}}]
+  },
+  {id:'/W/PerigalePrime',n:'Perigale Prime',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Burst',mag:16,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:6.06,cc:0.32,cm:2.6,sc:0.2,tr:'Burst',d:{impact:22.08,puncture:103.04,slash:58.88}}]
+  },
+  {id:'/W/PantheraPrime',n:'Panthera Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:40,rl:2.4,ms:1,a:[
+    {n:'Normal Attack',sp:3.67,cc:0.18,cm:2,sc:0.3,tr:'Auto',d:{impact:20,puncture:10,slash:70}},
+    {n:'Charged Shot',sp:3.67,cc:0.18,cm:2,sc:0.3,tr:'Auto',d:{impact:20,puncture:10,slash:70}},
+    {n:'AoE Attack',sp:3.67,cc:0.18,cm:2,sc:0.3,tr:'Auto',isAoE:true,d:{slash:20}},
+    {n:'Alt Fire',sp:3.67,cc:0.18,cm:2,sc:0.38,tr:'Held',d:{slash:100}}]
+  },
+  {id:'/W/NagantakaPrime',n:'Nagantaka Prime',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Semi',mag:11,rl:2.3,ms:1,a:[
+    {n:'Normal Attack',sp:2.5,cc:0.25,cm:2.3,sc:0.39,tr:'Semi',d:{impact:1.73,puncture:15.57,slash:155.7}},
+    {n:'Alt Fire',sp:2.5,cc:0.25,cm:2.3,sc:0.39,tr:'Burst',d:{impact:1.73,puncture:15.57,slash:155.7}}]
+  },
+  {id:'/W/VadaryaPrime',n:'Vadarya Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Charge',mag:16,rl:2.6,ms:1,a:[
+    {n:'Normal Attack',sp:2.8,cc:0.4,cm:2.8,sc:0.18,tr:'Charge',d:{electricity:400}}]
+  },
+  {id:'/W/CorinthPrime',n:'Corinth Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:20,rl:3,ms:6,a:[
+    {n:'Normal Attack',sp:1.42,cc:0.3,cm:2.8,sc:0.09,tr:'Semi',d:{impact:25.2,puncture:37.8,slash:27}},
+    {n:'Alt Fire',sp:1.42,cc:0.3,cm:2.8,sc:0.5,tr:'Semi',ms:1,d:{impact:100}},
+    {n:'AoE Attack',sp:1.42,cc:0.3,cm:2.8,sc:0.5,tr:'Semi',ms:1,isAoE:true,d:{blast:2200}}]
+  },
+  {id:'/W/BazaPrime',n:'Baza Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:60,rl:1.1,ms:1,a:[
+    {n:'Normal Attack',sp:16.67,cc:0.28,cm:3,sc:0.14,tr:'Auto',d:{impact:5.76,puncture:6.72,slash:3.52}}]
+  },
+  {id:'/W/AstillaPrime',n:'Astilla Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:24,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:4.33,cc:0.21,cm:1.9,sc:0.37,tr:'Auto',d:{impact:100}},
+    {n:'AoE Attack',sp:4.33,cc:0.21,cm:1.9,sc:0.37,tr:'Auto',isAoE:true,d:{puncture:49,slash:91}}]
+  },
+  {id:'/W/AlternoxPrime',n:'Alternox Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:42,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:5.33,cc:0.2,cm:2.2,sc:0.4,tr:'Auto',d:{electricity:75}},
+    {n:'Alt Fire',sp:5.33,cc:0.2,cm:2.2,sc:0.5,tr:'Auto',d:{impact:7,puncture:52.5,slash:10.5}},
+    {n:'AoE Attack',sp:5.33,cc:0.2,cm:2.2,sc:0.5,tr:'Auto',isAoE:true,d:{electricity:140}}]
+  },
+  {id:'/W/AfentisPrime',n:'Afentis Prime',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:4,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.26,cm:2.6,sc:0.3,tr:'Semi',d:{impact:40,puncture:120,slash:40}},
+    {n:'Alt Fire',sp:0.83,cc:0.26,cm:2.6,sc:0.3,tr:'Semi',d:{impact:330,puncture:165,slash:55}}]
+  },
+  {id:'/W/Rauta',n:'Rauta',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:4,rl:1.2,ms:8,a:[
+    {n:'Normal Attack',sp:0.8,cc:0.06,cm:2,sc:0.12,tr:'Semi',d:{impact:26,puncture:26,slash:78}}]
+  },
+  {id:'/W/Panthera',n:'Panthera',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:30,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:3,cc:0.12,cm:2,sc:0.24,tr:'Auto',d:{impact:20,puncture:10,slash:70}},
+    {n:'Charged Shot',sp:3,cc:0.12,cm:2,sc:0.24,tr:'Auto',d:{impact:20,puncture:10,slash:70}},
+    {n:'Alt Fire',sp:3,cc:0.12,cm:2,sc:0.35,tr:'Held',d:{impact:10,puncture:10,slash:80}}]
+  },
+  {id:'/W/Zenith',n:'Zenith',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:90,rl:1.6,ms:1,a:[
+    {n:'Normal Attack',sp:10.83,cc:0.1,cm:2,sc:0.34,tr:'Auto',d:{impact:4.5,puncture:6,slash:19.5}},
+    {n:'Alt Fire',sp:10.83,cc:0.1,cm:2,sc:0.08,tr:'Semi',d:{impact:15,puncture:120,slash:15}},
+    {n:'Alt Fire 2',sp:10.83,cc:0.1,cm:2,sc:0.1,tr:'Semi',d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/Alternox',n:'Alternox',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:28,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:4.33,cc:0.14,cm:2.2,sc:0.3,tr:'Auto',d:{electricity:62}},
+    {n:'Alt Fire',sp:4.33,cc:0.14,cm:2.2,sc:0.44,tr:'Auto',d:{impact:5,puncture:37.5,slash:7.5}},
+    {n:'AoE Attack',sp:4.33,cc:0.14,cm:2.2,sc:0.44,tr:'Auto',isAoE:true,d:{electricity:100}}]
+  },
+  {id:'/W/Higasa',n:'Higasa',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Burst',mag:90,rl:2.5,ms:1,a:[
+    {n:'Normal Attack',sp:5.56,cc:0.24,cm:2,sc:0.18,tr:'Burst',d:{puncture:15.6,slash:10.4}},
+    {n:'Alt Fire',sp:5.56,cc:0.24,cm:2,sc:0.18,tr:'Charge',d:{blast:390}}]
+  },
+  {id:'/W/Nagantaka',n:'Nagantaka',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Semi',mag:9,rl:2.3,ms:1,a:[
+    {n:'Normal Attack',sp:2.5,cc:0.15,cm:2.3,sc:0.39,tr:'Semi',d:{impact:1.59,puncture:14.31,slash:143.1}},
+    {n:'Alt Fire',sp:2.5,cc:0.15,cm:2.3,sc:0.39,tr:'Burst',d:{impact:1.59,puncture:14.31,slash:143.1}}]
+  },
+  {id:'/W/Rubico',n:'Rubico',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:5,rl:2.4,ms:1,a:[
+    {n:'Normal Attack',sp:2.67,cc:0.3,cm:3,sc:0.12,tr:'Semi',d:{impact:144,puncture:27,slash:9}}]
+  },
+  {id:'/W/Tiberon',n:'Tiberon',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Burst',mag:30,rl:2.26,ms:1,a:[
+    {n:'Normal Attack',sp:9.09,cc:0.26,cm:2.4,sc:0.16,tr:'Burst',d:{impact:11,puncture:22,slash:11}},
+    {n:'Alt Fire',sp:9.09,cc:0.26,cm:2.4,sc:0.1,tr:'Burst',d:{impact:40}}]
+  },
+  {id:'/W/Tigris',n:'Tigris',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:2,rl:1.8,ms:5,a:[
+    {n:'Normal Attack',sp:2,cc:0.1,cm:2,sc:0.168,tr:'Semi',d:{impact:21,puncture:21,slash:168}}]
+  },
+  {id:'/W/DexSybaris',n:'Dex Sybaris',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Burst',mag:14,rl:1.5,ms:1,a:[
+    {n:'Normal Attack',sp:4.17,cc:0.35,cm:2,sc:0.1,tr:'Burst',d:{impact:22.5,puncture:18.75,slash:33.75}},
+    {n:'Alt Fire',sp:4.17,cc:0.35,cm:2,sc:0.2,tr:'Burst',d:{impact:28.8,puncture:24,slash:43.2}}]
+  },
+  {id:'/W/Grimoire',n:'Grimoire',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:0,rl:0.01,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.2,cm:2,sc:0.26,tr:'Auto',d:{electricity:100}},
+    {n:'AoE Attack',sp:1.5,cc:0.2,cm:2,sc:0.26,tr:'Auto',isAoE:true,d:{electricity:50}},
+    {n:'Alt Fire',sp:1.5,cc:0.2,cm:2,sc:0.26,tr:'Semi',d:{electricity:350}},
+    {n:'AoE Attack 2',sp:1.5,cc:0.2,cm:2,sc:0.26,tr:'Semi',isAoE:true,d:{electricity:250}}]
+  },
+  {id:'/W/Paris',n:'Paris',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.65,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.3,cm:2,sc:0.1,tr:'Charge',d:{impact:8,puncture:120,slash:32}},
+    {n:'Charged Shot',sp:1,cc:0.3,cm:2,sc:0.1,tr:'Charge',d:{impact:16,puncture:256,slash:48}},
+    {n:'Alt Fire',sp:1,cc:0.3,cm:2,sc:0.1,tr:'Charge',d:{impact:3.33,puncture:3.33,slash:3.33}},
+    {n:'Charged Shot 2',sp:1,cc:0.3,cm:2,sc:0.2,tr:'Charge',d:{impact:95,heat:365}}]
+  },
+  {id:'/W/Evensong',n:'Evensong',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.25,cm:2.2,sc:0.38,tr:'Charge',d:{puncture:97.5,slash:227.5}},
+    {n:'Charged Shot',sp:1,cc:0.25,cm:2.2,sc:0.38,tr:'Charge',d:{puncture:150,slash:350}}]
+  },
+  {id:'/W/ProboscisCernos',n:'Proboscis Cernos',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.07,cm:1.9,sc:0.1,tr:'Charge',d:{impact:3.33,puncture:3.33,slash:3.33}},
+    {n:'Charged Shot',sp:1,cc:0.07,cm:1.9,sc:0.43,tr:'Charge',d:{impact:103.23,puncture:30.69,slash:145.08}}]
+  },
+  {id:'/W/DaikyuPrime',n:'Daikyu Prime',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.4,cm:2.4,sc:0.5,tr:'Charge',d:{impact:112.5,puncture:150,slash:112.5}},
+    {n:'Charged Shot',sp:1,cc:0.4,cm:2.4,sc:0.5,tr:'Charge',d:{impact:225,puncture:300,slash:225}}]
+  },
+  {id:'/W/CernosPrime',n:'Cernos Prime',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.65,ms:3,a:[
+    {n:'Normal Attack',sp:1,cc:0.35,cm:2,sc:0.3,tr:'Charge',d:{impact:82.8,puncture:4.6,slash:4.6}},
+    {n:'Charged Shot',sp:1,cc:0.35,cm:2,sc:0.3,tr:'Charge',d:{impact:165.6,puncture:9.2,slash:9.2}},
+    {n:'Alt Fire',sp:1,cc:0.35,cm:2,sc:0.3,tr:'Charge',d:{impact:82.8,puncture:4.6,slash:4.6}},
+    {n:'Charged Shot 2',sp:1,cc:0.35,cm:2,sc:0.3,tr:'Charge',d:{impact:165.6,puncture:9.2,slash:9.2}}]
+  },
+  {id:'/W/Nunchasa',n:'Nunchasa',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.32,cm:2.4,sc:0.1,tr:'Charge',d:{impact:2.67,puncture:2.67,slash:2.67}},
+    {n:'Charged Shot',sp:1,cc:0.32,cm:2.4,sc:0.32,tr:'Charge',d:{puncture:200,cold:200}},
+    {n:'Alt Fire',sp:1,cc:0.32,cm:2.4,sc:0.1,tr:'Charge',d:{impact:2.67,puncture:2.67,slash:2.67}},
+    {n:'Charged Shot 2',sp:1,cc:0.32,cm:2.4,sc:0.36,tr:'Charge',d:{puncture:250,slash:250,cold:500}}]
+  },
+  {id:'/W/Cinta',n:'Cinta',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:0.67,cc:0.2,cm:2,sc:0.3,tr:'Charge',d:{puncture:360,slash:90}},
+    {n:'Charged Shot',sp:0.67,cc:0.2,cm:2,sc:0.32,tr:'Charge',d:{puncture:640,slash:160}}]
+  },
+  {id:'/W/Daikyu',n:'Daikyu',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.34,cm:2,sc:0.1,tr:'Charge',d:{impact:3.33,puncture:3.33,slash:3.33}},
+    {n:'Charged Shot',sp:1,cc:0.34,cm:2,sc:0.46,tr:'Charge',d:{impact:210,puncture:280,slash:210}}]
+  },
+  {id:'/W/Cernos',n:'Cernos',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.36,cm:2,sc:0.18,tr:'Charge',d:{impact:171,puncture:9.5,slash:9.5}},
+    {n:'Charged Shot',sp:1,cc:0.36,cm:2,sc:0.18,tr:'Charge',d:{impact:342,puncture:19,slash:19}}]
+  },
+  {id:'/W/Vinquibus',n:'Vinquibus',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:8,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.4,cm:3.2,sc:0.2,tr:'Semi',d:{puncture:280,slash:120}},
+    {n:'Alt Fire',sp:1.5,cc:0.4,cm:3.2,sc:0.1,tr:'Semi',d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/Larkspur',n:'Larkspur',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Held',mag:100,rl:4.5,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.1,cm:1.4,sc:0.5,tr:'Held',d:{impact:10,radiation:80}},
+    {n:'Alt Fire',sp:12,cc:0.1,cm:1.4,sc:0.34,tr:'Charge',d:{impact:140,blast:180,radiation:100}},
+    {n:'AoE Attack',sp:12,cc:0.1,cm:1.4,sc:0.34,tr:'Charge',isAoE:true,d:{blast:400,radiation:400}}]
+  },
+  {id:'/W/Mandonel',n:'Mandonel',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Charge',mag:30,rl:3,ms:8,a:[
+    {n:'Normal Attack',sp:3,cc:0.25,cm:2,sc:0.15,tr:'Charge',d:{impact:25,puncture:15,slash:10,radiation:40}},
+    {n:'Alt Fire',sp:3,cc:0.25,cm:2,sc:0.2,tr:'Charge',ms:1,d:{puncture:200,heat:300,radiation:400}}]
+  },
+  {id:'/W/Morgha',n:'Morgha',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Burst',mag:100,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:6,cc:0.3,cm:2.2,sc:0.28,tr:'Burst',d:{impact:32}},
+    {n:'AoE Attack',sp:6,cc:0.3,cm:2.2,sc:0.28,tr:'Burst',isAoE:true,d:{blast:164}},
+    {n:'Alt Fire',sp:6,cc:0.3,cm:2.2,sc:0.5,tr:'Semi',d:{impact:100}},
+    {n:'AoE Attack 2',sp:6,cc:0.3,cm:2.2,sc:0.5,tr:'Semi',isAoE:true,d:{impact:600,puncture:800,slash:1000,blast:1200}}]
+  },
+  {id:'/W/Cortege',n:'Cortege',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Held',mag:100,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.2,cm:1.9,sc:0.4,tr:'Held',d:{heat:90}},
+    {n:'Alt Fire',sp:12,cc:0.2,cm:1.9,sc:0.1667,tr:'Held',ms:3,d:{impact:10}},
+    {n:'AoE Attack',sp:12,cc:0.2,cm:1.9,sc:0.1667,tr:'Held',ms:3,isAoE:true,d:{blast:1000}}]
+  },
+  {id:'/W/Fluctus',n:'Fluctus',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Semi',mag:40,rl:5,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.22,cm:2,sc:0.16,tr:'Semi',d:{impact:50,puncture:25,slash:175}}]
+  },
+  {id:'/W/Grattler',n:'Grattler',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Auto',mag:30,rl:4,ms:1,a:[
+    {n:'Normal Attack',sp:6.25,cc:0.25,cm:2,sc:0.25,tr:'Auto',d:{impact:22.5,puncture:180,slash:22.5}},
+    {n:'AoE Attack',sp:6.25,cc:0.25,cm:2,sc:0.25,tr:'Auto',isAoE:true,d:{blast:310}}]
+  },
+  {id:'/W/LarkspurPrime',n:'Larkspur Prime',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Held',mag:100,rl:4.5,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.14,cm:1.6,sc:0.5,tr:'Held',d:{impact:10,radiation:80}},
+    {n:'Alt Fire',sp:12,cc:0.14,cm:1.6,sc:0.38,tr:'Charge',d:{impact:140,blast:180,radiation:100}},
+    {n:'AoE Attack',sp:12,cc:0.14,cm:1.6,sc:0.34,tr:'Charge',isAoE:true,d:{blast:400,radiation:400}}]
+  },
+  {id:'/W/CorvasPrime',n:'Corvas Prime',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Charge',mag:20,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:2,cc:0.44,cm:3,sc:0.2,tr:'Charge',d:{impact:230,heat:330}},
+    {n:'Charged Shot',sp:2,cc:0.44,cm:3,sc:0.3,tr:'Charge',d:{impact:430,heat:530}}]
+  },
+  {id:'/W/Arbucep',n:'Arbucep',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Auto',mag:6,rl:1.72,ms:6,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.1,cm:2.9,sc:0.349,tr:'Auto',d:{blast:130}}]
+  },
+  {id:'/W/Corvas',n:'Corvas',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Charge',mag:25,rl:8,ms:1,a:[
+    {n:'Normal Attack',sp:2,cc:0.4,cm:2.6,sc:0.13,tr:'Charge',d:{impact:200,heat:240}},
+    {n:'Charged Shot',sp:2,cc:0.4,cm:2.6,sc:0.13,tr:'Charge',d:{impact:400,heat:480}}]
+  },
+  {id:'/W/Imperator',n:'Imperator',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Auto',mag:200,rl:4.25,ms:1,a:[
+    {n:'Normal Attack',sp:16.67,cc:0.24,cm:2,sc:0.12,tr:'Auto',d:{impact:20,puncture:17.5,slash:12.5}},
+    {n:'Alt Fire',sp:16.67,cc:0.24,cm:2,sc:0.1,tr:'Auto',d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/DualDecurion',n:'Dual Decurion',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Auto',mag:64,rl:1.53,ms:1,a:[
+    {n:'Normal Attack',sp:10.42,cc:0.28,cm:2.2,sc:0.14,tr:'Auto',d:{impact:49.5,puncture:30.25,slash:30.25}}]
+  },
+  {id:'/W/PrismaDualDecurions',n:'Prisma Dual Decurions',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Auto',mag:64,rl:1.53,ms:1,a:[
+    {n:'Normal Attack',sp:12.5,cc:0.3,cm:2.2,sc:0.24,tr:'Auto',d:{impact:49.5,puncture:30.25,slash:30.25}}]
+  },
+  {id:'/W/Phaedra',n:'Phaedra',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Auto',mag:240,rl:5.05,ms:1,a:[
+    {n:'Normal Attack',sp:18.75,cc:0.14,cm:2,sc:0.3,tr:'Auto',d:{impact:14,puncture:36.4,slash:5.6}}]
+  },
+  {id:'/W/Cyngas',n:'Cyngas',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Burst',mag:30,rl:1.25,ms:1,a:[
+    {n:'Normal Attack',sp:9.09,cc:0.2,cm:2.2,sc:0.3,tr:'Burst',d:{impact:39.6,puncture:39.6,slash:40.8}}]
+  },
+  {id:'/W/ARCHWINGPrismaVeritux',n:'<ARCHWING> Prisma Veritux',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.3,cm:2,sc:0.2,d:{impact:59.1,puncture:59.1,slash:275.8}},
+    {n:'Alt Fire',sp:1,cc:0.3,cm:2,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/CorufellPrime',n:'Corufell Prime',c:'Melee',t:'Heavy Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.3,cm:2.5,sc:0.2,d:{impact:108,puncture:76.5,slash:40.5}},
+    {n:'Alt Fire',sp:1.08,cc:0.3,cm:2.5,sc:0.2,d:{heat:650}}]
+  },
+  {id:'/W/ARCHWINGKnux',n:'<ARCHWING> Knux',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.13,cm:2,sc:0.3,d:{impact:400.5,puncture:22.25,slash:22.25}},
+    {n:'Alt Fire',sp:1,cc:0.13,cm:2,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/Corufell',n:'Corufell',c:'Melee',t:'Heavy Scythe',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.26,cm:2.4,sc:0.14,d:{impact:96,puncture:68,slash:36}},
+    {n:'Alt Fire',sp:1,cc:0.26,cm:2.4,sc:0.14,d:{heat:600}}]
+  },
+  {id:'/W/ARCHWINGCentaur',n:'<ARCHWING> Centaur',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.25,cm:2,sc:0.2,d:{impact:37.6,puncture:75.2,slash:263.2}}]
+  },
+  {id:'/W/ARCHWINGVeritux',n:'<ARCHWING> Veritux',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.83,cc:0.05,cm:1.5,sc:0.1,d:{impact:70.5,puncture:70.5,slash:329}},
+    {n:'Alt Fire',sp:0.83,cc:0.05,cm:1.5,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/ARCHWINGOnorix',n:'<ARCHWING> Onorix',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.15,cm:1.25,sc:0.05,d:{impact:123.6,puncture:82.4,slash:206}}]
+  },
+  {id:'/W/ARCHWINGAgkuza',n:'<ARCHWING> Agkuza',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.05,cm:1.5,sc:0.15,d:{impact:65.4,puncture:305.2,slash:65.4}},
+    {n:'Alt Fire',sp:1,cc:0.05,cm:1.5,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/ARCHWINGKaszas',n:'<ARCHWING> Kaszas',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.15,cm:2,sc:0.2,d:{impact:19.6,puncture:313.6,slash:58.8}},
+    {n:'Alt Fire',sp:1,cc:0.15,cm:2,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/ARCHWINGRathbone',n:'<ARCHWING> Rathbone',c:'Arch-Melee',t:'Arch-Melee',k:['Archmelee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.2,cm:2,sc:0.12,d:{impact:360,puncture:67.5,slash:22.5}},
+    {n:'Alt Fire',sp:0.92,cc:0.2,cm:2,sc:0.1,d:{impact:3.33,puncture:3.33,slash:3.33}}]
+  },
+  {id:'/W/AkbroncoPrime',n:'Akbronco Prime',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Semi',mag:8,rl:2.25,ms:7,a:[
+    {n:'Normal Attack',sp:4.33,cc:0.06,cm:2,sc:0.1286,tr:'Semi',d:{impact:40,puncture:5,slash:5}}]
+  },
+  {id:'/W/Akvasto',n:'Akvasto',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:12,rl:1.6,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.16,cm:1.8,sc:0.12,tr:'Semi',d:{impact:22.5,puncture:22.5,slash:45}}]
+  },
+  {id:'/W/AkmagnusPrime',n:'Akmagnus Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:16,rl:2.8,ms:1,a:[
+    {n:'Normal Attack',sp:5.67,cc:0.28,cm:2.8,sc:0.28,tr:'Semi',d:{impact:44.1,puncture:26.95,slash:26.95}}]
+  },
+  {id:'/W/Akmagnus',n:'Akmagnus',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:16,rl:3.2,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.22,cm:2,sc:0.22,tr:'Semi',d:{impact:44.1,puncture:26.95,slash:26.95}}]
+  },
+  {id:'/W/TwinVipers',n:'Twin Vipers',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:28,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:25,cc:0.15,cm:1.5,sc:0.11,tr:'Auto',d:{impact:10.2,puncture:1.7,slash:5.1}}]
+  },
+  {id:'/W/Akbronco',n:'Akbronco',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Semi',mag:4,rl:2,ms:7,a:[
+    {n:'Normal Attack',sp:5,cc:0.06,cm:2,sc:0.0314,tr:'Semi',d:{impact:33.6,puncture:4.2,slash:4.2}}]
+  },
+  {id:'/W/Aklato',n:'Aklato',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:30,rl:2.4,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.1,cm:1.8,sc:0.06,tr:'Semi',d:{impact:6,puncture:10,slash:24}}]
+  },
+  {id:'/W/Akbolto',n:'Akbolto',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:30,rl:2.6,ms:1,a:[
+    {n:'Normal Attack',sp:4.5,cc:0.16,cm:2.4,sc:0.022,tr:'Semi',d:{impact:6.4,puncture:57.6}}]
+  },
+  {id:'/W/Afuris',n:'Afuris',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:70,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:12.5,cc:0.05,cm:2,sc:0.12,tr:'Auto',d:{impact:3,puncture:14,slash:3}}]
+  },
+  {id:'/W/AklexPrime',n:'Aklex Prime',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:16,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:2.67,cc:0.25,cm:2,sc:0.25,tr:'Semi',d:{impact:15,puncture:120,slash:15}}]
+  },
+  {id:'/W/Aklex',n:'Aklex',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:12,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:1.58,cc:0.2,cm:2,sc:0.1,tr:'Semi',d:{impact:13,puncture:104,slash:13}}]
+  },
+  {id:'/W/VaykorMarelok',n:'Vaykor Marelok',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:10,rl:1.67,ms:1,a:[
+    {n:'Normal Attack',sp:2,cc:0.2,cm:1.5,sc:0.35,tr:'Semi',d:{impact:96,puncture:16,slash:48}}]
+  },
+  {id:'/W/VaykorSydon',n:'Vaykor Sydon',c:'Melee',t:'Polearm',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.21,cm:2.5,sc:0.33,d:{impact:10.65,puncture:202.35}}]
+  },
+  {id:'/W/VaykorHek',n:'Vaykor Hek',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:8,rl:2.25,ms:7,a:[
+    {n:'Normal Attack',sp:3,cc:0.25,cm:2,sc:0.1071,tr:'Semi',d:{impact:11.25,puncture:48.75,slash:15}}]
+  },
+  {id:'/W/RaktaBallistica',n:'Rakta Ballistica',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Charge',mag:20,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.05,cm:1.5,sc:0.05,tr:'Charge',d:{impact:18.75,puncture:37.5,slash:18.75}},
+    {n:'Charged Shot',sp:3.33,cc:0.05,cm:1.5,sc:0.1,tr:'Charge',d:{impact:15,puncture:270,slash:15}},
+    {n:'Alt Fire',sp:3.33,cc:0.05,cm:1.5,sc:0.05,tr:'Burst',d:{impact:18.75,puncture:37.5,slash:18.75}},
+    {n:'Alt Fire 2',sp:3.33,cc:0.05,cm:1.5,sc:0.1,tr:'Charge',d:{impact:3.33,puncture:3.33,slash:3.33}},
+    {n:'Charged Shot 2',sp:3.33,cc:0.05,cm:1.5,sc:0.25,tr:'Charge',d:{slash:734}}]
+  },
+  {id:'/W/RaktaDarkDagger',n:'Rakta Dark Dagger',c:'Melee',t:'Daggers',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.12,cm:1.8,sc:0.3,d:{puncture:88,slash:62,radiation:96}}]
+  },
+  {id:'/W/RaktaCernos',n:'Rakta Cernos',c:'Primary',t:'Bow',k:['Bow','Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.6,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.35,cm:2,sc:0.15,tr:'Charge',d:{impact:211.5,puncture:11.75,slash:11.75}},
+    {n:'Charged Shot',sp:1,cc:0.35,cm:2,sc:0.15,tr:'Charge',d:{impact:423,puncture:23.5,slash:23.5}}]
+  },
+  {id:'/W/SecuraDualCestra',n:'Secura Dual Cestra',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:120,rl:3.5,ms:1,a:[
+    {n:'Normal Attack',sp:12.5,cc:0.16,cm:1.6,sc:0.28,tr:'Auto',d:{impact:5.6,puncture:22.4}}]
+  },
+  {id:'/W/SecuraLecta',n:'Secura Lecta',c:'Melee',t:'Whip',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.25,cc:0.15,cm:1.5,sc:0.3,d:{puncture:30,slash:66,electricity:80}}]
+  },
+  {id:'/W/SecuraPenta',n:'Secura Penta',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'',mag:7,rl:2.5,ms:1,a:[
+    {n:'Normal Attack',sp:2,cc:0.26,cm:2,sc:0.26,d:{impact:75}},
+    {n:'AoE Attack',sp:2,cc:0.26,cm:2,sc:0.26,isAoE:true,d:{blast:300}}]
+  },
+  {id:'/W/SanctiCastanas',n:'Sancti Castanas',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'',mag:2,rl:1,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.24,cm:2,sc:0.1,d:{impact:2,puncture:2,slash:2}},
+    {n:'AoE Attack',sp:3.33,cc:0.24,cm:2,sc:0.34,isAoE:true,d:{electricity:300}},
+    {n:'Alt Fire',sp:3.33,cc:0.24,cm:2,sc:0.1,d:{impact:40}}]
+  },
+  {id:'/W/SanctiMagistar',n:'Sancti Magistar',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.3,cm:2,sc:0.2,d:{impact:192,puncture:36,slash:12}}]
+  },
+  {id:'/W/SanctiTigris',n:'Sancti Tigris',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Semi',mag:2,rl:1.5,ms:6,a:[
+    {n:'Normal Attack',sp:2,cc:0.15,cm:1.5,sc:0.14,tr:'Semi',d:{impact:21,puncture:21,slash:168}}]
+  },
+  {id:'/W/SynoidGammacor',n:'Synoid Gammacor',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Held',mag:80,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.2,cm:2,sc:0.28,tr:'Held',d:{magnetic:21}},
+    {n:'Alt Fire',sp:12,cc:0.2,cm:2,sc:0.28,tr:'Held',d:{impact:100}}]
+  },
+  {id:'/W/Gammacor',n:'Gammacor',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Held',mag:60,rl:1.4,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.08,cm:1.8,sc:0.2,tr:'Held',d:{magnetic:16}},
+    {n:'Alt Fire',sp:12,cc:0.08,cm:1.8,sc:0.22,tr:'Held',d:{impact:80}}]
+  },
+  {id:'/W/SynoidHeliocor',n:'Synoid Heliocor',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.16,cm:2,sc:0.4,d:{impact:238,puncture:28,slash:14}}]
+  },
+  {id:'/W/TelosAkbolto',n:'Telos Akbolto',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:30,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.13,cm:2,sc:0.29,tr:'Semi',d:{impact:7,puncture:63}}]
+  },
+  {id:'/W/TelosBoltace',n:'Telos Boltace',c:'Melee',t:'Tonfa',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.08,cc:0.2,cm:2,sc:0.35,d:{impact:21,puncture:178.5,slash:10.5}}]
+  },
+  {id:'/W/TelosBoltor',n:'Telos Boltor',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:90,rl:2.4,ms:1,a:[
+    {n:'Normal Attack',sp:9.33,cc:0.3,cm:2.4,sc:0.16,tr:'Auto',d:{impact:3,puncture:27}},
+    {n:'Alt Fire',sp:9.33,cc:0.3,cm:2.4,sc:0.1067,tr:'Auto',ms:3,d:{impact:2,puncture:6,slash:12}}]
+  },
+  {id:'/W/Paracesis',n:'Paracesis',c:'Melee',t:'Heavy Blade',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.31,cm:2.6,sc:0.22,d:{impact:48.84,puncture:17.76,slash:155.4}}]
+  },
+  {id:'/W/MK1Strun',n:'MK1-Strun',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Semi',mag:6,rl:3.75,ms:10,a:[
+    {n:'Normal Attack',sp:2.08,cc:0.075,cm:2,sc:0.06,tr:'Semi',d:{impact:9.9,puncture:2.7,slash:5.4}},
+    {n:'Alt Fire',sp:2.08,cc:0.075,cm:2,sc:0.4,tr:'Semi',ms:1,d:{impact:100}},
+    {n:'AoE Attack',sp:2.08,cc:0.075,cm:2,sc:0.4,tr:'Semi',ms:1,isAoE:true,d:{puncture:25,slash:60,blast:45}}]
+  },
+  {id:'/W/MK1Paris',n:'MK1-Paris',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Charge',mag:1,rl:0.55,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.3,cm:2,sc:0.15,tr:'Charge',d:{impact:5.75,puncture:86.25,slash:23}},
+    {n:'Charged Shot',sp:1,cc:0.3,cm:2,sc:0.15,tr:'Charge',d:{impact:11.5,puncture:184,slash:34.5}},
+    {n:'Alt Fire',sp:1,cc:0.3,cm:2,sc:0.1,tr:'Charge',d:{impact:3.33,puncture:3.33,slash:3.33}},
+    {n:'Charged Shot 2',sp:1,cc:0.3,cm:2,sc:0.2,tr:'Charge',d:{impact:50,heat:250}}]
+  },
+  {id:'/W/MK1Kunai',n:'MK1-Kunai',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:10,rl:0.75,ms:1,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.05,cm:2,sc:0.025,tr:'Auto',d:{impact:4,puncture:30,slash:6}},
+    {n:'Alt Fire',sp:3.33,cc:0.05,cm:2,sc:0.05,tr:'Auto',ms:2,d:{impact:4.8,puncture:8.4,slash:10.8}}]
+  },
+  {id:'/W/MK1Furis',n:'MK1-Furis',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:35,rl:1.4,ms:1,a:[
+    {n:'Normal Attack',sp:8.33,cc:0.05,cm:2,sc:0.01,tr:'Auto',d:{impact:1.95,puncture:9.1,slash:1.95}},
+    {n:'Alt Fire',sp:8.33,cc:0.05,cm:2,sc:0.08,tr:'Auto',d:{heat:60}}]
+  },
+  {id:'/W/MK1Furax',n:'MK1-Furax',c:'Melee',t:'Fist',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.2,cm:2,sc:0.1,d:{impact:63,puncture:13.5,slash:13.5}}]
+  },
+  {id:'/W/MK1Bo',n:'MK1-Bo',c:'Melee',t:'Staff',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.1,cm:2,sc:0.1,d:{impact:81,puncture:9}}]
+  },
+  {id:'/W/KuvaShildeg',n:'Kuva Shildeg',c:'Melee',t:'Hammer',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:0.92,cc:0.31,cm:2.7,sc:0.27,d:{impact:75.85,puncture:100.45,slash:28.7}}]
+  },
+  {id:'/W/KuvaChakkhurr',n:'Kuva Chakkhurr',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Semi',mag:11,rl:3.3,ms:1,a:[
+    {n:'Normal Attack',sp:1.17,cc:0.5,cm:2.3,sc:0.27,tr:'Semi',d:{impact:260}},
+    {n:'AoE Attack',sp:1.17,cc:0.5,cm:2.3,sc:0.27,tr:'Semi',isAoE:true,d:{puncture:52,slash:29,blast:25}}]
+  },
+  {id:'/W/KuvaTwinStubbas',n:'Kuva Twin Stubbas',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Auto',mag:114,rl:2.7,ms:1,a:[
+    {n:'Normal Attack',sp:10,cc:0.23,cm:1.9,sc:0.31,tr:'Auto',d:{impact:11.61,puncture:2.7,slash:12.69}}]
+  },
+  {id:'/W/KuvaSeer',n:'Kuva Seer',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:9,rl:2.3,ms:1,a:[
+    {n:'Normal Attack',sp:2.5,cc:0.21,cm:1.9,sc:0.33,tr:'Semi',d:{impact:26.2,puncture:68.12,slash:36.68}},
+    {n:'AoE Attack',sp:2.5,cc:0.21,cm:1.9,sc:0.33,tr:'Semi',isAoE:true,d:{corrosive:69}}]
+  },
+  {id:'/W/KuvaKraken',n:'Kuva Kraken',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Burst',mag:21,rl:1.5,ms:1,a:[
+    {n:'Normal Attack',sp:6.77,cc:0.21,cm:2.3,sc:0.29,tr:'Burst',d:{impact:32.25,puncture:5.38,slash:5.38}},
+    {n:'Alt Fire',sp:6.77,cc:0.21,cm:2.3,sc:0.29,tr:'Burst',d:{impact:32.25,puncture:5.38,slash:5.38}}]
+  },
+  {id:'/W/KuvaBrakk',n:'Kuva Brakk',c:'Secondary',t:'Shotgun',k:['Shotgun'],tr:'Semi',mag:11,rl:1.1,ms:10,a:[
+    {n:'Normal Attack',sp:5,cc:0.29,cm:2,sc:0.111,tr:'Semi',d:{impact:6.75,puncture:3.75,slash:4.5}}]
+  },
+  {id:'/W/KuvaGhoulsaw',n:'Kuva Ghoulsaw',c:'Melee',t:'Blade Saw',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1.2,cc:0.25,cm:2.1,sc:0.32,d:{impact:40.09,puncture:48.53,slash:122.38}}]
+  },
+  {id:'/W/KuvaQuartakk',n:'Kuva Quartakk',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:88,rl:1.7,ms:1,a:[
+    {n:'Normal Attack',sp:4.83,cc:0.21,cm:1.9,sc:0.33,tr:'Auto',d:{impact:19.98,puncture:15.66,slash:18.36}},
+    {n:'Alt Fire',sp:4.83,cc:0.21,cm:1.9,sc:0.27,tr:'Burst',d:{impact:19.98,puncture:15.66,slash:18.36}}]
+  },
+  {id:'/W/KuvaOgris',n:'Kuva Ogris',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Semi',mag:3,rl:2.1,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.09,cm:2,sc:0.47,tr:'Semi',d:{impact:18.9,puncture:8.1}},
+    {n:'Charged Shot',sp:1.5,cc:0.09,cm:2,sc:0.47,tr:'Semi',d:{impact:18.9,puncture:8.1}},
+    {n:'AoE Attack',sp:1.5,cc:0.09,cm:2,sc:0.47,tr:'Semi',isAoE:true,d:{puncture:183,slash:155,blast:349}}]
+  },
+  {id:'/W/KuvaKarak',n:'Kuva Karak',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:70,rl:1.7,ms:1,a:[
+    {n:'Normal Attack',sp:11.67,cc:0.23,cm:2.1,sc:0.31,tr:'Auto',d:{impact:7.13,puncture:6.21,slash:9.66}}]
+  },
+  {id:'/W/KuvaHind',n:'Kuva Hind',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Burst',mag:90,rl:2.3,ms:1,a:[
+    {n:'Normal Attack',sp:9.09,cc:0.25,cm:2.1,sc:0.33,tr:'Burst',d:{impact:7.5,puncture:7.5,slash:15}},
+    {n:'Alt Fire',sp:9.09,cc:0.25,cm:2.1,sc:0.21,tr:'Semi',d:{impact:18,puncture:18,slash:54}},
+    {n:'Alt Fire 2',sp:9.09,cc:0.25,cm:2.1,sc:0.33,tr:'Auto',d:{impact:6,puncture:6,slash:18}}]
+  },
+  {id:'/W/KuvaDrakgoon',n:'Kuva Drakgoon',c:'Primary',t:'Shotgun',k:['Shotgun','PRIMARY'],tr:'Charge',mag:11,rl:2,ms:10,a:[
+    {n:'Normal Attack',sp:3.33,cc:0.19,cm:2.1,sc:0.09,tr:'Charge',d:{impact:4.6,puncture:4.6,slash:13.8}},
+    {n:'Charged Shot',sp:3.33,cc:0.19,cm:2.1,sc:0.09,tr:'Charge',d:{impact:4.6,puncture:4.6,slash:36.8}}]
+  },
+  {id:'/W/KuvaGrattler',n:'Kuva Grattler',c:'Arch-Gun',t:'Arch-Gun',k:['Archgun'],tr:'Auto',mag:60,rl:4,ms:1,a:[
+    {n:'Normal Attack',sp:5.55,cc:0.27,cm:2.1,sc:0.27,tr:'Auto',d:{impact:5,puncture:40,slash:5}},
+    {n:'AoE Attack',sp:5.55,cc:0.27,cm:2.1,sc:0.27,tr:'Auto',isAoE:true,d:{blast:155}}]
+  },
+  {id:'/W/ProvaVandal',n:'Prova Vandal',c:'Melee',t:'Machete',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.14,cm:2,sc:0.32,d:{impact:80,electricity:118}}]
+  },
+  {id:'/W/Lanka',n:'Lanka',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Charge',mag:10,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.2,cm:2,sc:0.25,tr:'Charge',d:{electricity:200}},
+    {n:'Charged Shot',sp:1,cc:0.2,cm:2,sc:0.25,tr:'Charge',d:{electricity:525}}]
+  },
+  {id:'/W/Dera',n:'Dera',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:45,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:11.25,cc:0.08,cm:1.6,sc:0.22,tr:'Auto',d:{impact:6,puncture:22.5,slash:1.5}},
+    {n:'Alt Fire',sp:11.25,cc:0.08,cm:1.6,sc:0.18,tr:'Auto',d:{impact:40,puncture:130,slash:80,magnetic:80}}]
+  },
+  {id:'/W/Prova',n:'Prova',c:'Melee',t:'Machete',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.14,cm:2,sc:0.16,d:{impact:52,electricity:76}}]
+  },
+  {id:'/W/DeraVandal',n:'Dera Vandal',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:60,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:11.25,cc:0.08,cm:2,sc:0.3,tr:'Auto',d:{impact:6.4,puncture:24,slash:1.6}},
+    {n:'Alt Fire',sp:11.25,cc:0.08,cm:2,sc:0.22,tr:'Auto',d:{impact:50,puncture:140,slash:90,magnetic:90}}]
+  },
+  {id:'/W/FluxRifle',n:'Flux Rifle',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Held',mag:50,rl:1.75,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.1,cm:2,sc:0.24,tr:'Held',d:{puncture:4.84,slash:17.16}}]
+  },
+  {id:'/W/Spectra',n:'Spectra',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Held',mag:60,rl:1.8,ms:1,a:[
+    {n:'Normal Attack',sp:12,cc:0.14,cm:2,sc:0.22,tr:'Held',d:{puncture:7.56,slash:10.44}}]
+  },
+  {id:'/W/Supra',n:'Supra',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Auto',mag:180,rl:3,ms:1,a:[
+    {n:'Normal Attack',sp:12.5,cc:0.12,cm:1.8,sc:0.3,tr:'Auto',d:{impact:4,puncture:30,slash:6}},
+    {n:'Alt Fire',sp:12.5,cc:0.12,cm:1.8,sc:0.1,tr:'Auto',d:{impact:40}}]
+  },
+  {id:'/W/Ogris',n:'Ogris',c:'Primary',t:'Sniper',k:['Sniper','Rifle','PRIMARY'],tr:'Charge',mag:5,rl:2.5,ms:1,a:[
+    {n:'Normal Attack',sp:1.5,cc:0.05,cm:2,sc:0.35,tr:'Charge',d:{blast:100}},
+    {n:'Charged Shot',sp:1.5,cc:0.05,cm:2,sc:0.35,tr:'Charge',d:{blast:100}},
+    {n:'AoE Attack',sp:1.5,cc:0.05,cm:2,sc:0.35,tr:'Charge',isAoE:true,d:{blast:600}}]
+  },
+  {id:'/W/Ignis',n:'Ignis',c:'Primary',t:'Rifle',k:['Rifle','PRIMARY'],tr:'Held',mag:150,rl:2,ms:1,a:[
+    {n:'Normal Attack',sp:8,cc:0.11,cm:2,sc:0.27,tr:'Held',d:{heat:33}}]
+  },
+  {id:'/W/Acrid',n:'Acrid',c:'Secondary',t:'Pistol',k:['Pistol'],tr:'Semi',mag:15,rl:1.2,ms:1,a:[
+    {n:'Normal Attack',sp:5,cc:0.05,cm:2,sc:0.1,tr:'Semi',d:{toxin:43}}]
+  },
+  {id:'/W/SunMoon',n:'Sun & Moon',c:'Melee',t:'Dual Katanas',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0.2,cm:2.4,sc:0.22,d:{impact:38,puncture:45.6,slash:106.4}}]
+  },
+  {id:'/W/VinquibusMelee',n:'Vinquibus (Melee)',c:'Melee',t:'Melee',k:['Melee'],tr:'',mag:0,rl:0,ms:1,a:[
+    {n:'Normal Attack',sp:1,cc:0,cm:2,sc:0.2,d:{puncture:182,slash:78}},
+    {n:'Alt Fire',sp:1,cc:0,cm:2,sc:0.2,d:{puncture:182,slash:78}}]
+  },
 ];
 
 // ============================================================================
@@ -1503,6 +2821,8 @@ const state = {
   quantize: false,
   allowUncappedArmor: false,
   beamMsSquared: false,
+  kuvaFrom: 'slash',
+  kuvaPct: 0,
   magneticEnabled: false,
   magneticStacks: 0,
   heatInherit: false,
@@ -1529,11 +2849,11 @@ const ACTIVE_STATE_FIELDS = [
   'ocucorTendrils','ocucorRefill','evo2Idx','evo3Idx','evo4Idx','evo5Idx',
   'enemyId','enemyLvl','steelPath','overguard','shieldGate','deviation','emeraldBonus','extraStrip','primerTypes','primerStatusTypes',
   'startStacksPct','fullBuffs','killRate','ammoReserve','ammoEffExtra',
-  'prePrimed','vigilante','quantize','allowUncappedArmor','beamMsSquared','magneticEnabled','magneticStacks','heatInherit','alternativeAcuity','slashTrueDamage','heatDurationAlternative','forceMaxArcaneStacks','q','cat','modSearch','chartMode','buffSubTab','buffSearch'
+  'prePrimed','vigilante','quantize','allowUncappedArmor','beamMsSquared','kuvaFrom','kuvaPct','magneticEnabled','magneticStacks','heatInherit','alternativeAcuity','slashTrueDamage','heatDurationAlternative','forceMaxArcaneStacks','q','cat','modSearch','chartMode','buffSubTab','buffSearch'
 ];
 
 const MECHANIC_DEFAULTS = {
-  allowUncappedArmor:false,beamMsSquared:false,magneticEnabled:false,magneticStacks:0,
+  allowUncappedArmor:false,beamMsSquared:false,kuvaFrom:'slash',kuvaPct:0,magneticEnabled:false,magneticStacks:0,
   heatInherit:false,alternativeAcuity:false,slashTrueDamage:false,heatDurationAlternative:false,forceMaxArcaneStacks:false
 };
 function restoreMechanicDefaults(source){
@@ -1625,7 +2945,7 @@ const WEAPON_BUILD_FIELDS = [
   'ocucorTendrils','ocucorRefill','evo2Idx','evo3Idx','evo4Idx','evo5Idx','enemyId','enemyLvl',
   'steelPath','overguard','shieldGate','deviation','emeraldBonus','extraStrip','primerTypes','primerStatusTypes',
   'startStacksPct','fullBuffs','killRate','ammoReserve','ammoEffExtra',
-  'prePrimed','vigilante','quantize','allowUncappedArmor','beamMsSquared','magneticEnabled','magneticStacks','heatInherit','alternativeAcuity','slashTrueDamage','heatDurationAlternative','forceMaxArcaneStacks','abilityStrengthPct','buffs','rivens'
+  'prePrimed','vigilante','quantize','allowUncappedArmor','beamMsSquared','kuvaFrom','kuvaPct','magneticEnabled','magneticStacks','heatInherit','alternativeAcuity','slashTrueDamage','heatDurationAlternative','forceMaxArcaneStacks','abilityStrengthPct','buffs','rivens'
 ];
 
 function captureWeaponBuild(){
@@ -2259,6 +3579,15 @@ function computeBuildStats(snap, opts={}){
 
   // Elements & IPS
   const innate = {...mode.d};
+  if (/kuva/i.test(w.n) && Number(snap.kuvaPct) > 0) {
+    const from = snap.kuvaFrom || 'slash';
+    const pct = clamp(Number(snap.kuvaPct) || 0, 0, 100) / 100;
+    if (innate[from] > 0) {
+      const moved = innate[from] * pct;
+      innate[from] -= moved;
+      innate.kuva = (innate.kuva || 0) + moved;
+    }
+  }
   if (S.flatDmg) {
     const tot = Object.values(innate).reduce((a,b)=>a+b,0) || 1;
     for (const k in innate) innate[k] += S.flatDmg * (innate[k] / tot);
@@ -2277,6 +3606,11 @@ function computeBuildStats(snap, opts={}){
     let v = elemRaw[el] * baseDmgBucket;
     if (snap.quantize) v = quantize16(v, quantizationBase);
     if (v > 0) out[el] = v;
+  }
+  if (innate.kuva > 0) {
+    let v = innate.kuva * baseDmgBucket;
+    if (snap.quantize) v = quantize16(v, quantizationBase);
+    if (v > 0) out.kuva = v;
   }
   const tauCombination = applySimpleTauCombination(out, mods, standaloneDetails, chain);
   const moddedBaseShot = Object.values(out).reduce((a,b) => a+b, 0);
@@ -3336,7 +4670,23 @@ function renderWeaponControls(){
       <div class="note">Hover a tier selector for perk details. Conditional and variant-dependent effects are not included in damage. Ammo-capacity (magSet) perks affect reserve capacity only; this simulator uses the user-supplied reserve and does not change magazine size.</div>
     </div>`;
   }
+  if (/kuva/i.test(w.n)) {
+    const kuvaTypes = ['impact','puncture','slash','heat','cold','electricity','toxin','blast','radiation','gas','viral','corrosive','magnetic'];
+    spHtml += `<div class="chain" style="margin-top:8px">
+      <div class="row tight" style="margin:0;align-items:flex-end">
+        <div><label class="lbl">Kuva conversion (VERIFY_WIKI)</label>
+          <div class="row tight" style="margin:0">
+            <select id="selKuvaFrom" style="max-width:150px">${kuvaTypes.map(t=>`<option value="${t}" ${state.kuvaFrom===t?'selected':''}>${cap(t)}</option>`).join('')}</select>
+            <input type="number" id="numKuvaPct" min="0" max="100" step="1" value="${state.kuvaPct}" style="max-width:90px" title="Percent converted to Kuva">
+          </div>
+        </div>
+      </div>
+      <div class="note">Converts the chosen % of the selected damage type into Kuva damage for this Kuva weapon. Exact in-game conversion values are not verified; Kuva resistance interactions are not modeled.</div>
+    </div>`;
+  }
   $('specialsArea').innerHTML = spHtml;
+  if ($('selKuvaFrom')) $('selKuvaFrom').onchange = e => { state.kuvaFrom = e.target.value; recalculate(); };
+  if ($('numKuvaPct')) $('numKuvaPct').oninput = e => { state.kuvaPct = clamp(+e.target.value || 0, 0, 100); recalculate(); };
   if ($('rngTendrils')) $('rngTendrils').oninput = e => { state.ocucorTendrils = +e.target.value; renderWeaponControls(); recalculate(); };
   if ($('chkOcucorRefill')) $('chkOcucorRefill').onchange = e => { state.ocucorRefill = e.target.checked; recalculate(); };
   ['evo2', 'evo3', 'evo4', 'evo5'].forEach(tier => {
@@ -4714,10 +6064,36 @@ const SELFTEST_CASES = [
     for(let index=0;index<8;index++) selfTestAssert(!optimizerCandidates(snap,'slot',index,'sus15',null).includes(id),'excluded mod offered in slot '+(index+1));
     optimizerPool.exclude.clear();
     selfTestAssert(optimizerCandidates(snap,'slot',0,'sus15',null).includes(id),'allowed mod missing from its own slot candidates');
+  }},
+  {name:'Weapon catalog integrity and special weapon coverage',run:()=>{
+    const ids=new Set(),names=new Set();
+    for(const w of W){
+      selfTestAssert(!ids.has(w.id),'duplicate weapon id '+w.id);ids.add(w.id);
+      const norm=w.n.toLowerCase().replace(/[^a-z0-9]/g,'');
+      selfTestAssert(!names.has(norm),'duplicate weapon name '+w.n);names.add(norm);
+      selfTestAssert(Array.isArray(w.a)&&w.a.length>0,w.id+' has no modes');
+      selfTestAssert(w.a[0].sp>0,w.id+' has invalid fire rate');
+      for(const mode of w.a) selfTestAssert(mode.d&&Object.keys(mode.d).length>0,w.id+' mode '+mode.n+' has no damage');
+    }
+    selfTestAssert(W.length>=400,'expected an expanded catalog, got '+W.length+' weapons');
+    for(const id of Object.keys(INCARNON_EVOS)) selfTestAssert(W.some(w=>w.id===id),'Incarnon weapon '+id+' missing from catalog');
+    selfTestAssert(W.filter(w=>/kuva/i.test(w.n)).length>=20,'expected at least 20 Kuva weapons');
+  }},
+  {name:'Kuva conversion moves damage into the kuva bucket',run:()=>{
+    const base=selfTestSnapshot({wId:'/W/KuvaBrakk',modeIdx:0,slots:[],arcaneId:'none',kuvaFrom:'slash',kuvaPct:0});
+    const converted=selfTestSnapshot({wId:'/W/KuvaBrakk',modeIdx:0,slots:[],arcaneId:'none',kuvaFrom:'slash',kuvaPct:25});
+    const baseCalc=computeBuildStats(base,{rampFrac:1}),convCalc=computeBuildStats(converted,{rampFrac:1});
+    selfTestAssert(!(baseCalc.out.kuva>0),'kuva bucket present without conversion');
+    selfTestAssert(convCalc.out.kuva>0,'kuva bucket missing after conversion');
+    selfTestAssert(convCalc.out.slash<baseCalc.out.slash,'source bucket was not reduced');
+    const sum=c=>Object.values(c.out).reduce((a,b)=>a+b,0);
+    selfTestClose(sum(convCalc),sum(baseCalc),1e-6);
+    const nonKuva=computeBuildStats(selfTestSnapshot({wId:'/W/BratonPrime',modeIdx:2,slots:[],arcaneId:'none',kuvaFrom:'slash',kuvaPct:50}),{rampFrac:1});
+    selfTestAssert(!(nonKuva.out.kuva>0),'non-Kuva weapon produced kuva damage');
   }}
 ];
 
-const STANDALONE_TESTS_SOURCE = "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport fs from 'node:fs';\nimport vm from 'node:vm';\n\nconst htmlPath = process.env.WARFRAME_HTML || new URL('./Warframe_DPS_Calc.html', import.meta.url);\nconst html = fs.readFileSync(htmlPath, 'utf8');\nconst scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];\nassert.ok(scripts.length, 'inline calculator script not found');\n\nfunction makeElement(tag = 'div') {\n  const el = {\n    tagName: tag.toUpperCase(), style: {}, dataset: {}, children: [], options: [], files: [],\n    value: '', checked: false, disabled: false, hidden: false, textContent: '', _innerHTML: '',\n    classList: {add() {}, remove() {}, toggle() {}, contains() { return false; }},\n    setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k]; },\n    addEventListener() {}, removeEventListener() {}, appendChild(c) { this.children.push(c); return c; },\n    removeChild() {}, remove() {}, click() {}, focus() {}, blur() {},\n    querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n    getContext() { return new Proxy({measureText() { return {width: 10}; }}, {\n      get(target, prop) { return prop in target ? target[prop] : () => {}; },\n      set(target, prop, value) { target[prop] = value; return true; }\n    }); },\n    getBoundingClientRect() { return {width: 800, height: 400, left: 0, top: 0}; },\n    closest() { return null; }, contains() { return false; }\n  };\n  Object.defineProperty(el, 'innerHTML', {get() { return this._innerHTML; }, set(value) { this._innerHTML = String(value); this.children = []; }});\n  el.parentElement = {hidden: false, style: {}, querySelectorAll() { return []; }};\n  return el;\n}\n\nconst document = {\n  elements: {},\n  getElementById(id) { if (!this.elements[id]) this.elements[id] = makeElement(); return this.elements[id]; },\n  querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n  createElement(tag) { return makeElement(tag); }, body: makeElement('body'), documentElement: makeElement('html')\n};\nconst store = new Map();\nconst context = {\n  console, document, navigator: {language: 'en-US', clipboard: {writeText: async () => {}}},\n  localStorage: {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear()},\n  sessionStorage: {getItem: () => null, setItem() {}, removeItem() {}},\n  location: {href: 'https://example.test/', hash: ''}, history: {replaceState() {}},\n  setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask,\n  URL, Blob, TextEncoder, TextDecoder, atob, btoa, performance,\n  fetch: async () => { throw new Error('network disabled in tests'); },\n  alert() {}, confirm: () => true, requestAnimationFrame: cb => setTimeout(cb, 0), cancelAnimationFrame: clearTimeout,\n  getComputedStyle: () => ({getPropertyValue: () => ''})\n};\ncontext.window = context; context.globalThis = context; context.self = context;\nvm.createContext(context);\nvm.runInContext(scripts.at(-1)[1], context, {filename: 'Warframe_DPS_Calc.inline.js'});\nvm.runInContext(`globalThis.__testApi = {\n  criticalTierChances, criticalExpectedTier, criticalColorForTier, enemyArmorDamageReduction,\n  slashTickRaw, blastDetonationRaw, quantize16, computeBuildStats, simulateBuild,\n  createDefenseTracker, selfTestSnapshot, dataBundleForExport, normalizeDataBundle,\n  diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests,\n  weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,\n  optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild,\n  state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource,\n  optimizerPoolState, cycleOptimizerPoolState\n};`, context);\nconst api = context.__testApi;\nconst close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);\n\nfunction critSnapshot(cc, vigilante = false, headcrit = true) {\n  const mode = api.getWeapon('/W/BratonPrime').a[2];\n  const rv = {id: 'crit', wId: '/W/BratonPrime', name: 'crit', pos: [\n    {stat: 'flatCC', val: (cc - mode.cc) * 100},\n    {stat: 'flatCd', val: (3 - mode.cm) * 100}\n  ]};\n  return api.selfTestSnapshot({\n    wId: '/W/BratonPrime', modeIdx: 2, slots: ['rv:crit'], rivens: [rv], weakpoint: true,\n    enemyId: headcrit ? 'corrupted_hg' : 'corpus_tech', enemyLvl: 1, steelPath: false,\n    exilusId: vigilante ? 'vigilante_supplies' : 'none', vigilante, fullBuffs: false, startStacksPct: 0\n  });\n}\n\nfunction beamSnapshot(wId, modeIdx, ms, toggle, mods = []) {\n  const slots = [...mods], rivens = [];\n  if (ms === 2) {\n    slots.push('rv:ms');\n    rivens.push({id: 'ms', wId, name: 'ms', pos: [{stat: 'ms', val: 100}]});\n  }\n  return api.selfTestSnapshot({\n    wId, modeIdx, slots, rivens, beamMsSquared: toggle, enemyId: 'grineer_hg', enemyLvl: 9999,\n    steelPath: false, fullBuffs: false, startStacksPct: 0\n  });\n}\n\nfunction rivenFixture(id, value = 100, wId = '/W/BratonPrime') {\n  return {id, wId, name: id, pos: [{stat: 'dmg', val: value}]};\n}\n\nfunction rivenIds(slots) {\n  return slots.filter(id => typeof id === 'string' && id.startsWith('rv:'));\n}\n\ntest('critical tier probabilities and colors', () => {\n  close(api.criticalExpectedTier(0.25), 0.25);\n  close(api.criticalExpectedTier(1.5), 1.5);\n  close(api.criticalExpectedTier(2), 2);\n  close(api.criticalExpectedTier(2.5), 2.5);\n  close(api.criticalExpectedTier(3.5), 3.5);\n  assert.equal(api.criticalColorForTier(1), 'yellow');\n  assert.equal(api.criticalColorForTier(2), 'orange');\n  assert.equal(api.criticalColorForTier(3), 'red');\n});\n\ntest('critical tier probability table', () => {\n  const tiers = api.criticalTierChances(1.25);\n  assert.equal(tiers.length, 2);\n  close(tiers[0].chance, 0.75);\n  close(tiers[1].chance, 0.25);\n});\n\ntest('full simulation exposes layered TTK results', () => {\n  const sim = api.simulateBuild(api.selfTestSnapshot());\n  assert.ok(sim.ttkLayers);\n  assert.ok(Array.isArray(sim.hitSequence));\n  assert.ok(Object.hasOwn(sim, 'ttk'));\n});\n\ntest('enemy armor DR curve including exceptional armor', () => {\n  close(api.enemyArmorDamageReduction(0), 0);\n  close(api.enemyArmorDamageReduction(300), 0.3);\n  close(api.enemyArmorDamageReduction(2700), 0.9);\n  close(api.enemyArmorDamageReduction(3000), 0.9);\n  close(api.enemyArmorDamageReduction(3000, true), 3000 / 3300);\n  const snap = api.selfTestSnapshot({enemyId: 'grineer_hg', enemyLvl: 9999, steelPath: false});\n  close(api.computeBuildStats(snap, {rampFrac: 1}).enemy.dr, 0.9);\n  assert.ok(api.computeBuildStats({...snap, allowUncappedArmor: true}, {rampFrac: 1}).enemy.dr > 0.9);\n});\n\ntest('Slash and Blast raw tick formulas', () => {\n  close(api.slashTickRaw(200, 2), 140);\n  close(api.blastDetonationRaw(10, 200), 600);\n});\n\ntest('1/32 quantization', () => {\n  close(api.quantize16(10.4, 32), 10);\n  close(api.quantize16(10.6, 32), 11);\n});\n\ntest('GunCO additive and multiplicative buckets', () => {\n  const snap = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/GalvanizedAptitude'], arcaneId: 'none'});\n  const additive = api.computeBuildStats(snap, {rampFrac: 1, activeStatusTypes: 2});\n  const multiplicative = api.computeBuildStats({...snap, guncoMode: 'multiplicative'}, {rampFrac: 1, activeStatusTypes: 2});\n  close(additive.guncoBonus, 1.6); close(additive.baseDmgBucket, 2.6);\n  close(multiplicative.baseDmgBucket, 1); close(multiplicative.multGunCO, 2.6);\n});\n\ntest('IPS distribution and multishot', () => {\n  const base = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2}), {rampFrac: 1});\n  close(Object.values(base.resistWeightedShares).reduce((a, b) => a + b, 0), 1);\n  close(Object.values(base.out).reduce((a, b) => a + b, 0), base.moddedBaseShot);\n  const modded = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/SplitChamber']}), {rampFrac: 1});\n  close(modded.msFinal, modded.baseMs * 1.9);\n});\n\ntest('TTK layer order', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 20});\n  tracker.add(30, {t: 1, type: 'direct', overguardAmount: 30});\n  const result = tracker.result();\n  close(result.ttkLayers.overguard.remaining, 0);\n  close(result.ttkLayers.shield.remaining, 40);\n  close(result.ttkLayers.health.remaining, 100);\n});\n\ntest('Toxin bypass and weakpoint gate bypass', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 0}, {shieldGate: true});\n  tracker.add(50, {t: 1, type: 'direct', overguardAmount: 50});\n  tracker.add(20, {t: 1.05, type: 'toxin', overguardAmount: 20});\n  tracker.add(10, {t: 1.06, type: 'direct', overguardAmount: 10});\n  tracker.add(10, {t: 1.07, type: 'direct', weakpoint: true, overguardAmount: 10});\n  close(tracker.result().ttkLayers.health.remaining, 88.5);\n});\n\ntest('data bundle round trip', () => {\n  const bundle = api.dataBundleForExport();\n  const normalized = api.normalizeDataBundle(bundle);\n  const diff = api.diffDataBundles(bundle, normalized);\n  assert.equal(normalized.schemaVersion, 1);\n  assert.equal(diff.weapons.added.length, 0);\n  assert.ok(Object.hasOwn(diff, 'arcanes'));\n});\n\ntest('number formatting carries into next unit', () => {\n  assert.equal(api.fxShort(999.6), '1.0K');\n  assert.equal(api.fxShort(999950), '1.00M');\n});\n\ntest('Murmur OCR alias', () => {\n  const parsed = api.parseRivenStatsFromText('Dmg vs Murmur +55%');\n  assert.equal(parsed.pos.length, 1);\n  assert.equal(parsed.pos[0].stat, 'fac_Murmur');\n});\n\ntest('optimizer activation compatibility', () => {\n  const sim = {totals: {toxin: 0, toxic_lash: 0}, finalCalc: {shares: {}}};\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), false);\n  sim.totals.toxin = 1;\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), true);\n});\n\ntest('weakpoint headcrit tiers and Vigilante through computeBuildStats', () => {\n  const expected = [3.5, 6, 8, 10, 12, 14];\n  [0.5, 1, 1.5, 2, 2.5, 3].forEach((cc, index) => {\n    close(api.computeBuildStats(critSnapshot(cc), {rampFrac: 1}).weakpointAvgCrit, expected[index]);\n  });\n  close(api.computeBuildStats(critSnapshot(1, true), {rampFrac: 1}).weakpointAvgCrit, 6.2);\n  const nonHeadcrit = [2, 3, 4, 5, 6, 7];\n  [0.5, 1, 1.5, 2, 2.5, 3].forEach((cc, index) => {\n    close(api.computeBuildStats(critSnapshot(cc, false, false), {rampFrac: 1}).weakpointAvgCrit, nonHeadcrit[index]);\n  });\n});\n\ntest('layer-neutral cascade and simulated viral Overguard state', () => {\n  const tracker = api.createDefenseTracker({hp: 1000, shield: 30, overguard: 20});\n  tracker.add(42.5, {t: 1, type: 'impact', healthAmount: 42.5, shieldAmount: 50, overguardAmount: 100});\n  const layers = tracker.result().ttkLayers;\n  close(layers.overguard.remaining, 0);\n  close(layers.shield.remaining, 0);\n  close(layers.health.remaining, 991.5);\n  const sim = api.simulateBuild(api.selfTestSnapshot({\n    wId: '/W/BratonPrime', modeIdx: 2, slots: [], enemyId: 'grineer_hg', enemyLvl: 9999,\n    steelPath: false, overguard: true, prePrimed: true\n  }));\n  close(sim.peakViralStacks, 10);\n  assert.ok(sim.ttkLayers.overguard.initial > 0);\n  assert.ok(sim.hitSequence.some(hit => hit.layer === 'overguard'));\n});\n\ntest('shield gate mitigates the next 0.1s tick only', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 10, overguard: 0}, {shieldGate: true});\n  for (const t of [1, 1.1, 1.2]) tracker.add(10, {t, type: 'direct', healthAmount: 10, shieldAmount: 10, overguardAmount: 10});\n  const hits = tracker.result().hitSequence.filter(hit => hit.layer === 'health');\n  assert.equal(hits.length, 2);\n  close(hits[0].t, 1.1); close(hits[0].amount, 0.5);\n  close(hits[1].t, 1.2); close(hits[1].amount, 10);\n});\n\ntest('wrapped Public Export JSON hygiene and downgrade warning', () => {\n  const mod = (name, extra = {}) => ({name, compat: 'Rifle', upgradeEntries: [{tag: 'Damage vs Sentients', upgradeValue: 0.55}], ...extra});\n  const bundle = api.recordsToDataBundle({\n    ExportWeapons: [\n      {name: 'Braton Prime', gamePatch: '44.0.0', damagePerShot: {dt_impact: 999}, behaviours: [{name: 'Normal Attack', damagePerShot: {dt_impact: 10}, fireRate: 9.58}]},\n      {name: 'Lex Prime', damagePerShot: {dt_impact: 999}, behaviours: []}\n    ],\n    ExportUpgrades: {\n      valid: mod('Valid Rifle Mod'),\n      starter: mod('Starter Mod', {isStarter: true}),\n      frivolous: mod('Frivolous Mod', {isFrivilous: true}),\n      codex: mod('Codex Excluded', {excludeFromCodex: true})\n    }\n  }, 'wrapped mock');\n  assert.equal(bundle.catalogs.API_MODS.length, 1);\n  close(bundle.catalogs.API_MODS[0].s.fac.Sentient, 0.55);\n  const braton = bundle.catalogs.W.find(weapon => weapon.id === '/W/BratonPrime');\n  close(braton.a.find(mode => mode.n === 'Normal Attack').d.impact, 10);\n  const lex = bundle.catalogs.W.find(weapon => weapon.id === '/W/LexPrime');\n  assert.notEqual(lex.a[0].d.impact, 999);\n  assert.equal(bundle.gamePatch, '44.0.0');\n  assert.ok(bundle.downgradeWarning);\n});\n\ntest('beam M-squared DoT scaling on reference beam weapons', () => {\n  for (const [wId, modeIdx, mods] of [['/W/Torid', 0, []], ['/W/KuvaNukor', 0, ['/M/PathogenRounds']]]) {\n    const base = api.simulateBuild(beamSnapshot(wId, modeIdx, 1, false, mods));\n    const linear = api.simulateBuild(beamSnapshot(wId, modeIdx, 2, false, mods));\n    const squared = api.simulateBuild(beamSnapshot(wId, modeIdx, 2, true, mods));\n    close(linear.totals.toxin / base.totals.toxin, 2, 1e-6);\n    close(squared.totals.toxin / base.totals.toxin, 4, 1e-6);\n  }\n  const base = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 1, false, ['/M/PathogenRounds']));\n  const linear = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 2, false, ['/M/PathogenRounds']));\n  const squared = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 2, true, ['/M/PathogenRounds']));\n  const linearRatio = linear.totals.toxin / base.totals.toxin;\n  const squaredRatio = squared.totals.toxin / base.totals.toxin;\n  assert.ok(linearRatio > 1.8 && squaredRatio > 3.5 && squaredRatio > linearRatio * 1.5);\n});\n\ntest('optimizer ranks self-priming GunCO and checks candidate Toxin', () => {\n  const base = api.selfTestSnapshot({wId: '/W/Ocucor', modeIdx: 0, slots: [], primerTypes: 0, arcaneId: 'none'});\n  const galvanized = api.selfTestSnapshot({wId: '/W/Ocucor', modeIdx: 0, slots: ['/M/GalvanizedShot'], primerTypes: 0, arcaneId: 'none'});\n  assert.ok(api.optimizerFastScore(galvanized, 'sus15') > api.optimizerFastScore(base, 'sus15'));\n  const plain = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: [], primerTypes: 0, arcaneId: 'none'});\n  const toxin = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/InfectedClip'], primerTypes: 0, arcaneId: 'blight'});\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, null, plain), false);\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, null, toxin), true);\n  assert.ok(!api.optimizerCandidates(plain, 'arcane', 0, 'sus15', null).includes('blight'));\n  assert.ok(api.optimizerCandidates(toxin, 'arcane', 0, 'sus15', null).includes('blight'));\n});\n\ntest('Overguard caps effective Cold stacks', () => {\n  const sim = api.simulateBuild(api.selfTestSnapshot({\n    wId: '/W/Ocucor', modeIdx: 0, slots: ['/M/DeepFreeze'], arcaneId: 'secondary_shiver',\n    enemyId: 'grineer_hg', enemyLvl: 9999, steelPath: false, overguard: true, fullBuffs: true\n  }));\n  assert.ok(sim.peakColdStacks <= 4 + 1e-8);\n});\n\ntest('offline shared-build hash round trip', async () => {\n  const hash = await api.encodeSharedBuild();\n  assert.ok(hash.startsWith('#b='));\n  const build = await api.decodeSharedBuild(hash);\n  assert.equal(typeof build.wId, 'string');\n  assert.ok(Array.isArray(build.slots));\n});\n\ntest('Riven calculation keeps one valid Riven and skips dangling entries', () => {\n  const first = rivenFixture('unique-first', 100);\n  const second = rivenFixture('unique-second', 300);\n  const malformed = {id: 'unique-malformed', wId: '/W/BratonPrime', pos: null};\n  const valid = api.validRivenSlotIds([first, second, malformed], '/W/BratonPrime');\n  const sanitized = api.sanitizeRivenSlots(['rv:unique-malformed', 'rv:missing', 'rv:unique-first', 'rv:unique-second'], valid);\n  assert.equal(JSON.stringify(sanitized), JSON.stringify([null, null, 'rv:unique-first', null]));\n  const snapshot = slots => api.selfTestSnapshot({\n    wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second], arcaneId: 'none'\n  });\n  const base = api.computeBuildStats(snapshot([]), {rampFrac: 1});\n  const one = api.computeBuildStats(snapshot(['rv:unique-first']), {rampFrac: 1});\n  const both = api.computeBuildStats(snapshot(['rv:unique-first', 'rv:unique-second']), {rampFrac: 1});\n  assert.notEqual(one.moddedBaseShot, base.moddedBaseShot);\n  close(both.moddedBaseShot, one.moddedBaseShot);\n  const secondOnly = api.computeBuildStats(snapshot(['rv:unique-second']), {rampFrac: 1});\n  const recovered = api.computeBuildStats(snapshot(['rv:missing', 'rv:unique-second']), {rampFrac: 1});\n  close(recovered.moddedBaseShot, secondOnly.moddedBaseShot);\n});\n\ntest('saved and shared build restoration keeps only the first valid Riven', () => {\n  const first = rivenFixture('restore-first', 100);\n  const second = rivenFixture('restore-second', 300);\n  api.state.rivens = [first, second];\n  api.restoreWeaponBuild({\n    wId: '/W/BratonPrime', modeIdx: 2,\n    slots: ['rv:restore-first', 'rv:restore-second'], rivens: [first, second]\n  });\n  const captured = api.captureWeaponBuild();\n  assert.equal(JSON.stringify(rivenIds(captured.slots)), JSON.stringify(['rv:restore-first']));\n  assert.equal(JSON.stringify(captured.rivens.map(riven => riven.id)), JSON.stringify(['restore-first']));\n  api.state.rivens = [second];\n  api.restoreWeaponBuild({\n    wId: '/W/BratonPrime', modeIdx: 2,\n    slots: ['rv:restore-first', 'rv:restore-second'], rivens: [second]\n  });\n  const recovered = api.captureWeaponBuild();\n  assert.equal(JSON.stringify(rivenIds(recovered.slots)), JSON.stringify(['rv:restore-second']));\n  assert.equal(JSON.stringify(recovered.rivens.map(riven => riven.id)), JSON.stringify(['restore-second']));\n});\n\ntest('optimizer candidates cannot add a second Riven', () => {\n  const first = rivenFixture('optimizer-first', 100);\n  const second = rivenFixture('optimizer-second', 300);\n  api.state.rivens = [first, second];\n  api.optimizerPool.include.clear();\n  api.optimizerPool.include.add('rv:optimizer-first');\n  api.optimizerPool.include.add('rv:optimizer-second');\n  const slots = Array(8).fill(null);\n  slots[1] = 'rv:optimizer-first';\n  const snap = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second]});\n  const otherSlot = api.optimizerCandidates(snap, 'slot', 0, 'sus15', null);\n  assert.ok(!otherSlot.includes('rv:optimizer-second'));\n  const currentRivenSlot = api.optimizerCandidates(snap, 'slot', 1, 'sus15', null);\n  assert.ok(currentRivenSlot.includes('rv:optimizer-second'));\n  api.optimizerPool.include.clear();\n});\n\ntest('serialized optimizer worker keeps Rivens unique', () => {\n  const first = rivenFixture('worker-first', 100);\n  const second = rivenFixture('worker-second', 300);\n  const slots = Array(8).fill(null);\n  slots[1] = 'rv:worker-first';\n  const base = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second], arcaneId: 'none'});\n  const originalQuerySelector = document.querySelector;\n  document.querySelector = () => ({textContent: scripts.at(-1)[1]});\n  const source = api.optimizerWorkerSource();\n  document.querySelector = originalQuerySelector;\n  const messages = [];\n  const workerContext = {\n    self: {postMessage(message) { messages.push(message); }}, console, URL, Blob,\n    TextEncoder, TextDecoder, setTimeout, clearTimeout\n  };\n  workerContext.globalThis = workerContext;\n  vm.createContext(workerContext);\n  vm.runInContext(source, workerContext, {filename: 'optimizer-worker.js'});\n  workerContext.self.onmessage({data: {\n    base, metric: 'sus15',\n    locks: {slots: [false, false, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false},\n    pool: {include: ['rv:worker-first', 'rv:worker-second'], exclude: [], helminthExclude: []}\n  }});\n  const final = messages.find(message => message.ok);\n  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');\n  for (const result of final.results) assert.ok(rivenIds(result.snap.slots).length <= 1);\n});\n\ntest('optimizer pool tri-state cycling', () => {\n  const id = '/M/GalvanizedAptitude';\n  api.optimizerPool.include.clear();\n  api.optimizerPool.exclude.clear();\n  assert.equal(api.optimizerPoolState(id), 'default');\n  assert.equal(api.cycleOptimizerPoolState(id), 'included');\n  assert.equal(api.cycleOptimizerPoolState(id), 'excluded');\n  assert.equal(api.cycleOptimizerPoolState(id), 'default');\n  api.optimizerPool.include.add(id);\n  api.optimizerPool.exclude.add(id);\n  assert.equal(api.optimizerPoolState(id), 'excluded');\n  api.optimizerPool.include.clear();\n  api.optimizerPool.exclude.clear();\n});\n\ntest('optimizer candidates never offer excluded mods', () => {\n  const id = '/M/GalvanizedAptitude';\n  api.optimizerPool.include.clear();\n  api.optimizerPool.exclude.clear();\n  const slots = Array(8).fill(null);\n  slots[0] = id;\n  const snap = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots, arcaneId: 'none' });\n  api.optimizerPool.exclude.add(id);\n  for (let index = 0; index < 8; index++) {\n    assert.ok(!api.optimizerCandidates(snap, 'slot', index, 'sus15', null).includes(id), `excluded mod offered in slot ${index + 1}`);\n  }\n  api.optimizerPool.exclude.clear();\n  assert.ok(api.optimizerCandidates(snap, 'slot', 0, 'sus15', null).includes(id));\n});\n\ntest('serialized optimizer worker strips excluded mods from base and results', () => {\n  const id = '/M/GalvanizedAptitude';\n  const slots = Array(8).fill(null);\n  slots[0] = id;\n  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots, arcaneId: 'none' });\n  const originalQuerySelector = document.querySelector;\n  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });\n  const source = api.optimizerWorkerSource();\n  document.querySelector = originalQuerySelector;\n  const messages = [];\n  const workerContext = {\n    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,\n    TextEncoder, TextDecoder, setTimeout, clearTimeout\n  };\n  workerContext.globalThis = workerContext;\n  vm.createContext(workerContext);\n  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });\n  workerContext.self.onmessage({ data: {\n    base, metric: 'sus15',\n    locks: { slots: [true, true, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false },\n    pool: { include: [], exclude: [id], helminthExclude: [] }\n  }});\n  const final = messages.find(message => message.ok);\n  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');\n  for (const result of final.results) assert.ok(!result.snap.slots.includes(id), 'excluded mod present in worker result');\n});\n\ntest('complete in-app self-test suite', () => {\n  const results = api.runSelfTests();\n  assert.ok(results.length >= 15);\n  assert.equal(results.filter(result => !result.pass).length, 0);\n});\n";
+const STANDALONE_TESTS_SOURCE = "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport fs from 'node:fs';\nimport vm from 'node:vm';\n\nconst htmlPath = process.env.WARFRAME_HTML || new URL('./Warframe_DPS_Calc.html', import.meta.url);\nconst html = fs.readFileSync(htmlPath, 'utf8');\nconst scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];\nassert.ok(scripts.length, 'inline calculator script not found');\n\nfunction makeElement(tag = 'div') {\n  const el = {\n    tagName: tag.toUpperCase(), style: {}, dataset: {}, children: [], options: [], files: [],\n    value: '', checked: false, disabled: false, hidden: false, textContent: '', _innerHTML: '',\n    classList: {add() {}, remove() {}, toggle() {}, contains() { return false; }},\n    setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k]; },\n    addEventListener() {}, removeEventListener() {}, appendChild(c) { this.children.push(c); return c; },\n    removeChild() {}, remove() {}, click() {}, focus() {}, blur() {},\n    querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n    getContext() { return new Proxy({measureText() { return {width: 10}; }}, {\n      get(target, prop) { return prop in target ? target[prop] : () => {}; },\n      set(target, prop, value) { target[prop] = value; return true; }\n    }); },\n    getBoundingClientRect() { return {width: 800, height: 400, left: 0, top: 0}; },\n    closest() { return null; }, contains() { return false; }\n  };\n  Object.defineProperty(el, 'innerHTML', {get() { return this._innerHTML; }, set(value) { this._innerHTML = String(value); this.children = []; }});\n  el.parentElement = {hidden: false, style: {}, querySelectorAll() { return []; }};\n  return el;\n}\n\nconst document = {\n  elements: {},\n  getElementById(id) { if (!this.elements[id]) this.elements[id] = makeElement(); return this.elements[id]; },\n  querySelectorAll() { return []; }, querySelector() { return makeElement(); },\n  createElement(tag) { return makeElement(tag); }, body: makeElement('body'), documentElement: makeElement('html')\n};\nconst store = new Map();\nconst context = {\n  console, document, navigator: {language: 'en-US', clipboard: {writeText: async () => {}}},\n  localStorage: {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear()},\n  sessionStorage: {getItem: () => null, setItem() {}, removeItem() {}},\n  location: {href: 'https://example.test/', hash: ''}, history: {replaceState() {}},\n  setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask,\n  URL, Blob, TextEncoder, TextDecoder, atob, btoa, performance,\n  fetch: async () => { throw new Error('network disabled in tests'); },\n  alert() {}, confirm: () => true, requestAnimationFrame: cb => setTimeout(cb, 0), cancelAnimationFrame: clearTimeout,\n  getComputedStyle: () => ({getPropertyValue: () => ''})\n};\ncontext.window = context; context.globalThis = context; context.self = context;\nvm.createContext(context);\nvm.runInContext(scripts.at(-1)[1], context, {filename: 'Warframe_DPS_Calc.inline.js'});\nvm.runInContext(`globalThis.__testApi = {\n  criticalTierChances, criticalExpectedTier, criticalColorForTier, enemyArmorDamageReduction,\n  slashTickRaw, blastDetonationRaw, quantize16, computeBuildStats, simulateBuild,\n  createDefenseTracker, selfTestSnapshot, dataBundleForExport, normalizeDataBundle,\n  diffDataBundles, fxShort, parseRivenStatsFromText, optimizerActivationAllowed, runSelfTests,\n  weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,\n  optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild,\n  state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource,\n  optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS\n};`, context);\nconst api = context.__testApi;\nconst close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);\n\nfunction critSnapshot(cc, vigilante = false, headcrit = true) {\n  const mode = api.getWeapon('/W/BratonPrime').a[2];\n  const rv = {id: 'crit', wId: '/W/BratonPrime', name: 'crit', pos: [\n    {stat: 'flatCC', val: (cc - mode.cc) * 100},\n    {stat: 'flatCd', val: (3 - mode.cm) * 100}\n  ]};\n  return api.selfTestSnapshot({\n    wId: '/W/BratonPrime', modeIdx: 2, slots: ['rv:crit'], rivens: [rv], weakpoint: true,\n    enemyId: headcrit ? 'corrupted_hg' : 'corpus_tech', enemyLvl: 1, steelPath: false,\n    exilusId: vigilante ? 'vigilante_supplies' : 'none', vigilante, fullBuffs: false, startStacksPct: 0\n  });\n}\n\nfunction beamSnapshot(wId, modeIdx, ms, toggle, mods = []) {\n  const slots = [...mods], rivens = [];\n  if (ms === 2) {\n    slots.push('rv:ms');\n    rivens.push({id: 'ms', wId, name: 'ms', pos: [{stat: 'ms', val: 100}]});\n  }\n  return api.selfTestSnapshot({\n    wId, modeIdx, slots, rivens, beamMsSquared: toggle, enemyId: 'grineer_hg', enemyLvl: 9999,\n    steelPath: false, fullBuffs: false, startStacksPct: 0\n  });\n}\n\nfunction rivenFixture(id, value = 100, wId = '/W/BratonPrime') {\n  return {id, wId, name: id, pos: [{stat: 'dmg', val: value}]};\n}\n\nfunction rivenIds(slots) {\n  return slots.filter(id => typeof id === 'string' && id.startsWith('rv:'));\n}\n\ntest('critical tier probabilities and colors', () => {\n  close(api.criticalExpectedTier(0.25), 0.25);\n  close(api.criticalExpectedTier(1.5), 1.5);\n  close(api.criticalExpectedTier(2), 2);\n  close(api.criticalExpectedTier(2.5), 2.5);\n  close(api.criticalExpectedTier(3.5), 3.5);\n  assert.equal(api.criticalColorForTier(1), 'yellow');\n  assert.equal(api.criticalColorForTier(2), 'orange');\n  assert.equal(api.criticalColorForTier(3), 'red');\n});\n\ntest('critical tier probability table', () => {\n  const tiers = api.criticalTierChances(1.25);\n  assert.equal(tiers.length, 2);\n  close(tiers[0].chance, 0.75);\n  close(tiers[1].chance, 0.25);\n});\n\ntest('full simulation exposes layered TTK results', () => {\n  const sim = api.simulateBuild(api.selfTestSnapshot());\n  assert.ok(sim.ttkLayers);\n  assert.ok(Array.isArray(sim.hitSequence));\n  assert.ok(Object.hasOwn(sim, 'ttk'));\n});\n\ntest('enemy armor DR curve including exceptional armor', () => {\n  close(api.enemyArmorDamageReduction(0), 0);\n  close(api.enemyArmorDamageReduction(300), 0.3);\n  close(api.enemyArmorDamageReduction(2700), 0.9);\n  close(api.enemyArmorDamageReduction(3000), 0.9);\n  close(api.enemyArmorDamageReduction(3000, true), 3000 / 3300);\n  const snap = api.selfTestSnapshot({enemyId: 'grineer_hg', enemyLvl: 9999, steelPath: false});\n  close(api.computeBuildStats(snap, {rampFrac: 1}).enemy.dr, 0.9);\n  assert.ok(api.computeBuildStats({...snap, allowUncappedArmor: true}, {rampFrac: 1}).enemy.dr > 0.9);\n});\n\ntest('Slash and Blast raw tick formulas', () => {\n  close(api.slashTickRaw(200, 2), 140);\n  close(api.blastDetonationRaw(10, 200), 600);\n});\n\ntest('1/32 quantization', () => {\n  close(api.quantize16(10.4, 32), 10);\n  close(api.quantize16(10.6, 32), 11);\n});\n\ntest('GunCO additive and multiplicative buckets', () => {\n  const snap = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/GalvanizedAptitude'], arcaneId: 'none'});\n  const additive = api.computeBuildStats(snap, {rampFrac: 1, activeStatusTypes: 2});\n  const multiplicative = api.computeBuildStats({...snap, guncoMode: 'multiplicative'}, {rampFrac: 1, activeStatusTypes: 2});\n  close(additive.guncoBonus, 1.6); close(additive.baseDmgBucket, 2.6);\n  close(multiplicative.baseDmgBucket, 1); close(multiplicative.multGunCO, 2.6);\n});\n\ntest('IPS distribution and multishot', () => {\n  const base = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2}), {rampFrac: 1});\n  close(Object.values(base.resistWeightedShares).reduce((a, b) => a + b, 0), 1);\n  close(Object.values(base.out).reduce((a, b) => a + b, 0), base.moddedBaseShot);\n  const modded = api.computeBuildStats(api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/SplitChamber']}), {rampFrac: 1});\n  close(modded.msFinal, modded.baseMs * 1.9);\n});\n\ntest('TTK layer order', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 20});\n  tracker.add(30, {t: 1, type: 'direct', overguardAmount: 30});\n  const result = tracker.result();\n  close(result.ttkLayers.overguard.remaining, 0);\n  close(result.ttkLayers.shield.remaining, 40);\n  close(result.ttkLayers.health.remaining, 100);\n});\n\ntest('Toxin bypass and weakpoint gate bypass', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 50, overguard: 0}, {shieldGate: true});\n  tracker.add(50, {t: 1, type: 'direct', overguardAmount: 50});\n  tracker.add(20, {t: 1.05, type: 'toxin', overguardAmount: 20});\n  tracker.add(10, {t: 1.06, type: 'direct', overguardAmount: 10});\n  tracker.add(10, {t: 1.07, type: 'direct', weakpoint: true, overguardAmount: 10});\n  close(tracker.result().ttkLayers.health.remaining, 88.5);\n});\n\ntest('data bundle round trip', () => {\n  const bundle = api.dataBundleForExport();\n  const normalized = api.normalizeDataBundle(bundle);\n  const diff = api.diffDataBundles(bundle, normalized);\n  assert.equal(normalized.schemaVersion, 1);\n  assert.equal(diff.weapons.added.length, 0);\n  assert.ok(Object.hasOwn(diff, 'arcanes'));\n});\n\ntest('number formatting carries into next unit', () => {\n  assert.equal(api.fxShort(999.6), '1.0K');\n  assert.equal(api.fxShort(999950), '1.00M');\n});\n\ntest('Murmur OCR alias', () => {\n  const parsed = api.parseRivenStatsFromText('Dmg vs Murmur +55%');\n  assert.equal(parsed.pos.length, 1);\n  assert.equal(parsed.pos[0].stat, 'fac_Murmur');\n});\n\ntest('optimizer activation compatibility', () => {\n  const sim = {totals: {toxin: 0, toxic_lash: 0}, finalCalc: {shares: {}}};\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), false);\n  sim.totals.toxin = 1;\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, sim), true);\n});\n\ntest('weakpoint headcrit tiers and Vigilante through computeBuildStats', () => {\n  const expected = [3.5, 6, 8, 10, 12, 14];\n  [0.5, 1, 1.5, 2, 2.5, 3].forEach((cc, index) => {\n    close(api.computeBuildStats(critSnapshot(cc), {rampFrac: 1}).weakpointAvgCrit, expected[index]);\n  });\n  close(api.computeBuildStats(critSnapshot(1, true), {rampFrac: 1}).weakpointAvgCrit, 6.2);\n  const nonHeadcrit = [2, 3, 4, 5, 6, 7];\n  [0.5, 1, 1.5, 2, 2.5, 3].forEach((cc, index) => {\n    close(api.computeBuildStats(critSnapshot(cc, false, false), {rampFrac: 1}).weakpointAvgCrit, nonHeadcrit[index]);\n  });\n});\n\ntest('layer-neutral cascade and simulated viral Overguard state', () => {\n  const tracker = api.createDefenseTracker({hp: 1000, shield: 30, overguard: 20});\n  tracker.add(42.5, {t: 1, type: 'impact', healthAmount: 42.5, shieldAmount: 50, overguardAmount: 100});\n  const layers = tracker.result().ttkLayers;\n  close(layers.overguard.remaining, 0);\n  close(layers.shield.remaining, 0);\n  close(layers.health.remaining, 991.5);\n  const sim = api.simulateBuild(api.selfTestSnapshot({\n    wId: '/W/BratonPrime', modeIdx: 2, slots: [], enemyId: 'grineer_hg', enemyLvl: 9999,\n    steelPath: false, overguard: true, prePrimed: true\n  }));\n  close(sim.peakViralStacks, 10);\n  assert.ok(sim.ttkLayers.overguard.initial > 0);\n  assert.ok(sim.hitSequence.some(hit => hit.layer === 'overguard'));\n});\n\ntest('shield gate mitigates the next 0.1s tick only', () => {\n  const tracker = api.createDefenseTracker({hp: 100, shield: 10, overguard: 0}, {shieldGate: true});\n  for (const t of [1, 1.1, 1.2]) tracker.add(10, {t, type: 'direct', healthAmount: 10, shieldAmount: 10, overguardAmount: 10});\n  const hits = tracker.result().hitSequence.filter(hit => hit.layer === 'health');\n  assert.equal(hits.length, 2);\n  close(hits[0].t, 1.1); close(hits[0].amount, 0.5);\n  close(hits[1].t, 1.2); close(hits[1].amount, 10);\n});\n\ntest('wrapped Public Export JSON hygiene and downgrade warning', () => {\n  const mod = (name, extra = {}) => ({name, compat: 'Rifle', upgradeEntries: [{tag: 'Damage vs Sentients', upgradeValue: 0.55}], ...extra});\n  const bundle = api.recordsToDataBundle({\n    ExportWeapons: [\n      {name: 'Braton Prime', gamePatch: '44.0.0', damagePerShot: {dt_impact: 999}, behaviours: [{name: 'Normal Attack', damagePerShot: {dt_impact: 10}, fireRate: 9.58}]},\n      {name: 'Lex Prime', damagePerShot: {dt_impact: 999}, behaviours: []}\n    ],\n    ExportUpgrades: {\n      valid: mod('Valid Rifle Mod'),\n      starter: mod('Starter Mod', {isStarter: true}),\n      frivolous: mod('Frivolous Mod', {isFrivilous: true}),\n      codex: mod('Codex Excluded', {excludeFromCodex: true})\n    }\n  }, 'wrapped mock');\n  assert.equal(bundle.catalogs.API_MODS.length, 1);\n  close(bundle.catalogs.API_MODS[0].s.fac.Sentient, 0.55);\n  const braton = bundle.catalogs.W.find(weapon => weapon.id === '/W/BratonPrime');\n  close(braton.a.find(mode => mode.n === 'Normal Attack').d.impact, 10);\n  const lex = bundle.catalogs.W.find(weapon => weapon.id === '/W/LexPrime');\n  assert.notEqual(lex.a[0].d.impact, 999);\n  assert.equal(bundle.gamePatch, '44.0.0');\n  assert.ok(bundle.downgradeWarning);\n});\n\ntest('beam M-squared DoT scaling on reference beam weapons', () => {\n  for (const [wId, modeIdx, mods] of [['/W/Torid', 0, []], ['/W/KuvaNukor', 0, ['/M/PathogenRounds']]]) {\n    const base = api.simulateBuild(beamSnapshot(wId, modeIdx, 1, false, mods));\n    const linear = api.simulateBuild(beamSnapshot(wId, modeIdx, 2, false, mods));\n    const squared = api.simulateBuild(beamSnapshot(wId, modeIdx, 2, true, mods));\n    close(linear.totals.toxin / base.totals.toxin, 2, 1e-6);\n    close(squared.totals.toxin / base.totals.toxin, 4, 1e-6);\n  }\n  const base = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 1, false, ['/M/PathogenRounds']));\n  const linear = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 2, false, ['/M/PathogenRounds']));\n  const squared = api.simulateBuild(beamSnapshot('/W/Ocucor', 0, 2, true, ['/M/PathogenRounds']));\n  const linearRatio = linear.totals.toxin / base.totals.toxin;\n  const squaredRatio = squared.totals.toxin / base.totals.toxin;\n  assert.ok(linearRatio > 1.8 && squaredRatio > 3.5 && squaredRatio > linearRatio * 1.5);\n});\n\ntest('optimizer ranks self-priming GunCO and checks candidate Toxin', () => {\n  const base = api.selfTestSnapshot({wId: '/W/Ocucor', modeIdx: 0, slots: [], primerTypes: 0, arcaneId: 'none'});\n  const galvanized = api.selfTestSnapshot({wId: '/W/Ocucor', modeIdx: 0, slots: ['/M/GalvanizedShot'], primerTypes: 0, arcaneId: 'none'});\n  assert.ok(api.optimizerFastScore(galvanized, 'sus15') > api.optimizerFastScore(base, 'sus15'));\n  const plain = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: [], primerTypes: 0, arcaneId: 'none'});\n  const toxin = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots: ['/M/InfectedClip'], primerTypes: 0, arcaneId: 'blight'});\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, null, plain), false);\n  assert.equal(api.optimizerActivationAllowed({requiresStatus: 'toxin'}, null, toxin), true);\n  assert.ok(!api.optimizerCandidates(plain, 'arcane', 0, 'sus15', null).includes('blight'));\n  assert.ok(api.optimizerCandidates(toxin, 'arcane', 0, 'sus15', null).includes('blight'));\n});\n\ntest('Overguard caps effective Cold stacks', () => {\n  const sim = api.simulateBuild(api.selfTestSnapshot({\n    wId: '/W/Ocucor', modeIdx: 0, slots: ['/M/DeepFreeze'], arcaneId: 'secondary_shiver',\n    enemyId: 'grineer_hg', enemyLvl: 9999, steelPath: false, overguard: true, fullBuffs: true\n  }));\n  assert.ok(sim.peakColdStacks <= 4 + 1e-8);\n});\n\ntest('offline shared-build hash round trip', async () => {\n  const hash = await api.encodeSharedBuild();\n  assert.ok(hash.startsWith('#b='));\n  const build = await api.decodeSharedBuild(hash);\n  assert.equal(typeof build.wId, 'string');\n  assert.ok(Array.isArray(build.slots));\n});\n\ntest('Riven calculation keeps one valid Riven and skips dangling entries', () => {\n  const first = rivenFixture('unique-first', 100);\n  const second = rivenFixture('unique-second', 300);\n  const malformed = {id: 'unique-malformed', wId: '/W/BratonPrime', pos: null};\n  const valid = api.validRivenSlotIds([first, second, malformed], '/W/BratonPrime');\n  const sanitized = api.sanitizeRivenSlots(['rv:unique-malformed', 'rv:missing', 'rv:unique-first', 'rv:unique-second'], valid);\n  assert.equal(JSON.stringify(sanitized), JSON.stringify([null, null, 'rv:unique-first', null]));\n  const snapshot = slots => api.selfTestSnapshot({\n    wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second], arcaneId: 'none'\n  });\n  const base = api.computeBuildStats(snapshot([]), {rampFrac: 1});\n  const one = api.computeBuildStats(snapshot(['rv:unique-first']), {rampFrac: 1});\n  const both = api.computeBuildStats(snapshot(['rv:unique-first', 'rv:unique-second']), {rampFrac: 1});\n  assert.notEqual(one.moddedBaseShot, base.moddedBaseShot);\n  close(both.moddedBaseShot, one.moddedBaseShot);\n  const secondOnly = api.computeBuildStats(snapshot(['rv:unique-second']), {rampFrac: 1});\n  const recovered = api.computeBuildStats(snapshot(['rv:missing', 'rv:unique-second']), {rampFrac: 1});\n  close(recovered.moddedBaseShot, secondOnly.moddedBaseShot);\n});\n\ntest('saved and shared build restoration keeps only the first valid Riven', () => {\n  const first = rivenFixture('restore-first', 100);\n  const second = rivenFixture('restore-second', 300);\n  api.state.rivens = [first, second];\n  api.restoreWeaponBuild({\n    wId: '/W/BratonPrime', modeIdx: 2,\n    slots: ['rv:restore-first', 'rv:restore-second'], rivens: [first, second]\n  });\n  const captured = api.captureWeaponBuild();\n  assert.equal(JSON.stringify(rivenIds(captured.slots)), JSON.stringify(['rv:restore-first']));\n  assert.equal(JSON.stringify(captured.rivens.map(riven => riven.id)), JSON.stringify(['restore-first']));\n  api.state.rivens = [second];\n  api.restoreWeaponBuild({\n    wId: '/W/BratonPrime', modeIdx: 2,\n    slots: ['rv:restore-first', 'rv:restore-second'], rivens: [second]\n  });\n  const recovered = api.captureWeaponBuild();\n  assert.equal(JSON.stringify(rivenIds(recovered.slots)), JSON.stringify(['rv:restore-second']));\n  assert.equal(JSON.stringify(recovered.rivens.map(riven => riven.id)), JSON.stringify(['restore-second']));\n});\n\ntest('optimizer candidates cannot add a second Riven', () => {\n  const first = rivenFixture('optimizer-first', 100);\n  const second = rivenFixture('optimizer-second', 300);\n  api.state.rivens = [first, second];\n  api.optimizerPool.include.clear();\n  api.optimizerPool.include.add('rv:optimizer-first');\n  api.optimizerPool.include.add('rv:optimizer-second');\n  const slots = Array(8).fill(null);\n  slots[1] = 'rv:optimizer-first';\n  const snap = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second]});\n  const otherSlot = api.optimizerCandidates(snap, 'slot', 0, 'sus15', null);\n  assert.ok(!otherSlot.includes('rv:optimizer-second'));\n  const currentRivenSlot = api.optimizerCandidates(snap, 'slot', 1, 'sus15', null);\n  assert.ok(currentRivenSlot.includes('rv:optimizer-second'));\n  api.optimizerPool.include.clear();\n});\n\ntest('serialized optimizer worker keeps Rivens unique', () => {\n  const first = rivenFixture('worker-first', 100);\n  const second = rivenFixture('worker-second', 300);\n  const slots = Array(8).fill(null);\n  slots[1] = 'rv:worker-first';\n  const base = api.selfTestSnapshot({wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [first, second], arcaneId: 'none'});\n  const originalQuerySelector = document.querySelector;\n  document.querySelector = () => ({textContent: scripts.at(-1)[1]});\n  const source = api.optimizerWorkerSource();\n  document.querySelector = originalQuerySelector;\n  const messages = [];\n  const workerContext = {\n    self: {postMessage(message) { messages.push(message); }}, console, URL, Blob,\n    TextEncoder, TextDecoder, setTimeout, clearTimeout\n  };\n  workerContext.globalThis = workerContext;\n  vm.createContext(workerContext);\n  vm.runInContext(source, workerContext, {filename: 'optimizer-worker.js'});\n  workerContext.self.onmessage({data: {\n    base, metric: 'sus15',\n    locks: {slots: [false, false, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false},\n    pool: {include: ['rv:worker-first', 'rv:worker-second'], exclude: [], helminthExclude: []}\n  }});\n  const final = messages.find(message => message.ok);\n  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');\n  for (const result of final.results) assert.ok(rivenIds(result.snap.slots).length <= 1);\n});\n\ntest('optimizer pool tri-state cycling', () => {\n  const id = '/M/GalvanizedAptitude';\n  api.optimizerPool.include.clear();\n  api.optimizerPool.exclude.clear();\n  assert.equal(api.optimizerPoolState(id), 'default');\n  assert.equal(api.cycleOptimizerPoolState(id), 'included');\n  assert.equal(api.cycleOptimizerPoolState(id), 'excluded');\n  assert.equal(api.cycleOptimizerPoolState(id), 'default');\n  api.optimizerPool.include.add(id);\n  api.optimizerPool.exclude.add(id);\n  assert.equal(api.optimizerPoolState(id), 'excluded');\n  api.optimizerPool.include.clear();\n  api.optimizerPool.exclude.clear();\n});\n\ntest('optimizer candidates never offer excluded mods', () => {\n  const id = '/M/GalvanizedAptitude';\n  api.optimizerPool.include.clear();\n  api.optimizerPool.exclude.clear();\n  const slots = Array(8).fill(null);\n  slots[0] = id;\n  const snap = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots, arcaneId: 'none' });\n  api.optimizerPool.exclude.add(id);\n  for (let index = 0; index < 8; index++) {\n    assert.ok(!api.optimizerCandidates(snap, 'slot', index, 'sus15', null).includes(id), `excluded mod offered in slot ${index + 1}`);\n  }\n  api.optimizerPool.exclude.clear();\n  assert.ok(api.optimizerCandidates(snap, 'slot', 0, 'sus15', null).includes(id));\n});\n\ntest('serialized optimizer worker strips excluded mods from base and results', () => {\n  const id = '/M/GalvanizedAptitude';\n  const slots = Array(8).fill(null);\n  slots[0] = id;\n  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots, arcaneId: 'none' });\n  const originalQuerySelector = document.querySelector;\n  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });\n  const source = api.optimizerWorkerSource();\n  document.querySelector = originalQuerySelector;\n  const messages = [];\n  const workerContext = {\n    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,\n    TextEncoder, TextDecoder, setTimeout, clearTimeout\n  };\n  workerContext.globalThis = workerContext;\n  vm.createContext(workerContext);\n  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });\n  workerContext.self.onmessage({ data: {\n    base, metric: 'sus15',\n    locks: { slots: [true, true, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false },\n    pool: { include: [], exclude: [id], helminthExclude: [] }\n  }});\n  const final = messages.find(message => message.ok);\n  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');\n  for (const result of final.results) assert.ok(!result.snap.slots.includes(id), 'excluded mod present in worker result');\n});\n\ntest('weapon catalog integrity and special weapon coverage', () => {\n  const ids = new Set();\n  const names = new Set();\n  for (const w of api.W) {\n    assert.ok(!ids.has(w.id), `duplicate weapon id ${w.id}`);\n    ids.add(w.id);\n    const norm = w.n.toLowerCase().replace(/[^a-z0-9]/g, '');\n    assert.ok(!names.has(norm), `duplicate weapon name ${w.n}`);\n    names.add(norm);\n    assert.ok(Array.isArray(w.a) && w.a.length > 0, `${w.id} has no modes`);\n    assert.ok(w.a[0].sp > 0, `${w.id} has invalid fire rate`);\n    for (const mode of w.a) assert.ok(mode.d && Object.keys(mode.d).length > 0, `${w.id} mode ${mode.n} has no damage`);\n  }\n  assert.ok(api.W.length >= 400, `expected an expanded catalog, got ${api.W.length} weapons`);\n  for (const id of Object.keys(api.INCARNON_EVOS)) {\n    assert.ok(api.W.some(w => w.id === id), `Incarnon weapon ${id} missing from catalog`);\n  }\n  assert.ok(api.W.filter(w => /kuva/i.test(w.n)).length >= 20, 'expected at least 20 Kuva weapons');\n});\n\ntest('kuva conversion moves a configurable share of damage into the kuva bucket', () => {\n  const base = api.selfTestSnapshot({ wId: '/W/KuvaBrakk', modeIdx: 0, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 0 });\n  const converted = api.selfTestSnapshot({ wId: '/W/KuvaBrakk', modeIdx: 0, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 25 });\n  const baseCalc = api.computeBuildStats(base, { rampFrac: 1 });\n  const convCalc = api.computeBuildStats(converted, { rampFrac: 1 });\n  assert.ok(!(baseCalc.out.kuva > 0), 'kuva bucket present without conversion');\n  assert.ok(convCalc.out.kuva > 0, 'kuva bucket missing after conversion');\n  assert.ok(convCalc.out.slash < baseCalc.out.slash, 'source bucket was not reduced');\n  const sum = calc => Object.values(calc.out).reduce((a, b) => a + b, 0);\n  close(sum(convCalc), sum(baseCalc), 1e-6);\n  const nonKuva = api.computeBuildStats(api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 50 }), { rampFrac: 1 });\n  assert.ok(!(nonKuva.out.kuva > 0), 'non-Kuva weapon produced kuva damage');\n});\n\ntest('complete in-app self-test suite', () => {\n  const results = api.runSelfTests();\n  assert.ok(results.length >= 15);\n  assert.equal(results.filter(result => !result.pass).length, 0);\n});\n";
 function exportStandaloneTests(){
   const blob = new Blob([STANDALONE_TESTS_SOURCE], {type:'text/javascript'});
   const a = document.createElement('a');
