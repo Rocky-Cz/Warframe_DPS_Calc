@@ -61,7 +61,7 @@ vm.runInContext(`globalThis.__testApi = {
   optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS, applyDataBundle,
   modViolatesForbiddenStats, optimizerPoolAllows, getModOrRiven,
   optimizerWeaponBase, optimizerStripRivens, syntheticRivensForWeapon, synthRivenClassIndex,
-  parseSyntheticRivenSelect, optimizerAssignSlot, SYNTH_RIVEN_RECORDS
+  parseSyntheticRivenSelect, optimizerAssignSlot, SYNTH_RIVEN_RECORDS, optimizerMaxEvos
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -796,6 +796,9 @@ test('synthetic riven values follow the community range formula', () => {
   assert.ok(withFaction.some(record => record.pos.some(part => part.stat === 'fac_Grineer')), 'faction archetype missing for Grineer enemy');
   const withoutFaction = api.syntheticRivensForWeapon(rifle, { configs: ['2p1n'], cases: ['best'] }, null);
   assert.ok(!withoutFaction.some(record => record.pos.some(part => String(part.stat).startsWith('fac_'))), 'faction archetype should not be generated without a matching enemy faction');
+  const msRiven = pick('dmg_ms', '2p1n', 'best');
+  assert.equal(msRiven.neg.stat, 'cc', 'negative stat should prefer Crit Chance when it is not already a positive');
+  assert.equal(best.neg.stat, 'mag', 'negative stat should fall back to Magazine Capacity when Crit Chance is already positive');
 });
 
 test('synthetic rivens respect weapon class restrictions', () => {
@@ -859,6 +862,21 @@ test('serialized optimizer worker offers synthetic riven candidates', () => {
     assert.ok(Math.abs(result.score - expected) <= 1e-6 * Math.max(1, Math.abs(expected)), `result score ${result.score} does not match full simulation ${expected}`);
   }
   assert.ok(syntheticResults > 0, 'no result received a synthetic riven despite the option being enabled');
+});
+
+test('optimizerMaxEvos fully evolves Incarnon weapons in the optimizer base', () => {
+  const incId = Object.keys(api.INCARNON_EVOS)[0];
+  const base = api.selfTestSnapshot({ wId: incId, modeIdx: 0, slots: Array(8).fill(null), arcaneId: 'none', evo2Idx: 0, evo3Idx: 0, evo4Idx: 0, evo5Idx: 0 });
+  const maxed = api.optimizerMaxEvos(base);
+  const evos = api.INCARNON_EVOS[incId];
+  for (const tier of ['evo2', 'evo3', 'evo4', 'evo5']) {
+    const rows = evos[tier] || [];
+    assert.equal(maxed[tier + 'Idx'], Math.max(0, rows.length - 1), `${tier} not maxed for ${incId}`);
+  }
+  assert.equal(base.evo2Idx, 0, 'optimizerMaxEvos mutated its input');
+  const plainWeapon = api.W.find(weapon => !api.INCARNON_EVOS[weapon.id] && weapon.c === 'Primary');
+  const normal = api.selfTestSnapshot({ wId: plainWeapon.id, modeIdx: 0, slots: Array(8).fill(null), arcaneId: 'none' });
+  assert.equal(api.optimizerMaxEvos(normal), normal, 'non-Incarnon weapon should be returned unchanged');
 });
 
 test('complete in-app self-test suite', () => {
