@@ -1,11 +1,11 @@
 # Handover
 
-Updated: `2027-01-02T15:05:00Z`
+Updated: `2027-01-02T14:57:00Z`
 
 ## Current work in progress
 
-- Branch `vibe/optimizer-forbid-effects-c41736` (from `main` at `018a192`, which includes merged PRs #31 and #32) opens a draft PR: optimizer pool **forbid-effects chips** — mods granting a forbidden stat (fire rate, faction damage, elements, physical, etc.; any nonzero value) are stripped from the optimizer base and never offered as candidates, in both the main-thread search and the serialized worker. Includes a self-invalidating forbidden-mod-id cache and a stat matcher shared with the worker slice. Coverage: 43 in-app + 36 standalone tests; `STANDALONE_TESTS_SOURCE` matches `tests.mjs`.
-- Process note: PRs #31 and #32 were merged while work was still landing on their branches; always `git fetch origin main` and check `gh pr view` before assuming a PR is unmerged.
+- Branch `vibe/optimizer-weapon-search-c41736` (from `main` at `def9b20`, which includes merged PRs #31-#33) opens a draft PR: optimizer **weapon search per category** — a Weapon search selector (current/Primary/Secondary/Melee/Arch-Gun/Arch-Melee, one category per run) shortlists the top 8 category weapons by surrogate score and fully optimizes each variant in both the main-thread search and the serialized worker; an **Ignore Rivens** option strips Riven slots/entries and bars Rivens from candidates; finalist keys now include `wId` (fixes cross-weapon result collisions); results show the weapon name and CSV gained a Weapon column; Riven comparison is current-weapon-only. Coverage: 44 in-app + 39 standalone tests; `STANDALONE_TESTS_SOURCE` matches `tests.mjs`.
+- Process note: PRs #31-#33 were merged while work was still landing on their branches; always `git fetch origin main` and check `gh pr view` before assuming a PR is unmerged.
 - Open product question from earlier (not blocking): optimizer pool **include (green)** semantics — must-be-in-the-build vs preferred vs only-these-allowed. PR #30 is merged with the current "only-these" behaviour, which guts builds when a single mod is included.
 - Open research items: quantization step (1/16 reported vs 1/32 implemented), heat inherit cross-element behavior, Volt Shield per-shield stacking, Acuity Multishot lock.
 

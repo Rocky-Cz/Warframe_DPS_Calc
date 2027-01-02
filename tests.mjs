@@ -59,7 +59,8 @@ vm.runInContext(`globalThis.__testApi = {
   optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild,
   state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource,
   optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS, applyDataBundle,
-  modViolatesForbiddenStats, optimizerPoolAllows, getModOrRiven
+  modViolatesForbiddenStats, optimizerPoolAllows, getModOrRiven,
+  optimizerWeaponBase, optimizerStripRivens
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -572,6 +573,71 @@ test('serialized optimizer worker forbids mods with forbidden stats', () => {
       const mod = api.getModOrRiven(id);
       assert.ok(mod && !api.modViolatesForbiddenStats(mod, ['fr']), `result contains fire-rate mod ${id}`);
     }
+  }
+});
+
+test('optimizer weapon base resets slots and keeps class-eligible exilus', () => {
+  const base = api.selfTestSnapshot({
+    wId: '/W/BratonPrime', modeIdx: 2,
+    slots: ['/M/CriticalDelay', null, null, null, null, null, null, null],
+    exilusId: 'vigilante_supplies', arcaneId: 'none'
+  });
+  const otherPrimary = api.W.find(w => w.c === 'Primary' && w.id !== '/W/BratonPrime');
+  const kept = api.optimizerWeaponBase(base, otherPrimary);
+  assert.equal(kept.wId, otherPrimary.id);
+  assert.equal(kept.modeIdx, 0);
+  assert.equal(JSON.stringify(kept.slots), JSON.stringify(Array(8).fill(null)));
+  assert.equal(kept.exilusId, 'vigilante_supplies', 'Primary-eligible exilus dropped on a Primary weapon');
+  const secondary = api.W.find(w => w.c === 'Secondary');
+  const swapped = api.optimizerWeaponBase(base, secondary);
+  assert.equal(swapped.wId, secondary.id);
+  assert.equal(swapped.exilusId, 'none', 'Primary-only exilus kept on a Secondary weapon');
+  assert.equal(base.wId, '/W/BratonPrime', 'helper mutated the input snapshot');
+  assert.equal(base.exilusId, 'vigilante_supplies');
+});
+
+test('optimizer strip rivens clears riven slots and entries only', () => {
+  const riven = rivenFixture('strip-riven', 100);
+  const base = api.selfTestSnapshot({
+    wId: '/W/BratonPrime', modeIdx: 2,
+    slots: ['/M/CriticalDelay', 'rv:strip-riven', null, null, null, null, null, null],
+    rivens: [riven], arcaneId: 'none'
+  });
+  const stripped = api.optimizerStripRivens(base);
+  assert.equal(stripped.slots[0], '/M/CriticalDelay');
+  assert.equal(stripped.slots[1], null);
+  assert.equal(stripped.rivens.length, 0);
+  assert.equal(base.slots[1], 'rv:strip-riven', 'strip mutated the input slots');
+  assert.equal(base.rivens.length, 1, 'strip mutated the input rivens');
+});
+
+test('serialized optimizer worker searches one weapon category without rivens', () => {
+  const riven = rivenFixture('search-riven', 100);
+  const slots = Array(8).fill(null);
+  slots[1] = 'rv:search-riven';
+  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots, rivens: [riven], arcaneId: 'none' });
+  const originalQuerySelector = document.querySelector;
+  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });
+  const source = api.optimizerWorkerSource();
+  document.querySelector = originalQuerySelector;
+  const messages = [];
+  const workerContext = {
+    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,
+    TextEncoder, TextDecoder, setTimeout, clearTimeout
+  };
+  workerContext.globalThis = workerContext;
+  vm.createContext(workerContext);
+  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
+  workerContext.self.onmessage({ data: {
+    base, metric: 'sus15', weaponScope: 'Secondary', ignoreRivens: true, maxSearchWeapons: 3,
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, helminth: true, compareRiven: false },
+    pool: { include: [], exclude: [], helminthExclude: [] }
+  }});
+  const final = messages.find(message => message.ok);
+  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  for (const result of final.results) {
+    assert.equal(api.getWeapon(result.snap.wId).c, 'Secondary', `result weapon ${result.snap.wId} is not Secondary`);
+    assert.ok(!result.snap.slots.some(id => typeof id === 'string' && id.startsWith('rv:')), 'riven slot present despite ignoreRivens');
   }
 });
 
