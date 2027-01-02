@@ -6484,6 +6484,7 @@ function renderOptimizerResults(baseSim,metric){
     const sim = result.sim;
     const value = metric==='ttk' ? (sim.killed?fx(sim.ttk,2)+'s':'Not killed within 120s') : fxShort(sim[metric]);
     const metricLabel = metricNames[metric]||metric;
+    const valueText = metric==='ttk' ? `${value} ${metricLabel}` : `${value} DPS`;
     const sustainedNote = metric!=='sus15'&&Number.isFinite(sim.sus15) ? `<div class="note">15s sustained DPS: ${fxShort(sim.sus15)}</div>` : '';
     const baseValue = metric==='ttk' ? (baseSim.killed?baseSim.ttk:null) : baseSim[metric];
     let delta = 'baseline';
@@ -6493,7 +6494,7 @@ function renderOptimizerResults(baseSim,metric){
     const arcaneName=getModOrRiven(result.snap.arcaneId)?.n||result.snap.arcaneId||'None';
     const exilusName=getModOrRiven(result.snap.exilusId)?.n||result.snap.exilusId||'None';
     const rivenTag=result.snap.rivenComparison?`Riven comparison: ${result.snap.rivenComparison.join(', ')||'none'}`:`Riven slots: ${result.snap.slots.filter(id=>typeof id==='string'&&id.startsWith('rv:')).join(', ')||'none'}`;
-    return `<div class="box" style="margin:6px 0;padding:8px"><strong>#${index+1} ${value}</strong> <span class="note">${escapeApiText(metricLabel)}</span> <span class="note">${escapeApiText(delta)}</span>${sustainedNote}<div class="note"><b>Weapon:</b> ${escapeApiText(getWeapon(result.snap.wId).n)}</div><div class="note">${escapeApiText(slotNames)}</div><div class="note">${escapeApiText(`Arcane: ${arcaneName} · Exilus: ${exilusName} · ${rivenTag}`)}</div><div class="row tight"><button class="btn" data-opt-apply="${index}">Apply</button><button class="btn" data-opt-compare="${index}">Send to Compare</button></div></div>`;
+    return `<div class="box" style="margin:6px 0;padding:8px"><strong>Rank #${index+1}: ${valueText}</strong> <span class="note">${escapeApiText(delta)}</span>${sustainedNote}<div class="note"><b>Weapon:</b> ${escapeApiText(getWeapon(result.snap.wId).n)}</div><div class="note">${escapeApiText(slotNames)}</div><div class="note">${escapeApiText(`Arcane: ${arcaneName} · Exilus: ${exilusName} · ${rivenTag}`)}</div><div class="row tight"><button class="btn" data-opt-apply="${index}">Apply</button><button class="btn" data-opt-compare="${index}">Send to Compare</button></div></div>`;
   }).join('');
   box.querySelectorAll('[data-opt-apply]').forEach(button=>button.onclick=()=>applyOptimizedBuild(+button.dataset.optApply,false));
   box.querySelectorAll('[data-opt-compare]').forEach(button=>button.onclick=()=>applyOptimizedBuild(+button.dataset.optCompare,true));
