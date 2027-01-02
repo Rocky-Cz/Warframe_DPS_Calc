@@ -5,6 +5,7 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 ## Features
 
 - **Weapon DPS simulation** — 2s burst and 120s sustained DPS with DoT-aware status simulation
+- **Full weapon catalog** — 423 weapons across Primary, Secondary, Melee, Arch-Gun and Arch-Melee classes, with per-attack modes; Kuva weapons include a configurable Kuva conversion (damage type + %, VERIFY_WIKI)
 - **Mod builder** — equip up to 8 mods, arcane, and exilus for any weapon; incompatible mods and Rivens are ignored
 - **Mod search** — type full names, categories, or stats to list every compatible mod and equip it directly
 - **Ammo efficiency** — included in magazine/reload timing and raw sheet sustained DPS
@@ -24,7 +25,7 @@ A single-file HTML weapon DPS simulator for Warframe. No build step, no server �
 - **Data Sync** — versioned embedded catalogs, JSON import/export, DE Public Export and clean-mirror previews, and bundled reset
 - **Layered TTK** — Overguard, Shield and Health timing with Steel Path and selectable mission deviations
 - **Build Optimizer** — cancellable heuristic search with locks, compatibility filters, and Apply/Compare actions
-- **Regression tests** — 39 in-app self-tests, 30 standalone Node tests, golden fixture export, Baseline Diff, and a standalone `tests.mjs` suite
+- **Regression tests** — 41 in-app self-tests, 32 standalone Node tests, golden fixture export, Baseline Diff, and a standalone `tests.mjs` suite
 - **Offline build sharing** — compressed `#b=` URL-hash build links with a plain-payload fallback
 - **Optimizer worker and pools** — inline Blob Worker search, candidate-specific status checks, mod pools, per-buff Helminth choices, locked-Riven comparison, and CSV export
 - **Build ranks and compact Compare** — per-mod rank selectors, complete build configs, KPI summaries, downsampled curves, and on-demand Compare re-simulation

@@ -58,7 +58,7 @@ vm.runInContext(`globalThis.__testApi = {
   weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,
   optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild,
   state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource,
-  optimizerPoolState, cycleOptimizerPoolState
+  optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS, applyDataBundle
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -449,6 +449,57 @@ test('serialized optimizer worker strips excluded mods from base and results', (
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
   for (const result of final.results) assert.ok(!result.snap.slots.includes(id), 'excluded mod present in worker result');
+});
+
+test('weapon catalog integrity and special weapon coverage', () => {
+  const ids = new Set();
+  const names = new Set();
+  for (const w of api.W) {
+    assert.ok(!ids.has(w.id), `duplicate weapon id ${w.id}`);
+    ids.add(w.id);
+    const norm = w.n.toLowerCase().replace(/[^a-z0-9]/g, '');
+    assert.ok(!names.has(norm), `duplicate weapon name ${w.n}`);
+    names.add(norm);
+    assert.ok(Array.isArray(w.a) && w.a.length > 0, `${w.id} has no modes`);
+    assert.ok(w.a[0].sp > 0, `${w.id} has invalid fire rate`);
+    for (const mode of w.a) assert.ok(mode.d && Object.keys(mode.d).length > 0, `${w.id} mode ${mode.n} has no damage`);
+  }
+  assert.ok(api.W.length >= 400, `expected an expanded catalog, got ${api.W.length} weapons`);
+  for (const id of Object.keys(api.INCARNON_EVOS)) {
+    assert.ok(api.W.some(w => w.id === id), `Incarnon weapon ${id} missing from catalog`);
+  }
+  assert.ok(api.W.filter(w => /kuva/i.test(w.n)).length >= 20, 'expected at least 20 Kuva weapons');
+});
+
+test('kuva conversion moves a configurable share of damage into the kuva bucket', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/KuvaBrakk', modeIdx: 0, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 0 });
+  const converted = api.selfTestSnapshot({ wId: '/W/KuvaBrakk', modeIdx: 0, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 25 });
+  const baseCalc = api.computeBuildStats(base, { rampFrac: 1 });
+  const convCalc = api.computeBuildStats(converted, { rampFrac: 1 });
+  assert.ok(!(baseCalc.out.kuva > 0), 'kuva bucket present without conversion');
+  assert.ok(convCalc.out.kuva > 0, 'kuva bucket missing after conversion');
+  assert.ok(convCalc.out.slash < baseCalc.out.slash, 'source bucket was not reduced');
+  const sum = calc => Object.values(calc.out).reduce((a, b) => a + b, 0);
+  close(sum(convCalc), sum(baseCalc), 1e-6);
+  const nonKuva = api.computeBuildStats(api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 50 }), { rampFrac: 1 });
+  assert.ok(!(nonKuva.out.kuva > 0), 'non-Kuva weapon produced kuva damage');
+});
+
+test('weapon lookup caches invalidate when a data bundle is applied', () => {
+  const original = api.dataBundleForExport();
+  const previousWId = api.state.wId;
+  const minimal = {
+    catalogs: {
+      W: [{ id: '/W/CacheTest', n: 'Cache Test', c: 'Primary', t: 'Rifle', k: ['Rifle', 'PRIMARY'], tr: 'Auto', mag: 1, rl: 1, ms: 1, a: [{ n: 'Normal Attack', sp: 1, cc: 0.1, cm: 2, sc: 0.1, d: { impact: 1 } }] }],
+      M: [], ARCANES: [], DEFAULT_BUFFS: [], INCARNON_EVOS: {}, API_MODS: []
+    }
+  };
+  api.applyDataBundle(minimal, { persist: false, silent: true });
+  assert.equal(api.getWeapon('/W/CacheTest').n, 'Cache Test');
+  assert.equal(api.getWeapon('/W/BratonPrime').id, '/W/CacheTest', 'stale cached weapon returned after catalog replacement');
+  api.applyDataBundle(original, { persist: false, silent: true });
+  api.state.wId = previousWId;
+  assert.equal(api.getWeapon('/W/BratonPrime').n, 'Braton Prime');
 });
 
 test('complete in-app self-test suite', () => {
