@@ -596,6 +596,47 @@ test('optimizer weapon base resets slots and keeps class-eligible exilus', () =>
   assert.equal(base.exilusId, 'vigilante_supplies');
 });
 
+test('optimizer weapon base resets ineligible arcane for the new weapon class', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: Array(8).fill(null), arcaneId: 'deadhead', exilusId: 'none' });
+  const otherPrimary = api.W.find(w => w.c === 'Primary' && w.id !== '/W/BratonPrime');
+  assert.equal(api.optimizerWeaponBase(base, otherPrimary).arcaneId, 'deadhead', 'eligible Primary arcane dropped on a Primary weapon');
+  const secondary = api.W.find(w => w.c === 'Secondary');
+  assert.equal(api.optimizerWeaponBase(base, secondary).arcaneId, 'none', 'Primary arcane carried onto a Secondary weapon');
+  const secondaryBase = api.selfTestSnapshot({ wId: '/W/LexPrime', modeIdx: 0, slots: Array(8).fill(null), arcaneId: 'secondary_deadhead', exilusId: 'none' });
+  assert.equal(api.optimizerWeaponBase(secondaryBase, otherPrimary).arcaneId, 'none', 'Secondary arcane carried onto a Primary weapon');
+  const otherSecondary = api.W.find(w => w.c === 'Secondary' && w.id !== '/W/LexPrime');
+  assert.equal(api.optimizerWeaponBase(secondaryBase, otherSecondary).arcaneId, 'secondary_deadhead', 'eligible Secondary arcane dropped on a Secondary weapon');
+});
+
+test('weapon search picks a class-eligible best arcane per weapon even when arcane is locked', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/LexPrime', modeIdx: 0, slots: Array(8).fill(null), arcaneId: 'secondary_deadhead', exilusId: 'none' });
+  const originalQuerySelector = document.querySelector;
+  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });
+  const source = api.optimizerWorkerSource();
+  document.querySelector = originalQuerySelector;
+  const messages = [];
+  const workerContext = {
+    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,
+    TextEncoder, TextDecoder, setTimeout, clearTimeout
+  };
+  workerContext.globalThis = workerContext;
+  vm.createContext(workerContext);
+  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
+  workerContext.self.onmessage({ data: {
+    base, metric: 'sus15', weaponScope: 'Primary',
+    locks: { slots: [true, true, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false },
+    pool: { include: [], exclude: [], helminthExclude: [] }
+  }});
+  const final = messages.find(message => message.ok);
+  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  for (const result of final.results) {
+    const w = api.getWeapon(result.snap.wId);
+    assert.equal(w.c, 'Primary', `result weapon ${w.n} is not Primary`);
+    assert.ok(api.eligibleWeaponArcanes(w).some(a => a.id === result.snap.arcaneId), `result arcane ${result.snap.arcaneId} is not eligible for ${w.n}`);
+  }
+  assert.ok(final.results.some(result => result.snap.arcaneId !== 'none' && result.snap.arcaneId !== 'secondary_deadhead'), 'no result received a proper Primary arcane despite the arcane lock');
+});
+
 test('optimizer strip rivens clears riven slots and entries only', () => {
   const riven = rivenFixture('strip-riven', 100);
   const base = api.selfTestSnapshot({
