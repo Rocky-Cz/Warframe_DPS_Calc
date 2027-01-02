@@ -388,8 +388,8 @@ test('serialized optimizer worker keeps Rivens unique', () => {
   vm.runInContext(source, workerContext, {filename: 'optimizer-worker.js'});
   workerContext.self.onmessage({data: {
     base, metric: 'sus15',
-    locks: {slots: [false, false, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false},
-    pool: {include: ['rv:worker-first', 'rv:worker-second'], exclude: [], helminthExclude: []}
+    locks: {slots: [false, false, true, true, true, true, true, true], arcane: true, exilus: true, compareRiven: false},
+    pool: {include: ['rv:worker-first', 'rv:worker-second'], exclude: []}
   }});
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
@@ -445,8 +445,8 @@ test('serialized optimizer worker strips excluded mods from base and results', (
   vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
   workerContext.self.onmessage({ data: {
     base, metric: 'sus15',
-    locks: { slots: [true, true, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false },
-    pool: { include: [], exclude: [id], helminthExclude: [] }
+    locks: { slots: [true, true, true, true, true, true, true, true], arcane: true, exilus: true, compareRiven: false },
+    pool: { include: [], exclude: [id] }
   }});
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
@@ -561,8 +561,8 @@ test('serialized optimizer worker forbids mods with forbidden stats', () => {
   vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
   workerContext.self.onmessage({ data: {
     base, metric: 'sus15',
-    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, helminth: true, compareRiven: false },
-    pool: { include: [], exclude: [], forbidStats: ['fr'], helminthExclude: [] }
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, compareRiven: false },
+    pool: { include: [], exclude: [], forbidStats: ['fr'] }
   }});
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
@@ -624,8 +624,8 @@ test('weapon search picks a class-eligible best arcane per weapon even when arca
   vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
   workerContext.self.onmessage({ data: {
     base, metric: 'sus15', weaponScope: 'Primary',
-    locks: { slots: [true, true, true, true, true, true, true, true], arcane: true, exilus: true, helminth: true, compareRiven: false },
-    pool: { include: [], exclude: [], helminthExclude: [] }
+    locks: { slots: [true, true, true, true, true, true, true, true], arcane: true, exilus: true, compareRiven: false },
+    pool: { include: [], exclude: [] }
   }});
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
@@ -671,8 +671,8 @@ test('serialized optimizer worker searches one weapon category without rivens', 
   vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
   workerContext.self.onmessage({ data: {
     base, metric: 'sus15', weaponScope: 'Secondary', ignoreRivens: true, maxSearchWeapons: 3,
-    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, helminth: true, compareRiven: false },
-    pool: { include: [], exclude: [], helminthExclude: [] }
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, compareRiven: false },
+    pool: { include: [], exclude: [] }
   }});
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
@@ -703,8 +703,8 @@ test('weapon search ranks by full simulation instead of the surrogate score', ()
   vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
   workerContext.self.onmessage({ data: {
     base, metric: 'sus15', weaponScope: 'Primary',
-    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, helminth: true, compareRiven: false },
-    pool: { include: [], exclude: [], helminthExclude: [] }
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, compareRiven: false },
+    pool: { include: [], exclude: [] }
   }});
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
@@ -735,8 +735,8 @@ test('weapon search honors the requested result count', () => {
   vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
   workerContext.self.onmessage({ data: {
     base, metric: 'sus15', weaponScope: 'Secondary', resultCount: 10, maxSearchWeapons: 3,
-    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, helminth: true, compareRiven: false },
-    pool: { include: [], exclude: [], helminthExclude: [] }
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, compareRiven: false },
+    pool: { include: [], exclude: [] }
   }});
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
