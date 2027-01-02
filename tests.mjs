@@ -471,18 +471,35 @@ test('weapon catalog integrity and special weapon coverage', () => {
   assert.ok(api.W.filter(w => /kuva/i.test(w.n)).length >= 20, 'expected at least 20 Kuva weapons');
 });
 
-test('kuva conversion moves a configurable share of damage into the kuva bucket', () => {
-  const base = api.selfTestSnapshot({ wId: '/W/KuvaBrakk', modeIdx: 0, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 0 });
-  const converted = api.selfTestSnapshot({ wId: '/W/KuvaBrakk', modeIdx: 0, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 25 });
+test('progenitor bonus adds a non-combining elemental share', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/TenetArcaPlasmor', modeIdx: 0, slots: [], arcaneId: 'none', progenitorElement: 'viral', progenitorPct: 0 });
+  const boosted = api.selfTestSnapshot({ wId: '/W/TenetArcaPlasmor', modeIdx: 0, slots: [], arcaneId: 'none', progenitorElement: 'viral', progenitorPct: 25 });
   const baseCalc = api.computeBuildStats(base, { rampFrac: 1 });
-  const convCalc = api.computeBuildStats(converted, { rampFrac: 1 });
-  assert.ok(!(baseCalc.out.kuva > 0), 'kuva bucket present without conversion');
-  assert.ok(convCalc.out.kuva > 0, 'kuva bucket missing after conversion');
-  assert.ok(convCalc.out.slash < baseCalc.out.slash, 'source bucket was not reduced');
+  const boostCalc = api.computeBuildStats(boosted, { rampFrac: 1 });
   const sum = calc => Object.values(calc.out).reduce((a, b) => a + b, 0);
-  close(sum(convCalc), sum(baseCalc), 1e-6);
-  const nonKuva = api.computeBuildStats(api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 50 }), { rampFrac: 1 });
-  assert.ok(!(nonKuva.out.kuva > 0), 'non-Kuva weapon produced kuva damage');
+  close(boostCalc.out.viral - (baseCalc.out.viral || 0), sum(baseCalc) * 0.25, 1e-6);
+  close(sum(boostCalc), sum(baseCalc) * 1.25, 1e-6);
+  assert.ok(boostCalc.out.radiation > 0, 'innate radiation missing');
+  const newKeys = Object.keys(boostCalc.out).filter(k => !(k in baseCalc.out));
+  assert.deepEqual(newKeys, ['viral'], 'progenitor element combined with innate damage instead of staying separate');
+  const nonProgenitor = api.computeBuildStats(api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: [], arcaneId: 'none', progenitorElement: 'viral', progenitorPct: 50 }), { rampFrac: 1 });
+  assert.ok(!nonProgenitor.out.viral, 'non-Progenitor weapon gained progenitor damage');
+});
+
+test('tau combinations also trigger from negative riven Tau down to -100%', () => {
+  const tauRiven = value => ({ id: 'tau-riven', wId: '/W/BratonPrime', name: 'tau-riven', pos: [{ stat: 'tau', val: value }] });
+  const snapshot = (slots, rivens) => api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots, rivens, arcaneId: 'none' });
+  const positive = api.computeBuildStats(snapshot(['/M/CrashCourse', '/M/SensateRounds'], []), { rampFrac: 1 });
+  assert.ok(positive.out.bind > 0, 'positive Tau + Impact did not produce Bind');
+  assert.ok(!positive.out.tau, 'Tau bucket not consumed by Bind');
+  const negative = api.computeBuildStats(snapshot(['/M/FangedFusillade', 'rv:tau-riven'], [tauRiven(-50)]), { rampFrac: 1 });
+  assert.ok(negative.out.rend > 0, 'negative Riven Tau (-50%) did not produce Rend');
+  assert.ok(!negative.out.tau, 'Tau bucket not consumed by Rend');
+  const atLimit = api.computeBuildStats(snapshot(['/M/FangedFusillade', 'rv:tau-riven'], [tauRiven(-100)]), { rampFrac: 1 });
+  assert.ok(!atLimit.out.rend, 'Riven Tau at -100% still produced Rend');
+  assert.ok(atLimit.out.tau < 0, 'Tau bucket missing at -100% limit');
+  const beyondLimit = api.computeBuildStats(snapshot(['/M/FangedFusillade', 'rv:tau-riven'], [tauRiven(-150)]), { rampFrac: 1 });
+  assert.ok(!beyondLimit.out.rend, 'Riven Tau below -100% still produced Rend');
 });
 
 test('weapon lookup caches invalidate when a data bundle is applied', () => {
