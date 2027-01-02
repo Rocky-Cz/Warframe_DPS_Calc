@@ -60,7 +60,8 @@ vm.runInContext(`globalThis.__testApi = {
   state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource,
   optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS, applyDataBundle,
   modViolatesForbiddenStats, optimizerPoolAllows, getModOrRiven,
-  optimizerWeaponBase, optimizerStripRivens
+  optimizerWeaponBase, optimizerStripRivens, syntheticRivensForWeapon, synthRivenClassIndex,
+  parseSyntheticRivenSelect, optimizerAssignSlot, SYNTH_RIVEN_RECORDS
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -772,6 +773,92 @@ test('weapon search honors the requested result count', () => {
     const expected = Number(api.simulateBuild(result.snap).sus15) || 0;
     assert.ok(Math.abs(result.score - expected) <= 1e-6 * Math.max(1, Math.abs(expected)), `result score ${result.score} does not match full simulation ${expected}`);
   }
+});
+
+test('synthetic riven values follow the community range formula', () => {
+  const rifle = api.getWeapon('/W/BratonPrime');
+  assert.equal(api.synthRivenClassIndex(rifle), 0, 'Braton Prime should map to the rifle class');
+  const records = api.syntheticRivensForWeapon(rifle, { configs: ['2p1n', '3p1n'], cases: ['best', 'worst'] }, null);
+  const pick = (key, cfg, cs) => records.find(record => record.id.includes(`:${key}:${cfg}:${cs}`));
+  const best = pick('dmg_cc', '2p1n', 'best');
+  const worst = pick('dmg_cc', '2p1n', 'worst');
+  const best3 = pick('dmg_cc', '3p1n', 'best');
+  assert.ok(best && worst && best3, 'expected synthetic riven records missing');
+  close(best.pos[0].val, 165 * 1.2 * 1.2375 * 1.1, 0.05);
+  close(best.pos[1].val, 149.99 * 1.2 * 1.2375 * 1.1, 0.05);
+  close(best.neg.val, 49.995 * 1.2 * 0.495 * 0.9, 0.05);
+  close(worst.pos[0].val, 165 * 1.2 * 1.2375 * 0.9, 0.05);
+  close(worst.neg.val, 49.995 * 1.2 * 0.495 * 1.1, 0.05);
+  close(best3.pos[0].val, 165 * 1.2 * 0.9375 * 1.1, 0.05);
+  assert.equal(best3.pos.length, 3, '3p1n should roll three positive stats');
+  assert.equal(best.pos.length, 2, '2p1n should roll two positive stats');
+  const withFaction = api.syntheticRivensForWeapon(rifle, { configs: ['2p1n'], cases: ['best'] }, 'Grineer');
+  assert.ok(withFaction.some(record => record.pos.some(part => part.stat === 'fac_Grineer')), 'faction archetype missing for Grineer enemy');
+  const withoutFaction = api.syntheticRivensForWeapon(rifle, { configs: ['2p1n'], cases: ['best'] }, null);
+  assert.ok(!withoutFaction.some(record => record.pos.some(part => String(part.stat).startsWith('fac_'))), 'faction archetype should not be generated without a matching enemy faction');
+});
+
+test('synthetic rivens respect weapon class restrictions', () => {
+  const melee = api.W.find(weapon => weapon.c === 'Melee');
+  assert.equal(api.synthRivenClassIndex(melee), 4, 'melee weapon should map to the melee class');
+  const records = api.syntheticRivensForWeapon(melee, { configs: ['2p1n', '3p1n'], cases: ['best'] }, null);
+  assert.ok(records.length > 0, 'melee synthetic rivens missing');
+  for (const record of records) {
+    for (const part of record.pos) {
+      assert.ok(!['ms', 'wpd', 'wpcc', 'mag', 'rel', 'ammoEfficiency'].includes(part.stat), `melee riven ${record.id} contains gun-only stat ${part.stat}`);
+    }
+  }
+  const critRiven = records.find(record => record.id.includes(':dmg_cc:2p1n:best'));
+  assert.ok(critRiven, 'melee crit riven missing');
+  close(critRiven.pos[1].val, 180 * 1.2 * 1.2375 * 1.1, 0.05);
+  const archgun = api.W.find(weapon => weapon.c === 'Arch-Gun');
+  assert.equal(api.synthRivenClassIndex(archgun), 3, 'arch-gun should map to the archgun class');
+});
+
+test('parseSyntheticRivenSelect parses the optimizer option values', () => {
+  assert.equal(api.parseSyntheticRivenSelect(''), null);
+  assert.equal(JSON.stringify(api.parseSyntheticRivenSelect('best|2p1n')), JSON.stringify({ configs: ['2p1n'], cases: ['best'] }));
+  assert.equal(JSON.stringify(api.parseSyntheticRivenSelect('best,worst|2p1n,3p1n')), JSON.stringify({ configs: ['2p1n', '3p1n'], cases: ['best', 'worst'] }));
+  assert.equal(api.parseSyntheticRivenSelect('nonsense'), null);
+});
+
+test('serialized optimizer worker offers synthetic riven candidates', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: Array(8).fill(null), arcaneId: 'none', exilusId: 'none' });
+  const originalQuerySelector = document.querySelector;
+  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });
+  const source = api.optimizerWorkerSource();
+  document.querySelector = originalQuerySelector;
+  const messages = [];
+  const workerContext = {
+    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,
+    TextEncoder, TextDecoder, setTimeout, clearTimeout
+  };
+  workerContext.globalThis = workerContext;
+  vm.createContext(workerContext);
+  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
+  workerContext.self.onmessage({ data: {
+    base, metric: 'sus15', weaponScope: 'Primary', maxSearchWeapons: 2, resultCount: 5,
+    syntheticRiven: { configs: ['2p1n', '3p1n'], cases: ['best', 'worst'] },
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, compareRiven: false },
+    pool: { include: [], exclude: [], forbidStats: [] }
+  }});
+  const final = messages.find(message => message.ok);
+  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  for (const record of final.synthRecords || []) api.SYNTH_RIVEN_RECORDS.set(record.id, record);
+  let syntheticResults = 0;
+  for (const result of final.results) {
+    const rivenSlots = result.snap.slots.filter(id => typeof id === 'string' && id.startsWith('rv:'));
+    assert.ok(rivenSlots.length <= 1, `result ${result.snap.wId} has multiple rivens`);
+    const synthetic = rivenSlots.filter(id => id.startsWith('rv:synth:'));
+    if (!synthetic.length) continue;
+    syntheticResults++;
+    const record = api.SYNTH_RIVEN_RECORDS.get(synthetic[0].slice(3));
+    assert.ok(record, `synthetic riven ${synthetic[0]} not registered or sent with the results`);
+    assert.ok(result.snap.rivens.some(entry => entry.id === record.id), 'snapshot is missing the synthetic riven record');
+    const expected = Number(api.simulateBuild(result.snap).sus15) || 0;
+    assert.ok(Math.abs(result.score - expected) <= 1e-6 * Math.max(1, Math.abs(expected)), `result score ${result.score} does not match full simulation ${expected}`);
+  }
+  assert.ok(syntheticResults > 0, 'no result received a synthetic riven despite the option being enabled');
 });
 
 test('complete in-app self-test suite', () => {
