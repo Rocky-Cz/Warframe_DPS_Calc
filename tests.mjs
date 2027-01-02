@@ -58,7 +58,8 @@ vm.runInContext(`globalThis.__testApi = {
   weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,
   optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild,
   state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource,
-  optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS, applyDataBundle
+  optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS, applyDataBundle,
+  modViolatesForbiddenStats, optimizerPoolAllows, getModOrRiven
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -517,6 +518,61 @@ test('weapon lookup caches invalidate when a data bundle is applied', () => {
   api.applyDataBundle(original, { persist: false, silent: true });
   api.state.wId = previousWId;
   assert.equal(api.getWeapon('/W/BratonPrime').n, 'Braton Prime');
+});
+
+test('optimizer pool forbids mods by stat effect', () => {
+  assert.ok(api.modViolatesForbiddenStats({ s: { fr: -0.2 } }, ['fr']));
+  assert.ok(api.modViolatesForbiddenStats({ s: { fac: { Grineer: 0.3 } } }, ['fac']));
+  assert.ok(api.modViolatesForbiddenStats({ s: { heat: 0.2 } }, ['element']));
+  assert.ok(api.modViolatesForbiddenStats({ s: { slash: 1.8 } }, ['physical']));
+  assert.ok(api.modViolatesForbiddenStats({ s: { dmg: 0.6 } }, ['dmg']));
+  assert.ok(api.modViolatesForbiddenStats({ s: { flatDmg: 10 } }, ['dmg']));
+  assert.ok(!api.modViolatesForbiddenStats({ s: { sc: 0.2 } }, ['fr']));
+  assert.ok(!api.modViolatesForbiddenStats({ s: {} }, ['fr']));
+  assert.ok(!api.modViolatesForbiddenStats(null, ['fr']));
+  api.optimizerPool.include.clear();
+  api.optimizerPool.exclude.clear();
+  api.optimizerPool.forbidStats.length = 0;
+  assert.ok(api.optimizerPoolAllows('/M/CriticalDelay'));
+  api.optimizerPool.forbidStats.push('fr');
+  assert.ok(!api.optimizerPoolAllows('/M/CriticalDelay'), 'fire-rate mod allowed while fr forbidden');
+  assert.ok(api.optimizerPoolAllows('/M/BaneGrineer'), 'faction mod wrongly barred by fr');
+  api.optimizerPool.forbidStats.length = 0;
+  api.optimizerPool.forbidStats.push('fac');
+  assert.ok(!api.optimizerPoolAllows('/M/BaneGrineer'), 'faction mod allowed while fac forbidden');
+  assert.ok(api.optimizerPoolAllows('/M/CriticalDelay'), 'Critical Delay wrongly barred by fac');
+  api.optimizerPool.forbidStats.length = 0;
+});
+
+test('serialized optimizer worker forbids mods with forbidden stats', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: Array(8).fill(null), arcaneId: 'none' });
+  const originalQuerySelector = document.querySelector;
+  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });
+  const source = api.optimizerWorkerSource();
+  document.querySelector = originalQuerySelector;
+  const messages = [];
+  const workerContext = {
+    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,
+    TextEncoder, TextDecoder, setTimeout, clearTimeout
+  };
+  workerContext.globalThis = workerContext;
+  vm.createContext(workerContext);
+  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
+  workerContext.self.onmessage({ data: {
+    base, metric: 'sus15',
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, helminth: true, compareRiven: false },
+    pool: { include: [], exclude: [], forbidStats: ['fr'], helminthExclude: [] }
+  }});
+  const final = messages.find(message => message.ok);
+  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  assert.ok(final.results.some(result => result.snap.slots.some(id => id)), 'worker results contain no mods at all');
+  for (const result of final.results) {
+    for (const id of result.snap.slots) {
+      if (!id || id.startsWith('rv:')) continue;
+      const mod = api.getModOrRiven(id);
+      assert.ok(mod && !api.modViolatesForbiddenStats(mod, ['fr']), `result contains fire-rate mod ${id}`);
+    }
+  }
 });
 
 test('complete in-app self-test suite', () => {
