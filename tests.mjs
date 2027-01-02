@@ -58,7 +58,7 @@ vm.runInContext(`globalThis.__testApi = {
   weakpointCriticalAverage, recordsToDataBundle, getWeapon, optimizerFastScore,
   optimizerCandidates, optimizerSnapshotStatus, eligibleWeaponArcanes, encodeSharedBuild, decodeSharedBuild,
   state, optimizerPool, sanitizeRivenSlots, validRivenSlotIds, restoreWeaponBuild, captureWeaponBuild, optimizerWorkerSource,
-  optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS
+  optimizerPoolState, cycleOptimizerPoolState, W, INCARNON_EVOS, applyDataBundle
 };`, context);
 const api = context.__testApi;
 const close = (actual, expected, epsilon = 1e-8) => assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -483,6 +483,23 @@ test('kuva conversion moves a configurable share of damage into the kuva bucket'
   close(sum(convCalc), sum(baseCalc), 1e-6);
   const nonKuva = api.computeBuildStats(api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: [], arcaneId: 'none', kuvaFrom: 'slash', kuvaPct: 50 }), { rampFrac: 1 });
   assert.ok(!(nonKuva.out.kuva > 0), 'non-Kuva weapon produced kuva damage');
+});
+
+test('weapon lookup caches invalidate when a data bundle is applied', () => {
+  const original = api.dataBundleForExport();
+  const previousWId = api.state.wId;
+  const minimal = {
+    catalogs: {
+      W: [{ id: '/W/CacheTest', n: 'Cache Test', c: 'Primary', t: 'Rifle', k: ['Rifle', 'PRIMARY'], tr: 'Auto', mag: 1, rl: 1, ms: 1, a: [{ n: 'Normal Attack', sp: 1, cc: 0.1, cm: 2, sc: 0.1, d: { impact: 1 } }] }],
+      M: [], ARCANES: [], DEFAULT_BUFFS: [], INCARNON_EVOS: {}, API_MODS: []
+    }
+  };
+  api.applyDataBundle(minimal, { persist: false, silent: true });
+  assert.equal(api.getWeapon('/W/CacheTest').n, 'Cache Test');
+  assert.equal(api.getWeapon('/W/BratonPrime').id, '/W/CacheTest', 'stale cached weapon returned after catalog replacement');
+  api.applyDataBundle(original, { persist: false, silent: true });
+  api.state.wId = previousWId;
+  assert.equal(api.getWeapon('/W/BratonPrime').n, 'Braton Prime');
 });
 
 test('complete in-app self-test suite', () => {
