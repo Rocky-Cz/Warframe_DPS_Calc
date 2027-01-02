@@ -635,10 +635,47 @@ test('serialized optimizer worker searches one weapon category without rivens', 
   }});
   const final = messages.find(message => message.ok);
   assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  for (let index = 1; index < final.results.length; index++) {
+    assert.ok(final.results[index - 1].score >= final.results[index].score, 'weapon search results not sorted by full-sim score');
+  }
   for (const result of final.results) {
     assert.equal(api.getWeapon(result.snap.wId).c, 'Secondary', `result weapon ${result.snap.wId} is not Secondary`);
     assert.ok(!result.snap.slots.some(id => typeof id === 'string' && id.startsWith('rv:')), 'riven slot present despite ignoreRivens');
+    const expected = Number(api.simulateBuild(result.snap).sus15) || 0;
+    assert.ok(Math.abs(result.score - expected) <= 1e-6 * Math.max(1, Math.abs(expected)), `result score ${result.score} does not match full simulation ${expected}`);
   }
+});
+
+test('weapon search ranks by full simulation instead of the surrogate score', () => {
+  const base = api.selfTestSnapshot({ wId: '/W/BratonPrime', modeIdx: 2, slots: Array(8).fill(null), arcaneId: 'none', exilusId: 'none' });
+  const originalQuerySelector = document.querySelector;
+  document.querySelector = () => ({ textContent: scripts.at(-1)[1] });
+  const source = api.optimizerWorkerSource();
+  document.querySelector = originalQuerySelector;
+  const messages = [];
+  const workerContext = {
+    self: { postMessage(message) { messages.push(message); } }, console, URL, Blob,
+    TextEncoder, TextDecoder, setTimeout, clearTimeout
+  };
+  workerContext.globalThis = workerContext;
+  vm.createContext(workerContext);
+  vm.runInContext(source, workerContext, { filename: 'optimizer-worker.js' });
+  workerContext.self.onmessage({ data: {
+    base, metric: 'sus15', weaponScope: 'Primary',
+    locks: { slots: [false, false, false, false, false, false, false, false], arcane: true, exilus: true, helminth: true, compareRiven: false },
+    pool: { include: [], exclude: [], helminthExclude: [] }
+  }});
+  const final = messages.find(message => message.ok);
+  assert.ok(final && final.results.length > 0, 'optimizer worker did not return results');
+  for (let index = 1; index < final.results.length; index++) {
+    assert.ok(final.results[index - 1].score >= final.results[index].score, 'weapon search results not sorted by full-sim score');
+  }
+  for (const result of final.results) {
+    const expected = Number(api.simulateBuild(result.snap).sus15) || 0;
+    assert.ok(Math.abs(result.score - expected) <= 1e-6 * Math.max(1, Math.abs(expected)), `result score ${result.score} does not match full simulation ${expected}`);
+  }
+  assert.notEqual(final.results[0].snap.wId, '/W/KuvaTonkor', 'Kuva Tonkor topped the results through surrogate inflation');
+  assert.ok(final.results.some(result => result.snap.wId === '/W/Felarx'), 'Felarx missing from Primary weapon search results');
 });
 
 test('complete in-app self-test suite', () => {
